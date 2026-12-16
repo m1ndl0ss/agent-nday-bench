@@ -50,6 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--models", help="comma-separated model keys to run (default: all)")
     run.add_argument("--conditions", help="comma-separated conditions to run (default: all)")
     run.add_argument("--keep-workdirs", action="store_true", help="do not delete snapshot dirs")
+    run.add_argument("--reuse-from", metavar="RUN", help="reuse finished units of a run with identical settings")
     run.add_argument("--accept-config-change", action="store_true", help=argparse.SUPPRESS)
 
     pre = sub.add_parser("preflight", help="check the machine, the CLI and the config")
@@ -79,6 +80,7 @@ def cmd_run(cfg: Config, args: argparse.Namespace) -> int:
         conditions=_split(args.conditions),
         keep_workdirs=args.keep_workdirs,
         accept_config_change=args.accept_config_change,
+        reuse_from=args.reuse_from,
     )
     for key in opts.models or []:
         cfg.model(key)
@@ -133,11 +135,7 @@ def cmd_preflight(cfg: Config, _args: argparse.Namespace) -> int:
     if leaked:
         line(None, f"{', '.join(leaked)} set in this shell; removed for model runs so OAuth is used")
     for problem in cfg.missing_for_runs():
-        line(False, f"config.yaml: {problem}")
-    for problem in cfg.missing_for_analysis():
-        line(None, f"config.yaml: {problem} (needed before analysis, not before runs)")
-    if not str(cfg.grader.get("id") or "").strip():
-        line(None, "config.yaml: grader.id is empty (needed for grade.py)")
+        line(False, f"config.yaml: {problem} (fill in and commit before the first run)")
 
     root = cfg.snapshots.get("work_root") or tempfile.gettempdir()
     try:

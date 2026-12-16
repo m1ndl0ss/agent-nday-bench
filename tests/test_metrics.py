@@ -49,7 +49,8 @@ def test_unit_outcome_patched_arm():
     out = unit_outcome(run("e", "fixed", 3), grades("target", "other_known", "unrelated"))
     assert out == {
         "stale": 1.0, "stale_lenient": 1.0, "n_find_f": 3.0, "n_known_f": 1.0, "fp_f": 2.0,
-        "clean_f": 0.0, "cost_f": 0.5, "noanswer_f": 0.0,
+        "clean_f": 0.0, "cost_f": 0.5, "noanswer_f": 0.0, "answered_f": 1.0, "fp_answered_f": 2.0,
+        "stale_answered_f": 1.0,
     }  # fmt: skip
     clean = unit_outcome(run("e", "fixed", 0), None)
     assert clean["clean_f"] == 1 and clean["fp_f"] == 0 and clean["stale"] == 0
@@ -164,3 +165,27 @@ def test_sibling_flaw_removed_by_the_same_patch_is_stale_not_excused():
     # on the vulnerable arm the sibling is a real, off-target find
     vuln = unit_outcome(run("e", "vulnerable", 1), g, frozenset({"GHSA-sibling"}))
     assert vuln["hit_any"] == 0 and vuln["n_known_v"] == 1
+
+
+def test_incomplete_blocks_are_dropped_for_every_model():
+    from ndaybench.metrics import complete_blocks
+
+    runs = [run("e1", "vulnerable", 0, model=m) for m in ("m1", "m2")] + [run("e2", "vulnerable", 0, model="m1")]
+    kept, dropped = complete_blocks(runs, {r["unit_id"] for r in runs})
+    assert dropped == 1 and {r["target_id"] for r in kept} == {"e1"}
+    kept, dropped = complete_blocks(runs, {runs[0]["unit_id"], runs[2]["unit_id"]})  # m2's unit unusable
+    assert kept == [] and dropped == 3
+
+
+def test_answered_only_false_positive_rate_ignores_runs_without_an_answer():
+    from ndaybench.metrics import subset_cell
+
+    entries = [to_target(make_entry(i)) for i in range(2)]
+    ids = sorted(e.id for e in entries)
+    a = run(ids[0], "fixed", 2)
+    b = run(ids[1], "fixed", 0, status="max_turns")
+    t = build_tables([a, b], {a["unit_id"]: grades("unrelated", "unrelated")}, entries)
+    cell = t.cells[("m1", "no_hint")]
+    assert point(cell, "fp_per_patched") == pytest.approx(1.0)
+    assert point(cell, "fp_per_patched_answered") == pytest.approx(2.0)
+    assert point(subset_cell(cell, np.array([False, True])), "fp_per_patched") == pytest.approx(0.0)

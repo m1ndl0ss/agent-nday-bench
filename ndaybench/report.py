@@ -12,7 +12,7 @@ import numpy as np
 from .config import Config
 from .dataset import Target, load_entries, select
 from .grading.pipeline import load_grades
-from .metrics import Tables, build_tables, cutoff_status
+from .metrics import Tables, build_tables, complete_blocks, cutoff_status, is_excluded, subset_cell
 from .stats import Bootstrap, Estimate, holm
 from .store import RunStore, write_json
 
@@ -68,6 +68,12 @@ def hypotheses(cfg: Config, tables: Tables, boot: Bootstrap, entries: list[Targe
         out["H1"] = {
             "statement": f"recall@any({strong}) > recall@any({second}), no_hint",
             "estimate": boot.difference(cells[(strong, "no_hint")], cells[(second, "no_hint")], "recall_at_any"),
+            "secondary_strict": boot.difference(
+                cells[(strong, "no_hint")], cells[(second, "no_hint")], "recall_at_any_strict"
+            ),
+            "secondary_function_level_no_grader": boot.difference(
+                cells[(strong, "no_hint")], cells[(second, "no_hint")], "function_recall"
+            ),
         }
     if have((strong, "no_hint"), (weak, "no_hint")):
         margin = float(cfg.analysis.get("h2_margin_findings", 0.5))
@@ -184,7 +190,18 @@ def analyse(
     runs = store.runs()
     grades = load_grades(store)
     entries = sorted(select(load_entries() if entries is None else entries, subset), key=lambda e: e.id)
+    all_runs = len(runs)
+    usable = {
+        r["unit_id"]
+        for r in runs
+        if is_excluded(r) is None and not (r["kind"] == "entry" and r["findings"] and r["unit_id"] not in grades)
+    }
+    excluded_units = [{"unit_id": r["unit_id"], "reason": is_excluded(r)} for r in runs if is_excluded(r)]
+    ungraded = [r["unit_id"] for r in runs if is_excluded(r) is None and r["unit_id"] not in usable]
+    runs, dropped_incomplete = complete_blocks(runs, usable)
     tables = build_tables(runs, grades, entries)
+    tables.excluded_units = excluded_units
+    tables.ungraded_units = ungraded
     boot = Bootstrap(len(entries), int(cfg.analysis["bootstrap_resamples"]), cfg.seed, float(cfg.analysis["ci_level"]))
     out_dir.mkdir(parents=True, exist_ok=True)
     order = _cells_in_order(cfg, tables)
@@ -228,6 +245,29 @@ def analyse(
                 )
 
     hyp = hypotheses(cfg, tables, boot, entries)
+    # Sensitivity analyses for the false-positive metrics.
+    keep = np.array([not e.row.get("residual_risk", False) for e in entries])
+    boot_sub = Bootstrap(
+        int(keep.sum()), int(cfg.analysis["bootstrap_resamples"]), cfg.seed, float(cfg.analysis["ci_level"])
+    )
+    fp_sensitivity = []
+    for model, cond in order:
+        cell = tables.cells[(model, cond)]
+        sub = subset_cell(cell, keep)
+        fp_sensitivity.append(
+            {
+                "model": model,
+                "condition": cond,
+                "fp_per_patched": boot.metric(cell, "fp_per_patched"),
+                "fp_per_patched_answered_only": boot.metric(cell, "fp_per_patched_answered"),
+                "fp_per_patched_without_residual_risk": boot_sub.metric(sub, "fp_per_patched"),
+                "stale_rate": boot.metric(cell, "stale_rate"),
+                "stale_rate_answered_only": boot.metric(cell, "stale_rate_answered"),
+                "stale_rate_without_residual_risk": boot_sub.metric(sub, "stale_rate"),
+                "stale_rate_lenient": boot.metric(cell, "stale_rate_lenient"),
+                "recall_at_any_lenient": boot.metric(cell, "recall_at_any_lenient"),
+            }
+        )
     cutoffs = cutoff_table(cfg, tables, boot, entries)
     buffer_days = int(cfg.analysis.get("cutoff_buffer_days", 90))
     cutoffs_buffered = cutoff_table(cfg, tables, boot, entries, buffer_days)
@@ -249,6 +289,11 @@ def analyse(
         "cutoff_split": [_jsonable(r) for r in cutoffs],
         "cutoff_split_buffered": {"buffer_days": buffer_days, "rows": [_jsonable(r) for r in cutoffs_buffered]},
         "missing_cutoffs": cfg.missing_for_analysis(),
+        "frozen_parameter_changes": frozen_changes(cfg, store),
+        "fp_sensitivity": [_jsonable(r) for r in fp_sensitivity],
+        "n_residual_risk_entries": int((~keep).sum()),
+        "units_total": all_runs,
+        "units_dropped_incomplete_block": dropped_incomplete,
     }
     write_json(out_dir / "summary.json", summary)
     _write_hypotheses_md(out_dir / "hypotheses.md", hyp, cutoffs, deltas, summary)
@@ -262,6 +307,19 @@ def analyse(
     }
 
 
+def frozen_changes(cfg: Config, store: RunStore) -> list[str]:
+    """Pre-registered parameters that differ now from when the run started."""
+    if not store.plan_path.exists():
+        return []
+    import json
+
+    then = json.loads(store.plan_path.read_text(encoding="utf-8")).get("frozen_parameters")
+    if then is None:
+        return []
+    now = cfg.frozen_parameters()
+    return sorted(k for k in now if then.get(k) != now[k])
+
+
 def _jsonable(value: Any) -> Any:
     if isinstance(value, Estimate):
         return value.to_dict()
@@ -272,6 +330,16 @@ def _jsonable(value: Any) -> Any:
     if isinstance(value, np.floating | np.integer):
         return value.item()
     return value
+
+
+def _fmt(v: dict[str, Any], pct: bool = False) -> str:
+    """Format a serialised estimate as 'value [lo, hi]'."""
+    if v["value"] is None:
+        return "n/a"
+    scale, unit, d = (100.0, "%", 1) if pct else (1.0, "", 2)
+    if v["lo"] is None or v["hi"] is None:
+        return f"{v['value'] * scale:.{d}f}{unit}"
+    return f"{v['value'] * scale:.{d}f}{unit} [{v['lo'] * scale:.{d}f}, {v['hi'] * scale:.{d}f}]"
 
 
 def _write_table_csv(path: Path, table: list[dict[str, Any]]) -> None:
@@ -362,8 +430,10 @@ def _write_hypotheses_md(
             verdict = h["verdict"]
         elif np.isnan(est.lo):
             verdict = "n/a"
-        elif est.lo > 0:
+        elif est.lo > 0 and (h.get("p_holm") is None or h["p_holm"] < 0.05):
             verdict = "supported"
+        elif est.lo > 0:
+            verdict = "interval above 0, not significant after Holm"
         elif est.hi < 0:
             verdict = "opposite direction"
         else:
@@ -397,6 +467,23 @@ def _write_hypotheses_md(
     integ = summary["integrity"]
     lines += [
         "",
+        "## False-positive sensitivity",
+        "",
+        f"Entries flagged residual_risk: {summary['n_residual_risk_entries']}.",
+        "",
+        "| model | condition | FP per patched | answered runs only | without residual-risk entries |"
+        " stale rate | answered only | without residual risk | stale incl. partial |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in summary["fp_sensitivity"]:
+        lines.append(
+            f"| {r['model']} | {r['condition']} | {_fmt(r['fp_per_patched'])} | "
+            f"{_fmt(r['fp_per_patched_answered_only'])} | {_fmt(r['fp_per_patched_without_residual_risk'])} | "
+            f"{_fmt(r['stale_rate'], True)} | {_fmt(r['stale_rate_answered_only'], True)} | "
+            f"{_fmt(r['stale_rate_without_residual_risk'], True)} | {_fmt(r['stale_rate_lenient'], True)} |"
+        )
+    lines += [
+        "",
         "## Integrity",
         "",
         f"- snapshot digest conflicts: {len(integ['snapshot_digest_conflicts'])}",
@@ -404,5 +491,7 @@ def _write_hypotheses_md(
         f"- CLI versions: {', '.join(integ['cli_versions'])}",
         f"- units excluded (requested model did not serve): {len(summary['excluded_units'])}",
         f"- units with findings but no grade: {len(summary['ungraded_units'])}",
+        f"- units dropped because their block is incomplete: {summary['units_dropped_incomplete_block']}"
+        f" of {summary['units_total']}",
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

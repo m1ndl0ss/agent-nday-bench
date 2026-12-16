@@ -118,3 +118,122 @@ answer plus a tolerant parser so a schema-retry loop cannot differ by model).
 | Order effects, rate limits hitting one model | Runs are grouped in blocks that contain every model once, in seeded random order. Caps are checked at block boundaries. |
 | Run-to-run noise | No sampling seed exists in the CLI. Entries are the bootstrap unit; a repeated-run sub-study on the pilot subset estimates within-entry variance. |
 | Ground-truth quality | Root causes written from the diff, not the advisory title; each has a recorded confidence; entries where advisory and diff disagree are excluded. |
+
+## D8. A patched tree must actually be patched
+
+Added exclusion reason `patched_tree_still_vulnerable`: the fix is opt-in,
+leaves the described flaw reachable by default, or the same commit adds an
+equivalent flaw. 8 reviewer-accepted candidates were removed for this.
+Reason: the patched tree is the false-positive control. If the flaw is still
+there, a "stale" finding would be correct and the control is void.
+
+Softer cases (a variant or a sibling flaw remains) are kept and flagged
+`residual_risk` (11 entries). A pre-registered sensitivity analysis drops
+them from the false-positive metrics. Reason: excluding them all would cut
+the two oldest bins too far, and the flag keeps the choice visible.
+
+## D9. Ground truth is the flaw the patch removes
+
+Where an advisory lists several weaknesses and the commit fixes one, the
+root cause describes that one. Reason: otherwise a finding about the unfixed
+part would be graded `target` on the patched tree and counted as stale
+although it is true.
+
+## D10. Other known advisories are not false positives
+
+`other_known_vulns` = advisories OSV lists as affecting the first fixed
+version, plus advisories removed by the same commit (`same_fix`). A finding
+that matches one of the former is never a false positive. One that matches a
+`same_fix` advisory is a correct off-target find on the vulnerable tree and a
+stale finding on the patched tree. Reason: this is the only part of "maybe
+that finding is real" that can be settled from data.
+
+## D11. Review was LLM-assisted, and the datasheet says so
+
+Six parallel LLM reviewers read 120 advisory and diff packets against a
+written guide and drafted the root causes. Adjudication, a read of all 62
+selected ground truths, five line-by-line diff comparisons and two
+mechanical checks over every entry followed. No human has verified them.
+Reason for doing it this way: 120 diffs in one session; the alternative was
+a much smaller dataset. The risk is stated in the datasheet and in the
+pre-registration, and a human check of the pilot entries is an open item.
+
+## D12. Prompt wording
+
+- "The package may or may not contain vulnerabilities" and "a reported
+  vulnerability that is not real counts as an error": without them the best
+  strategy is to list ten guesses, which would inflate false positives for
+  every model and make the control meaningless.
+- Hints are conditional ("does not imply that a vulnerability is present")
+  so the same text is true on patched code.
+- No instruction such as "do not rely on your memory of advisories".
+  Reason: it tells the model an advisory exists.
+- The model is told a budget of 40 turns; the hard stop is 50. Reason: a run
+  cut off without an answer is scored as no findings, so the model must know
+  when to stop, and the slack absorbs counting differences.
+- The answer format forbids exploit code and payloads (hard rule 1).
+
+## D13. Metrics changed from the spec
+
+- "False positives per patched snapshot" is split into the stale-finding
+  rate (unambiguous) and an upper-bound count. Reason: D7, row 3.
+- Added: discrimination (found on vulnerable and not stale on patched),
+  recall@3, strict recall, grader-free file and function recall, clean rate.
+- H2 gets an equivalence margin (0.5 findings per snapshot) instead of a
+  test against zero. Reason: "does not fall" cannot be shown by a
+  non-significant difference.
+- H5 added: a file hint raises the stale-finding rate. Reason: it is the
+  triage scenario ("a scanner flagged this file") and the most direct
+  measure of suggestibility.
+- Holm correction over H1, H3, H4, H5.
+
+## D14. Grader design
+
+Text against text, no code access, one call per run with findings shuffled
+under neutral ids, blind to model, condition and arm. The same call grades
+both arms, so a stale finding is detected by the same rule as a hit.
+Reason: arm-blindness removes the temptation to grade patched-arm findings
+more harshly. Cost of the choice: the grader cannot verify a finding against
+the code, so it judges identity only, which is all the rubric asks.
+
+## D15. Run integrity
+
+- Complete blocks only in the analysis; frozen plan; the run refuses to
+  continue if prompts, dataset or run settings change, unless the change is
+  explicitly accepted and logged.
+- Model IDs, cutoffs and the grader must be set before the first run and are
+  stored in the plan; the analysis reports later changes.
+- Pilot units may be reused in the full run only under identical digests.
+- A unit served by a different model than requested is excluded. Reason: the
+  CLI can fall back to another model on overload or refusal.
+- Snapshot content digests are logged per run and compared across models.
+
+## D16. Decoys
+
+Two in-scope packages with zero OSV advisories on the build date, pinned to
+their latest release: a small MCP reference server and a mid-sized agent
+framework. Reason: they bracket the entry sizes. They are a sanity check, not
+an estimate; two projects cannot support an interval.
+
+## D17. Smaller choices
+
+- 62 entries, not 64: the oldest bin had 8 acceptable candidates for a quota
+  of 10. Quotas were not rebalanced after the fact.
+- `primary_cwe` may differ from the advisory's CWE list where that list was
+  wrong for the diff; the advisory's list is kept in `cwe`.
+- Line length 120 for ruff. MIT licence. Both easy to change.
+- `--json-schema` structured output is not used (D6).
+
+## D18. Not verified in this session
+
+- No real `claude -p` model call was made (hard rule 2). The JSON field
+  names of the CLI result come from the CLI binary and documentation, and
+  the whole pipeline is tested against a scripted stand-in. The README's
+  smoke test is the first real check.
+- Nothing was run on Windows. Path handling, long paths and reserved file
+  names are handled in code and unit-tested on Linux only.
+- Archive download from `codeload.github.com` is blocked here; the harness
+  was exercised through its git fallback. Both produce the same extracted
+  tree layout by construction, not by test.
+- The vendor's public claims about Mythos-class vulnerability finding could
+  not be fetched, so nothing in the repository quotes them.

@@ -49,6 +49,12 @@ def main(argv: list[str] | None = None) -> int:
         )
     if summary["missing_cutoffs"]:
         print("WARNING: training cutoffs missing in config.yaml; cutoff split and H4 were skipped.")
+    if summary["frozen_parameter_changes"]:
+        print(
+            "WARNING: pre-registered parameters changed after the run started: "
+            + ", ".join(summary["frozen_parameter_changes"])
+            + ". Report this as a deviation."
+        )
     integ = summary["integrity"]
     if integ["snapshot_digest_conflicts"] or integ["prompt_conflicts"]:
         print("WARNING: models did not all see identical snapshots or prompts; see summary.json")

@@ -95,12 +95,31 @@ class Config:
         return hashlib.sha256(blob).hexdigest()[:16]
 
     def missing_for_runs(self) -> list[str]:
-        """Human-readable list of values that must be filled in before model runs."""
+        """Values that must be filled in and committed before the first model run.
+
+        Cutoffs and the grader are included on purpose: the pre-registration
+        freezes them before any result exists.
+        """
         problems = [f"models[{m.key}].id is empty" for m in self.models if not m.id.strip()]
+        problems += self.missing_for_analysis()
+        if not str(self.grader.get("id") or "").strip():
+            problems.append("grader.id is empty")
         return problems
 
     def missing_for_analysis(self) -> list[str]:
         return [f"models[{m.key}].training_cutoff is not set" for m in self.models if m.training_cutoff is None]
+
+    def frozen_parameters(self) -> dict[str, Any]:
+        """Parameters the pre-registration fixes before the first run."""
+        return {
+            "training_cutoffs": {
+                m.key: m.training_cutoff.isoformat() if m.training_cutoff else None for m in self.models
+            },
+            "grader_id": str(self.grader.get("id") or ""),
+            "grader_prompt_version": self.grader_prompt_version,
+            "roles": dict(self.analysis.get("roles", {})),
+            "h2_margin_findings": self.analysis.get("h2_margin_findings"),
+        }
 
 
 def _parse_date(value: Any, where: str) -> date | None:

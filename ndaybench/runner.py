@@ -38,6 +38,7 @@ class RunOptions:
     conditions: list[str] | None = None
     keep_workdirs: bool = False
     accept_config_change: bool = False
+    reuse_from: str | None = None
 
 
 def file_digest(*paths: Path) -> str:
@@ -145,6 +146,7 @@ class Runner:
                 {
                     **meta,
                     "created": now_iso(),
+                    "frozen_parameters": self.cfg.frozen_parameters(),
                     "git_commit": git_head(),
                     "cli_version": self.cli_version,
                     "synthetic": any(m.id.startswith("fake-") for m in self.cfg.models),
@@ -173,6 +175,36 @@ class Runner:
         )
         write_json(path, {**old, **meta, "units": [u.to_dict() for u in self.units]})
         return True
+
+    def reuse(self, other_name: str) -> int:
+        """Copy finished units from another run made under identical settings.
+
+        Allowed only when prompts, dataset and run settings are unchanged, so
+        a pilot can count towards the full run if nothing was amended between.
+        """
+        other = RunStore(other_name, self.store.root)
+        if not other.plan_path.exists():
+            print(f"--reuse-from {other_name}: no such run; nothing reused", file=sys.stderr)
+            return 0
+        theirs = json.loads(other.plan_path.read_text(encoding="utf-8"))
+        mine = self.meta()
+        changed = [k for k in ("run_digest", "prompts_digest", "dataset_digest") if theirs.get(k) != mine[k]]
+        if changed:
+            print(f"--reuse-from {other_name}: settings differ ({', '.join(changed)}); nothing reused", file=sys.stderr)
+            return 0
+        by_id = {u.unit_id: u for u in self.units}
+        done = {r["unit_id"] for r in self.store.runs()}
+        n = 0
+        for rec in other.runs():
+            unit = by_id.get(rec["unit_id"])
+            if unit is None or rec["unit_id"] in done or rec.get("run_digest") != mine["run_digest"]:
+                continue
+            append_jsonl(self.store.runs_path, {**rec, **unit.to_dict(), "reused_from": other_name})
+            n += 1
+        if n:
+            self.store.event("reused_units", source=other_name, units=n)
+        print(f"reused {n} finished units from run '{other_name}'")
+        return n
 
     def spent(self) -> float:
         return round(sum(float(r.get("cost_usd") or 0.0) for r in self.store.runs()), 6)
@@ -361,6 +393,8 @@ class Runner:
         self.cli_version = claude_cli.cli_version(self.executable)
         if not self.freeze_plan():
             return EXIT_CONFIG
+        if self.opts.reuse_from:
+            self.reuse(self.opts.reuse_from)
         done = {r["unit_id"] for r in self.store.runs()}
         cap = self.opts.max_cost if self.opts.max_cost is not None else self.profile.max_total_cost_usd
         todo_blocks = [[u for u in b if self.selected(u) and u.unit_id not in done] for b in blocks(self.units)]

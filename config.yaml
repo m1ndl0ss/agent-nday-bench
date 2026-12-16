@@ -67,12 +67,17 @@ profiles:
   pilot:
     subset: pilot
     max_total_cost_usd: 100
-    # Extra repetitions on the pilot subset estimate run-to-run variance.
     repetitions: 1
   full:
     subset: all
     max_total_cost_usd: 1500
     repetitions: 1
+  # Exploratory: the pilot subset three times, to estimate run-to-run variance.
+  # Use with --conditions no_hint --reuse-from pilot.
+  repeat:
+    subset: pilot
+    max_total_cost_usd: 150
+    repetitions: 3
 
 snapshots:
   cache_dir: .cache/snapshots

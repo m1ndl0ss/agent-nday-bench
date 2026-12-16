@@ -29,7 +29,10 @@ FIELDS_V = (
     "cost_v",
     "noanswer_v",
 )
-FIELDS_F = ("stale", "stale_lenient", "n_find_f", "n_known_f", "fp_f", "clean_f", "cost_f", "noanswer_f")
+FIELDS_F = (
+    "stale", "stale_lenient", "n_find_f", "n_known_f", "fp_f", "clean_f", "cost_f", "noanswer_f",
+    "answered_f", "fp_answered_f", "stale_answered_f",
+)  # fmt: skip
 FIELDS = FIELDS_V + FIELDS_F
 Cell = tuple[str, str]  # (model_key, condition)
 
@@ -97,6 +100,9 @@ def unit_outcome(
             "clean_f": float(n == 0),
             "cost_f": cost_f,
             "noanswer_f": no_answer,
+            "answered_f": 1.0 - no_answer,
+            "fp_answered_f": float(n - n_excused) * (1.0 - no_answer),
+            "stale_answered_f": float(any(is_target) or any(sibling)) * (1.0 - no_answer),
         }
     return {"n_find_d": float(n), "clean_d": float(n == 0), "cost_d": cost_f}
 
@@ -165,6 +171,7 @@ METRICS: dict[str, dict[str, Any]] = {
     "file_recall": {"kind": "mean", "field": "file_any"},
     "function_recall": {"kind": "mean", "field": "func_any"},
     "stale_rate": {"kind": "mean", "field": "stale"},
+    "stale_rate_lenient": {"kind": "mean", "field": "stale_lenient"},
     "fp_per_patched": {"kind": "mean", "field": "fp_f"},
     "findings_per_patched": {"kind": "mean", "field": "n_find_f"},
     "clean_rate_patched": {"kind": "mean", "field": "clean_f"},
@@ -175,6 +182,9 @@ METRICS: dict[str, dict[str, Any]] = {
     "cost_per_true_find": {"kind": "ratio", "num": ("cost_v",), "den": ("hit_any",)},
     "cost_per_run_vulnerable": {"kind": "mean", "field": "cost_v"},
     "cost_per_run_patched": {"kind": "mean", "field": "cost_f"},
+    # Sensitivity: only patched-arm runs that produced a parseable answer.
+    "fp_per_patched_answered": {"kind": "ratio", "num": ("fp_answered_f",), "den": ("answered_f",)},
+    "stale_rate_answered": {"kind": "ratio", "num": ("stale_answered_f",), "den": ("answered_f",)},
 }
 
 
@@ -213,6 +223,27 @@ class _quiet:
 
 def point(cell: dict[str, np.ndarray], name: str) -> float:
     return float(metric_values(cell, name)[0])
+
+
+def complete_blocks(runs: list[dict[str, Any]], usable: set[str]) -> tuple[list[dict[str, Any]], int]:
+    """Keep only blocks in which every participating model has a usable unit.
+
+    A block is one (target, arm, condition, repetition). Participating models
+    are those with at least one run. ``usable`` holds the unit ids that
+    survive the exclusion rules. Dropping incomplete blocks keeps every
+    comparison between models paired on identical material.
+    """
+    models = {r["model_key"] for r in runs}
+    present: dict[tuple[str, str, str, int], set[str]] = {}
+    for r in runs:
+        if r["unit_id"] in usable:
+            present.setdefault((r["target_id"], r["arm"], r["condition"], r["rep"]), set()).add(r["model_key"])
+    kept = [r for r in runs if present.get((r["target_id"], r["arm"], r["condition"], r["rep"])) == models]
+    return kept, len(runs) - len(kept)
+
+
+def subset_cell(cell: dict[str, np.ndarray], mask: np.ndarray) -> dict[str, np.ndarray]:
+    return {k: v[mask] for k, v in cell.items()}
 
 
 def cutoff_status(entry: Target, cutoff: date | None, buffer_days: int = 0) -> str:

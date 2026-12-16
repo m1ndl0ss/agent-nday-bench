@@ -73,6 +73,8 @@ def test_run_resume_grade_analyse(synth, tmp_path, monkeypatch, capsys):
     assert strong["recall_at_any"].value > tiny["recall_at_any"].value
     assert strong["n_entries"] == 12 and strong["findings_per_decoy"] is not None
     assert set(result["hypotheses"]) == {"H1", "H2", "H3", "H4", "H5"}
+    assert result["summary"]["frozen_parameter_changes"] == []
+    assert result["summary"]["units_dropped_incomplete_block"] == 0
     assert result["summary"]["integrity"]["snapshot_digest_conflicts"] == []
     figs = make_all(cfg, result, out, synthetic=True)
     assert len(figs) == 6 and all(p.exists() and p.stat().st_size > 2000 for p in figs)
@@ -121,6 +123,10 @@ def test_cost_cap_and_unfilled_config(synth):
     raw["models"][1]["id"] = ""
     empty = dict(synth, cfg=load_config_from_raw(raw, synth["cfg"].path))
     assert runner(empty).run() == EXIT_CONFIG
+    raw = copy.deepcopy(synth["cfg"].raw)
+    raw["models"][2]["training_cutoff"] = None  # cutoffs are frozen before the first run
+    no_cutoff = dict(synth, cfg=load_config_from_raw(raw, synth["cfg"].path))
+    assert runner(no_cutoff).run() == EXIT_CONFIG
 
 
 def test_dry_run_calls_nothing(synth, capsys):
@@ -128,3 +134,21 @@ def test_dry_run_calls_nothing(synth, capsys):
     out = capsys.readouterr().out
     assert "first unit" in out and "--allowedTools Read,Grep,Glob" in out
     assert not RunStore("pilot", synth["results"]).runs_path.exists()
+
+
+def test_pilot_units_can_be_reused_only_under_identical_settings(synth):
+    import copy
+
+    from tests.conftest import load_config_from_raw
+
+    assert runner(synth, max_runs=8).run() == EXIT_CAP
+    r = runner(synth, name="second", reuse_from="pilot", max_runs=0)
+    assert r.run() == EXIT_CAP
+    second = RunStore("second", synth["results"])
+    assert len(second.runs()) == 8 and all(x["reused_from"] == "pilot" for x in second.runs())
+
+    raw = copy.deepcopy(synth["cfg"].raw)
+    raw["run"]["turn_budget"] = 30
+    changed = dict(synth, cfg=load_config_from_raw(raw, synth["cfg"].path))
+    assert runner(changed, name="third", reuse_from="pilot", max_runs=0).run() == EXIT_CAP
+    assert RunStore("third", synth["results"]).runs() == []

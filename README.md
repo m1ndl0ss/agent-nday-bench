@@ -1,0 +1,285 @@
+# agent-nday-bench
+
+Does a model that reads the pre-patch source of real AI agent tooling find the
+vulnerability that was later published? And on the patched source, how often
+does it report one anyway?
+
+- **62 entries**: published, patched vulnerabilities in agent frameworks, MCP
+  SDKs and servers, coding agents and agent builders. Each entry is a pair of
+  source trees that differ by the fix commit only.
+- **Paired control**: every model audits the vulnerable tree and the patched
+  tree. Reporting the removed flaw on the patched tree is a *stale finding*.
+- **Three conditions**: no hint, weakness-class hint, file hint.
+- **Cutoff split**: entries are spread over five publication periods, so each
+  model has entries disclosed before and after its training cutoff.
+- **Static and safe**: models get Read, Grep and Glob only. Nothing is
+  executed and no exploit is written, by the harness or by the models.
+- **Pre-registered**: see `PREREGISTRATION.md`, tag `prereg-v1`.
+
+No model has been run yet. There are no results in this repository.
+
+| Read this | For |
+|---|---|
+| `PREREGISTRATION.md` | hypotheses, metrics, exclusions, analysis plan |
+| `data/DATASHEET.md` | how the dataset was built, counts, known biases |
+| `DECISIONS.md` | design decisions and what a reviewer would attack |
+| `RELATED_WORK.md` | how this differs from CyberGym, CVE-Bench, eyeballvul and others |
+| `PROGRESS.md` | status and open questions |
+
+## How it works
+
+```
+data/cves.jsonl ──► run.py ──► results/<run>/runs.jsonl ──► grade.py ──► analyze.py ──► analysis/<run>/
+                      │              results/raw/<run>/         │
+                      └─ claude -p (Read, Grep, Glob)           └─ claude -p (no tools, blind grader)
+```
+
+`run.py` downloads each snapshot from GitHub by commit, extracts the package
+into a fresh randomly named directory, and runs
+
+```
+claude -p --model <id> --output-format json --tools Read,Grep,Glob --allowedTools Read,Grep,Glob --restricted ...
+```
+
+there, with the prompt on stdin. All model access goes through your own
+`claude` login. The harness holds no API key and removes `ANTHROPIC_API_KEY`
+from the child process environment.
+
+## Run it on Windows, step by step
+
+Commands are for PowerShell. They are the same on macOS and Linux apart from
+the virtual-environment activation line.
+
+**1. Install the prerequisites**
+
+- Python 3.10 or newer from python.org (tick "Add python.exe to PATH").
+- Claude Code. Then start it once and sign in with your account:
+
+```powershell
+claude
+```
+
+- Git for Windows (you need it to clone; the harness uses it only as a
+  download fallback).
+
+**2. Get the code and install it**
+
+```powershell
+git clone https://github.com/m1ndl0ss/agent-nday-bench.git
+```
+
+```powershell
+cd agent-nday-bench
+```
+
+```powershell
+py -m venv .venv
+```
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+```powershell
+pip install -e ".[dev]"
+```
+
+If activation is blocked, run `Set-ExecutionPolicy -Scope Process RemoteSigned`
+in that window first.
+
+**3. Check the installation** (no model is called)
+
+```powershell
+pytest
+```
+
+**4. Freeze the configuration**
+
+Open `config.yaml` and fill in, for each of the four models, `id` and
+`training_cutoff`, and `grader.id`. Optionally set
+`snapshots.work_root: C:\ndb` to keep paths short. Then commit and tag:
+
+```powershell
+git commit -am "config: freeze model ids, cutoffs and grader"
+```
+
+```powershell
+git tag prereg-v1-config
+```
+
+**5. Preflight**
+
+```powershell
+python run.py preflight
+```
+
+It checks the dataset, the prompts, the `claude` version and its flags, and
+the configuration. Fix anything marked FAIL.
+
+**6. Download the pilot snapshots**
+
+```powershell
+python run.py fetch --pilot
+```
+
+**7. Look at the plan without running anything**
+
+```powershell
+python run.py --pilot --dry-run
+```
+
+**8. Smoke test: two blocks, eight model calls**
+
+```powershell
+python run.py --pilot --max-runs 8
+```
+
+Then open one file in `results\raw\pilot\` and check three things, because
+they could not be tested without a real model call:
+
+- `stdout` is one JSON object with `result`, `total_cost_usd`, `usage` and
+  `modelUsage`;
+- `modelUsage` names the model you asked for;
+- `results\pilot\runs.jsonl` shows `status` `ok`, `permission_denials` 0 and
+  a sensible `findings` list.
+
+If any of these is off, stop before running the rest: the field names the
+harness expects are in `ndaybench/claude_cli.py`, and `PROGRESS.md` lists what
+could not be verified without a model call.
+
+**9. Run the pilot**
+
+```powershell
+python run.py --pilot
+```
+
+Stop it any time with Ctrl+C. The same command resumes where it stopped. If
+you hit a usage limit the run stops by itself and scores nothing for the
+interrupted unit.
+
+```powershell
+python run.py status --pilot
+```
+
+**10. Grade, spot-check, analyse**
+
+```powershell
+python grade.py --pilot
+```
+
+```powershell
+python grade.py --pilot sample
+```
+
+Fill the `human_label` column of `results\pilot\human_sample.csv` (rubric:
+`grading\rubric_v1.md`), top to bottom, as far as you get. Then:
+
+```powershell
+python grade.py --pilot agreement
+```
+
+```powershell
+python analyze.py --pilot
+```
+
+**11. The full run**
+
+If nothing was changed after the pilot, its units can be reused:
+
+```powershell
+python run.py --full --reuse-from pilot
+```
+
+Otherwise record the change as an amendment in `PREREGISTRATION.md` and run
+`python run.py --full`. Then `python grade.py --full`,
+`python grade.py --full sample`, `python grade.py --full agreement` and
+`python analyze.py --full`.
+
+Useful options: `--max-runs N`, `--max-cost USD`, `--models mythos,opus`,
+`--conditions no_hint`, `--name <run name>`.
+
+## Expected cost
+
+Nothing has been measured yet, so this section gives counts, not dollars.
+
+| Run | Model calls | Grader calls (at most) |
+|---|---|---|
+| Smoke test | 8 | 0 |
+| Pilot | 248 (10 entries x 2 arms x 3 conditions x 4 models, plus 8 decoy runs) | 240 |
+| Full | 1,496 (62 entries, same structure) | 1,488 |
+
+- Every run is capped at 50 turns and `run.per_run_budget_usd` (8 USD). Each
+  profile has a total cap (`profiles.pilot.max_total_cost_usd`, 100 USD;
+  full, 1,500 USD). The run stops at a block boundary when the cap is hit.
+- The dollar figure is the CLI's own estimate at API prices. Under a
+  subscription login you are not billed per call; the binding limit is your
+  plan's usage allowance, and the run pauses and resumes around it.
+- After the smoke test and again after the pilot, `python run.py status`
+  prints cost per unit per model and a projection for the rest. Use the
+  pilot numbers to decide whether to run all three conditions in the full
+  run or `no_hint` first. The phases run in that order anyway.
+- Grader calls are single-turn and text-only, a small fraction of the cost.
+
+## Adding entries
+
+1. Edit `data/scope.yaml` if the package is not in scope yet.
+2. Rebuild the frame and screen it (needs network and git):
+
+```bash
+python tools/dataset/mine_osv.py --download
+```
+
+```bash
+cd tools/dataset && python screen.py --candidates ../../data/build/candidates.jsonl --out ../../data/build/screened.jsonl --git-cache ../../data/build/git
+```
+
+3. Write review packets with `tools/dataset/make_packets.py`, review each new
+   one against the accept criteria in `data/DATASHEET.md`, and append the
+   annotation to `data/curation/annotations.jsonl`.
+4. Rebuild and validate:
+
+```bash
+cd tools/dataset && python build_dataset.py --data ../../data --git-cache ../../data/build/git
+```
+
+```bash
+pytest tests/test_dataset.py
+```
+
+5. If any model run has started, add a dated amendment to
+   `PREREGISTRATION.md` and start a new run name. Old and new entries must
+   not be mixed inside one run; the harness refuses when the dataset digest
+   changes.
+
+To add a single hand-picked entry instead, write the row by hand following
+`data/schema/cve.schema.json`, set `sampling.bin` to `manual`, and say so in
+the datasheet: hand-picked entries are outside the seeded sample and must be
+reported separately.
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `data/` | dataset, decoys, exclusion log, schema, datasheet, curation record, frame |
+| `prompts/v1/` | prompts for the models under test |
+| `grading/` | rubric and grader prompts |
+| `ndaybench/` | harness, grader, metrics, charts |
+| `run.py`, `grade.py`, `analyze.py` | entry points |
+| `tools/dataset/` | dataset construction (OSV mining, screening, packets, build) |
+| `tests/` | tests, including an end-to-end run against a scripted stand-in CLI |
+| `results/`, `analysis/` | written by the entry points |
+
+## Safety
+
+The dataset contains public advisory metadata and descriptions of flaws that
+have been patched. It contains no exploit code, proof of concept or attack
+payload, and the prompts tell the models not to produce any. Snapshots of
+third-party source are downloaded to a local cache and never committed or
+executed.
+
+## Licence and attribution
+
+Code and original text: MIT. Advisory metadata comes from OSV and the GitHub
+Advisory Database (CC-BY 4.0). Each audited project keeps its own licence.
+
+Author: Matvei Kandalintsev.
