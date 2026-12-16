@@ -12,7 +12,7 @@ from ..config import Config
 from ..dataset import Target
 from ..store import RunStore, write_json
 from .llm import LABELS
-from .pipeline import load_grades, targets_by_id
+from .pipeline import current_grader, load_grades, targets_by_id
 
 SAMPLE_COLUMNS = [
     "sample_id",
@@ -33,21 +33,34 @@ SAMPLE_COLUMNS = [
 MIN_SAMPLE = 30
 
 
-def export_sample(cfg: Config, store: RunStore, targets: dict[str, Target] | None = None) -> tuple[Path, int]:
-    """Write the blind sample CSV and its key. Returns (csv path, n rows)."""
-    grades = load_grades(store)
+def export_sample(
+    cfg: Config, store: RunStore, targets: dict[str, Target] | None = None, force: bool = False
+) -> tuple[Path, int]:
+    """Write the blind sample CSV and its key. Returns (csv path, n rows).
+
+    The draw is seeded with the run name and the rubric version, so a regrade
+    under a revised rubric gets a fresh sample. An existing sample file is
+    never overwritten unless ``force`` is set, because it may hold hand labels.
+    """
+    _grader_id, digest = current_grader(cfg)
+    sample_path = store.dir / f"human_sample_{digest[:8]}.csv"
+    key_path = store.dir / f"human_sample_{digest[:8]}_key.csv"
+    if sample_path.exists() and not force:
+        raise FileExistsError(
+            f"{sample_path} already exists and may contain your labels. "
+            "Move it away or pass --force to draw the same sample again."
+        )
+    grades = load_grades(store, cfg)
     targets = targets or targets_by_id()
     items: list[tuple[str, int]] = []
     runs = {r["unit_id"]: r for r in store.runs()}
     for unit_id in sorted(grades):
         items.extend((unit_id, i) for i in range(len(grades[unit_id])))
-    rng = random.Random(f"{cfg.seed}:human-sample:{store.name}")
+    rng = random.Random(f"{cfg.seed}:human-sample:{store.name}:{digest}")
     rng.shuffle(items)
     frac = float(cfg.analysis.get("human_sample_fraction", 0.2))
     n = min(len(items), max(MIN_SAMPLE, round(frac * len(items))))
     chosen = items[:n]
-    sample_path = store.dir / "human_sample.csv"
-    key_path = store.dir / "human_sample_key.csv"
     with (
         sample_path.open("w", encoding="utf-8-sig", newline="") as fh,
         key_path.open("w", encoding="utf-8", newline="") as kh,
@@ -98,9 +111,10 @@ def cohen_kappa(a: list[str], b: list[str]) -> float | None:
     return (po - pe) / (1 - pe)
 
 
-def agreement(store: RunStore, sample_csv: Path | None = None) -> dict[str, Any]:
-    sample_csv = sample_csv or store.dir / "human_sample.csv"
-    key_path = store.dir / "human_sample_key.csv"
+def agreement(cfg: Config, store: RunStore, sample_csv: Path | None = None) -> dict[str, Any]:
+    _grader_id, digest = current_grader(cfg)
+    sample_csv = sample_csv or store.dir / f"human_sample_{digest[:8]}.csv"
+    key_path = sample_csv.with_name(sample_csv.stem + "_key.csv")
     with key_path.open(encoding="utf-8", newline="") as kh:
         key = {r["sample_id"]: r["grader_label"] for r in csv.DictReader(kh)}
     human: list[str] = []
@@ -133,5 +147,7 @@ def agreement(store: RunStore, sample_csv: Path | None = None) -> dict[str, Any]
         "kappa_target_vs_rest": cohen_kappa(binary(human), binary(grader)),
         "confusion_rows_human_cols_grader": confusion,
     }
-    write_json(store.dir / "agreement.json", result)
+    result["grader_digest"] = digest
+    result["sample_file"] = sample_csv.name
+    write_json(store.dir / f"agreement_{digest[:8]}.json", result)
     return result

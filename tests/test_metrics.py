@@ -167,14 +167,52 @@ def test_sibling_flaw_removed_by_the_same_patch_is_stale_not_excused():
     assert vuln["hit_any"] == 0 and vuln["n_known_v"] == 1
 
 
-def test_incomplete_blocks_are_dropped_for_every_model():
-    from ndaybench.metrics import complete_blocks
+def test_incomplete_cells_are_dropped_for_every_model():
+    from ndaybench.metrics import complete_cells
 
-    runs = [run("e1", "vulnerable", 0, model=m) for m in ("m1", "m2")] + [run("e2", "vulnerable", 0, model="m1")]
-    kept, dropped = complete_blocks(runs, {r["unit_id"] for r in runs})
-    assert dropped == 1 and {r["target_id"] for r in kept} == {"e1"}
-    kept, dropped = complete_blocks(runs, {runs[0]["unit_id"], runs[2]["unit_id"]})  # m2's unit unusable
-    assert kept == [] and dropped == 3
+    full = [run("e1", arm, 0, model=m) for arm in ("vulnerable", "fixed") for m in ("m1", "m2")]
+    half = [run("e2", "vulnerable", 0, model=m) for m in ("m1", "m2")]  # patched arm missing
+    runs = full + half
+    kept, dropped = complete_cells(runs, {r["unit_id"] for r in runs}, ["m1", "m2"])
+    assert {r["target_id"] for r in kept} == {"e1"} and dropped == 2
+    # one unusable unit removes the whole entry-condition cell, for both arms and both models
+    usable = {r["unit_id"] for r in runs} - {full[0]["unit_id"]}
+    assert complete_cells(runs, usable, ["m1", "m2"]) == ([], 6)
+    # a configured model that was never run makes every cell incomplete
+    assert complete_cells(runs, {r["unit_id"] for r in runs}, ["m1", "m2", "m3"]) == ([], 6)
+
+
+def test_phase_status_counts_records_not_outcomes():
+    from ndaybench.metrics import phase_status
+
+    runs = [run("e1", arm, 0, model=m, status="max_turns") for arm in ("vulnerable", "fixed") for m in ("m1", "m2")]
+    runs += [run("e1", "vulnerable", 0, model="m1", cond="file_hint")]
+    st = phase_status(runs, ["e1", "e2"], ["m1", "m2"], ["no_hint", "cwe_hint", "file_hint"])
+    assert st["no_hint"]["state"] == "incomplete" and st["no_hint"]["entries_complete"] == 1
+    assert st["cwe_hint"]["state"] == "not run" and st["file_hint"]["state"] == "incomplete"
+    assert phase_status(runs, ["e1"], ["m1", "m2"], ["no_hint"])["no_hint"]["state"] == "complete"
+
+
+def test_contrasts_use_only_entries_present_in_every_term():
+    # Stale rate is identical in both conditions, but the second condition stopped
+    # after the entries that happen to be stale. An unpaired difference would be +0.5.
+    stale = np.array([1.0] * 10 + [0.0] * 10)
+    a = {"stale": stale}
+    b = {"stale": np.where(np.arange(20) < 10, stale, np.nan)}
+    est = Bootstrap(20, 500, seed=1).difference(b, a, "stale_rate")
+    assert est.value == 0.0 and est.lo == 0.0 and est.hi == 0.0 and est.n == 10
+
+
+def test_holm_family_size_is_fixed():
+    assert holm({"H1": 0.02, "H3": None, "H4": None, "H5": None}, family_size=4)["H1"] == pytest.approx(0.08)
+    assert holm({"H1": 0.02})["H1"] == pytest.approx(0.02)
+
+
+def test_cut_off_runs_are_excluded_or_scored_as_registered():
+    from ndaybench.metrics import is_excluded
+
+    assert is_excluded(run("e", "vulnerable", 0, status="timeout")) == "time limit reached"
+    assert is_excluded(run("e", "vulnerable", 0, status="max_turns")) is None
 
 
 def test_answered_only_false_positive_rate_ignores_runs_without_an_answer():

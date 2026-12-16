@@ -199,7 +199,7 @@ the code, so it judges identity only, which is all the rubric asks.
 
 ## D15. Run integrity
 
-- Complete blocks only in the analysis; frozen plan; the run refuses to
+- Complete entry-condition cells only in the analysis (see D19); frozen plan; the run refuses to
   continue if prompts, dataset or run settings change, unless the change is
   explicitly accepted and logged.
 - Model IDs, cutoffs and the grader must be set before the first run and are
@@ -207,8 +207,8 @@ the code, so it judges identity only, which is all the rubric asks.
 - Pilot units may be reused in the full run only under identical digests.
 - A unit served by a different model than requested is excluded. Reason: the
   CLI can fall back to another model on overload or refusal.
-- A unit stopped by the per-run dollar cap is excluded, not scored, and the
-  cap is set high (25 USD). Reason: a dollar cap bites the most expensive
+- A unit stopped by the per-run dollar cap or the wall-clock limit is
+  excluded, not scored, and the dollar cap is set high (25 USD). Reason: a dollar cap bites the most expensive
   model first, so scoring it as a miss would be unfair by construction; the
   turn cap is the limit that is equal for all models.
 - Snapshot content digests are logged per run and compared across models.
@@ -242,3 +242,36 @@ an estimate; two projects cannot support an interval.
   tree layout by construction, not by test.
 - The vendor's public claims about Mythos-class vulnerability finding could
   not be fetched, so nothing in the repository quotes them.
+
+## D19. Independent review before the tag
+
+A separate reviewer read the analysis, scoring and run code against the
+pre-registration before `prereg-v1`. It confirmed eleven defects, each with a
+reproduction. All were fixed and given a test:
+
+| Finding | Fix |
+|---|---|
+| Comparisons across conditions (H3, H5, hint deltas) averaged each term over its own entries, so a half-run phase could fake an effect | every contrast uses only entries present in all its cells; a test needs its conditions run to the end |
+| A unit answered by a fallback model was credited to the requested model | the requested model must be present by exact id and hold at least half of the output tokens |
+| Timeouts were retried and then scored | a persistent timeout is excluded, like the cost cap; the turn limit is the only scored cut-off |
+| A wrongly spelled or invented advisory id excused a finding, and a same-patch sibling could be missed | ids are normalised and must be on the entry's list, else the finding is `unrelated` |
+| The parser could turn JSON quoted in prose into a finding | an explicit findings object always wins; looser forms are a fallback only |
+| "All four models" was derived from the runs present | the configured model list is used |
+| Text left by a run that hit the turn limit could be scored | only runs that ended normally are parsed |
+| Grades of different rubric versions could be mixed; the new sample was the old sample; labels could be overwritten; a corrected ground truth was not regraded | grades are keyed to rubric, grader and ground truth; the sample is seeded with the rubric version and never overwritten |
+| `--reuse-from` checked settings per run, not per record | each record carries its own digests |
+| The Holm family shrank when tests could not be computed | the family is fixed at four |
+| A ground-truth file at the top of a tree matched any deeper file of the same name | leading directories count only if they are the package root |
+
+It also showed that a claim in the datasheet was wrong: fix commits often add
+tests, comments or changelog lines that name the fix, so the patched arm is
+not blind. That is now measured per entry (`patch_cues`), stated as a threat
+in the pre-registration, and covered by a sensitivity analysis on silent
+patches. The trees themselves are not edited. Reason: stripping comments and
+tests would replace real patched code with something nobody ships, and the
+split answers the question without that.
+
+Cells, not blocks, are now the unit of completeness: an entry is used in a
+condition only if all models have usable runs on both arms. Reason: it keeps
+the vulnerable and patched arms on the same entries inside each condition,
+which the paired discrimination metric needs.

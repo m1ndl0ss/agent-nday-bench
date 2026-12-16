@@ -14,8 +14,12 @@ been run.
   grader, human sample export and agreement, metrics with bootstrap
   intervals, H1 to H5, three charts.
 - **M4** PREREGISTRATION.md, README.md, tag.
-- 68 tests pass; ruff clean. The end-to-end test drives the whole pipeline
+- 85 tests pass; ruff clean. The end-to-end tests drive the whole pipeline
   against a scripted stand-in for the CLI.
+- An independent review before the tag found eleven defects in analysis,
+  scoring and run logic. All are fixed and tested (DECISIONS.md D19).
+- All 62 entries, both arms, and both decoys were fetched and extracted
+  through the harness; every ground-truth file is present.
 
 ## Next (on the laptop)
 

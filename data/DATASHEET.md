@@ -98,6 +98,7 @@ See `data/schema/cve.schema.json` for the authoritative definition.
 | `advisory_summary`, `ground_truth_root_cause`, `fix_summary` | what the grader compares findings with |
 | `snapshot_source`, `snapshot_stats` | archive URLs and size |
 | `other_known_vulns` | other advisories affecting the first fixed version, plus advisories removed by the same patch (`same_fix`) |
+| `patch_cues` | what in the patched tree reveals that a security fix landed (explicit security wording, changed tests, changed docs), derived mechanically from the fix commit |
 | `pilot`, `residual_risk`, `sampling`, `curation_confidence`, `notes` | bookkeeping |
 
 **Ground truth is the flaw the patch removes**, not everything the advisory
@@ -331,11 +332,16 @@ Snapshot size (source files under the package root): min 1, median 70, 75th perc
   version ranges allow; 7 entries have no fixed version, so that list is
   incomplete for them. 11 entries carry `residual_risk` because the reviewer
   saw related weaknesses left in place.
-- **Patched trees can announce the patch.** Fix commits often add a comment,
-  a test or a changelog line that names the fix, sometimes with the advisory
-  id. That is part of the real patched code and is left in. It can only make
-  the patched arm easier, so stale-finding rates here are, if anything, lower
-  than they would be on silently patched code.
+- **Patched trees announce the patch.** The patched arm is not blind. In 41
+  of 62 entries the fix adds at least one line with security wording or an
+  advisory id under the package root (a comment, an error message, a test
+  name, a changelog line); 37 change tests and 15 change documentation; only
+  12 have none of these. `patch_cues` records this per entry, derived
+  mechanically from the fix commit. The trees are left as they are, because
+  this is what patched code looks like, but it means a model can often see
+  that a fix landed. The effect on stale findings has not been measured; the
+  pre-registration reports the 21 entries without explicit wording
+  separately.
 - **LLM-assisted curation.** Root causes were drafted by an LLM from the
   diff. Systematic wording habits could make them easier or harder for an
   LLM grader to match. The human spot check of grader labels is the control.

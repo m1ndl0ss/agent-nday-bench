@@ -61,6 +61,7 @@ def make_entry(i: int, pilot: bool = True) -> dict:
         "other_known_vulns": [],
         "pilot": pilot,
         "residual_risk": False,
+        "patch_cues": {"explicit_marker": i % 2 == 0, "tests_changed": False, "docs_changed": False},
         "sampling": {"bin": "E_2026H2", "rank": i},
         "curation_confidence": "high",
         "notes": "",

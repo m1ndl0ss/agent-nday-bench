@@ -140,8 +140,8 @@ they could not be tested without a real model call:
 - `stdout` is one JSON object with `result`, `total_cost_usd`, `usage` and
   `modelUsage`;
 - `modelUsage` names the model you asked for;
-- `results\pilot\runs.jsonl` shows `status` `ok`, `permission_denials` 0 and
-  a sensible `findings` list.
+- `results\pilot\runs.jsonl` shows `status` `ok`, `served_by_requested`
+  true, `permission_denials` 0 and a sensible `findings` list.
 
 If any of these is off, stop before running the rest: the field names the
 harness expects are in `ndaybench/claude_cli.py`, and `PROGRESS.md` lists what
@@ -171,7 +171,8 @@ python grade.py --pilot
 python grade.py --pilot sample
 ```
 
-Fill the `human_label` column of `results\pilot\human_sample.csv` (rubric:
+Fill the `human_label` column of `results\pilot\human_sample_<id>.csv` (the
+command prints the exact name; rubric:
 `grading\rubric_v1.md`), top to bottom, as far as you get. Then:
 
 ```powershell

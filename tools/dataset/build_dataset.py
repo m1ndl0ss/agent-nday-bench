@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from collections import Counter
@@ -72,6 +73,33 @@ def version_range(pkg: dict[str, Any]) -> str | None:
     else:
         return None
     return f">={intro[0]},{upper}" if intro else upper
+
+
+MARKER_RE = re.compile(
+    r"GHSA-[0-9a-z-]{8,}|CVE-\d{4}-\d{3,}|\bsecurity\b|vulnerab|\binjection\b|\btraversal\b|\bXSS\b|\bSSRF\b|\bXXE\b"
+    r"|sanitiz|sanitis|\bmalicious\b|\bexploit|\battack|\buntrusted\b|\bunsafe\b",
+    re.I,
+)
+
+
+def patch_cues(fix: dict[str, Any], root: str, cache: RepoCache) -> dict[str, bool]:
+    """What in the patched tree tells a reader that a security fix landed here.
+
+    explicit_marker  a line added by the fix, anywhere under the package root, uses security
+                     wording or names an advisory (comments, messages, test names, changelog)
+    tests_changed    the fix adds or changes a test file under the package root
+    docs_changed     the fix adds or changes documentation or a changelog under the package root
+    """
+    prefix = root + "/" if root else ""
+    inside = [c for c in fix["changes"] if c["path"].startswith(prefix)]
+    diff = cache.patch(fix["repo"], fix["sha"], [root] if root else None, context=0)
+    added = [ln[1:] for ln in diff.splitlines() if ln.startswith("+") and not ln.startswith("+++")]
+    named = [c["path"] for c in inside if c["status"] in ("A", "R")]
+    return {
+        "explicit_marker": any(MARKER_RE.search(ln) for ln in [*added, *named]),
+        "tests_changed": any(c["kind"] == "test" for c in inside),
+        "docs_changed": any(c["kind"] == "doc" for c in inside),
+    }
 
 
 def select(
@@ -225,6 +253,7 @@ def build_entry(
         "other_known_vulns": sorted(other.values(), key=lambda o: o["id"]),
         "pilot": False,
         "residual_risk": ghsa in adj.get("residual_risk", {}),
+        "patch_cues": patch_cues(fix, root, cache),
         "sampling": {"bin": scr["bin"], "rank": scr["rank"]},
         "curation_confidence": a["confidence"],
         "notes": " ".join(notes),

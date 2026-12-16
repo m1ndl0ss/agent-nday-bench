@@ -14,7 +14,7 @@ from typing import Any
 from . import claude_cli, prompts, snapshots
 from .config import REPO_ROOT, Config, Profile
 from .dataset import DATA_DIR, Target, load_decoys, load_entries, select
-from .parsing import parse_findings
+from .parsing import ParseResult, parse_findings
 from .plan import Unit, blocks, build_plan, plan_digest
 from .store import RunStore, append_jsonl, now_iso, read_jsonl, write_json
 
@@ -197,7 +197,10 @@ class Runner:
         n = 0
         for rec in other.runs():
             unit = by_id.get(rec["unit_id"])
-            if unit is None or rec["unit_id"] in done or rec.get("run_digest") != mine["run_digest"]:
+            # Each record must itself have been made under the current settings: a run
+            # whose settings were changed midway holds records of both kinds.
+            same = all(rec.get(k) == mine[k] for k in ("run_digest", "prompts_digest", "dataset_digest"))
+            if unit is None or rec["unit_id"] in done or not same:
                 continue
             append_jsonl(self.store.runs_path, {**rec, **unit.to_dict(), "reused_from": other_name})
             n += 1
@@ -281,7 +284,12 @@ class Runner:
         if run.status not in claude_cli.FINAL_STATUSES:
             return None
 
-        parsed = parse_findings(run.result_text, int(self.cfg.run["max_findings"]))
+        # Only a run that ended normally has an answer. Text left behind by a run
+        # that was cut off (turn limit, time limit, cost cap) is never scored.
+        if run.status == "ok":
+            parsed = parse_findings(run.result_text, int(self.cfg.run["max_findings"]))
+        else:
+            parsed = ParseResult(status="skipped", notes=[f"no answer: run ended with status {run.status}"])
         findings = []
         for f in parsed.findings:
             d = f.to_dict()
@@ -290,7 +298,7 @@ class Runner:
         env_obj = run.envelope or {}
         reported = env_obj.get("total_cost_usd")
         computed = claude_cli.computed_cost(run.usage, model.price)
-        served, others = claude_cli.served_by(run.models_used, model.id)
+        served, others, share = claude_cli.served_by(run.models_used, model.id)
         self.store.save_raw(
             unit.unit_id,
             {
@@ -323,6 +331,7 @@ class Runner:
             "models_used": sorted(run.models_used),
             "served_by_requested": served,
             "other_models": others,
+            "requested_output_share": share,
             "permission_denials": len(env_obj.get("permission_denials") or []),
             "snapshot_digest": mat.digest,
             "snapshot_files": mat.files,
@@ -330,6 +339,8 @@ class Runner:
             "prompt_version": self.cfg.prompt_version,
             "cli_version": self.cli_version,
             "run_digest": run_digest(self.cfg),
+            "prompts_digest": prompts.version_digest(self.cfg.prompt_version),
+            "dataset_digest": file_digest(DATA_DIR / "cves.jsonl", DATA_DIR / "decoys.jsonl"),
             "started": started,
         }
 
@@ -404,7 +415,10 @@ class Runner:
             f"run '{self.store.name}': {total} units to do, {len(done)} done, spent {self.spent():.2f} USD, cap {cap}"
         )
         executed = 0
+        unavailable: set[str] = set()
         for block in todo_blocks:
+            if block[0].target_id in unavailable:
+                continue
             spent = self.spent()
             if cap is not None and spent >= float(cap):
                 self.store.event("stopped_cost_cap", spent=spent, cap=cap)
@@ -423,9 +437,14 @@ class Runner:
                 try:
                     record = self.execute(unit)
                 except snapshots.SnapshotError as exc:
-                    self.store.event("snapshot_error", unit_id=unit.unit_id, detail=str(exc)[:300])
-                    print(f"stopped: cannot prepare snapshot: {exc}", file=sys.stderr)
-                    return EXIT_INFRA
+                    # Skip every remaining unit of this target and carry on. An entry
+                    # with a missing arm is left out of the analysis as a whole.
+                    unavailable.add(unit.target_id)
+                    self.store.event(
+                        "snapshot_error", unit_id=unit.unit_id, target_id=unit.target_id, detail=str(exc)[:300]
+                    )
+                    print(f"           snapshot unavailable, skipping {unit.target_id}: {exc}", file=sys.stderr)
+                    break
                 if record is None:
                     self.store.event("stopped_infra", unit_id=unit.unit_id)
                     print(
@@ -443,6 +462,14 @@ class Runner:
                     f"{'n/a' if cost is None else f'{cost:.3f} USD'}  {record['duration_s']:.0f}s",
                     flush=True,
                 )
+        if unavailable:
+            print(
+                f"finished with {len(unavailable)} target(s) skipped because a snapshot could not be fetched: "
+                f"{', '.join(sorted(unavailable))}.\nRun the same command again to retry them. "
+                "An entry that stays unavailable is left out of the analysis.",
+                file=sys.stderr,
+            )
+            return EXIT_INFRA
         print(f"done: plan complete. total spent {self.spent():.2f} USD")
         return EXIT_DONE
 

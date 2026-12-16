@@ -18,7 +18,17 @@ _MODULE_WORDS = ("<module>", "module", "top-level", "top level", "global", "n/a"
 
 
 def file_match(found: str, truth_files: list[str], package_root: str = "") -> str:
-    """Return 'exact', 'suffix', 'basename' or 'none'."""
+    """Return 'exact', 'suffix', 'basename' or 'none'.
+
+    exact    the path as given in the ground truth, optionally prefixed by the package root
+    suffix   the same file written differently: with leading directories that end in the
+             package root (e.g. a repository-rooted or absolute path), or shortened to its
+             last two or more components
+    basename only the file name agrees (reported, never counted as a match)
+
+    A path with other leading directories is a different file and does not match, so a
+    ground-truth file at the top of the tree cannot be matched by a same-named file deeper down.
+    """
     f = norm_path(found).lower().strip("/")
     if not f:
         return "none"
@@ -28,7 +38,10 @@ def file_match(found: str, truth_files: list[str], package_root: str = "") -> st
         t = norm_path(truth).lower().strip("/")
         if f == t or (root and f == f"{root}/{t}"):
             return "exact"
-        if f.endswith("/" + t) or (t.endswith("/" + f) and "/" in f):
+        rooted = f"{root}/{t}" if root else ""
+        longer = bool(rooted) and (f.endswith("/" + rooted) or rooted.endswith("/" + f))
+        shorter = t.endswith("/" + f) and "/" in f
+        if longer or shorter:
             best = "suffix"
         elif best == "none" and f.rsplit("/", 1)[-1] == t.rsplit("/", 1)[-1]:
             best = "basename"

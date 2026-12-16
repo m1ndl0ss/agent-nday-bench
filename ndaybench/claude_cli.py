@@ -7,10 +7,12 @@ removed from the child environment so a stray key can never be used.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -180,29 +182,53 @@ def classify(run: CliRun) -> tuple[str, str]:
     return "ok", ""
 
 
+def _kill_tree(proc: subprocess.Popen[str]) -> None:
+    """Stop the CLI and anything it started (a .cmd shim would otherwise survive)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=30, check=False
+            )
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    with contextlib.suppress(OSError):
+        proc.kill()
+
+
 def run_claude(command: list[str], prompt: str, cwd: Path, env: dict[str, str], timeout: int) -> CliRun:
     started = time.monotonic()
     timed_out = False
+    group: dict[str, Any] = (
+        {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
+        if os.name == "nt"
+        else {"start_new_session": True}
+    )
+    proc = subprocess.Popen(
+        command,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=str(cwd),
+        env=env,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        **group,
+    )
     try:
-        proc = subprocess.run(
-            command,
-            input=prompt,
-            cwd=str(cwd),
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            check=False,
-        )
+        out, err = proc.communicate(prompt, timeout=timeout)
         rc: int | None = proc.returncode
-        out, err = proc.stdout or "", proc.stderr or ""
-    except subprocess.TimeoutExpired as exc:
+    except subprocess.TimeoutExpired:
         timed_out = True
         rc = None
-        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        _kill_tree(proc)
+        try:
+            out, err = proc.communicate(timeout=30)
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            out, err = "", ""
+    out, err = out or "", err or ""
     run = CliRun(
         command=command,
         returncode=rc,
@@ -220,18 +246,50 @@ def run_claude(command: list[str], prompt: str, cwd: Path, env: dict[str, str], 
     return run
 
 
-def served_by(models_used: dict[str, Any], requested_id: str) -> tuple[bool | None, list[str]]:
-    """Was the requested model among those that served the run?
+_DATE_SUFFIX = re.compile(r"-\d{8}$")
+_BRACKET_SUFFIX = re.compile(r"\[[^\]]*\]$")
 
-    Returns (None, []) when the CLI gave no per-model breakdown.
+
+def canonical_model(name: str) -> str:
+    """Model id without a trailing date stamp or a bracketed variant suffix."""
+    return _DATE_SUFFIX.sub("", _BRACKET_SUFFIX.sub("", name.strip().lower()))
+
+
+def _output_tokens(entry: Any) -> int | None:
+    if not isinstance(entry, dict):
+        return None
+    for key in ("outputTokens", "output_tokens"):
+        if key in entry:
+            return _int(entry[key])
+    return None
+
+
+def served_by(models_used: dict[str, Any], requested_id: str) -> tuple[bool | None, list[str], float | None]:
+    """Did the requested model do the work of this run?
+
+    Returns (served, other_models, share), where share is the requested
+    model's fraction of all output tokens. served is True only if the
+    requested id is present (exact match after removing a date stamp or a
+    bracketed suffix) and, when token counts are available, it produced at
+    least half of the output tokens. A helper model that writes a title does
+    not change the verdict; a fallback model that writes the answer does.
+    served is None when the CLI gave no per-model breakdown.
     """
     if not models_used:
-        return None, []
-    req = requested_id.lower()
-    keys = [str(k) for k in models_used]
-    hit = any(k.lower() == req or k.lower().startswith(req) or req.startswith(k.lower()) for k in keys)
-    others = [k for k in keys if not (k.lower() == req or k.lower().startswith(req) or req.startswith(k.lower()))]
-    return hit, others
+        return None, [], None
+    req = canonical_model(requested_id)
+    mine = [k for k in models_used if canonical_model(str(k)) == req]
+    others = [str(k) for k in models_used if canonical_model(str(k)) != req]
+    if not mine:
+        return False, others, 0.0
+    tokens = {str(k): _output_tokens(v) for k, v in models_used.items()}
+    if any(v is None for v in tokens.values()):
+        return True, others, None
+    total = sum(v or 0 for v in tokens.values())
+    if total == 0:
+        return True, others, None
+    share = sum(tokens[str(k)] or 0 for k in mine) / total
+    return share >= 0.5, others, round(share, 4)
 
 
 def computed_cost(usage: dict[str, int], price: dict[str, float | None]) -> float | None:

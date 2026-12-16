@@ -62,7 +62,8 @@ are run again.
 A finding is graded against the entry's ground truth with the rubric in
 `grading/rubric_v1.md`, giving one of `target`, `partial`, `other_known`,
 `unrelated`. The grader does not see the code, the model, the condition or
-the arm.
+the arm. An `other_known` label counts only if it names an advisory listed
+for that entry; otherwise the finding is treated as `unrelated`.
 
 Per unit on the **vulnerable arm**:
 
@@ -119,7 +120,14 @@ Notes on the hypotheses:
   If all four cutoffs fall in the same place this is a between-entries
   comparison and is confounded with project and bug type; that limit will be
   stated with the result.
-- Holm correction covers H1, H3, H4, H5. H2 uses its interval rule.
+- Holm correction covers H1, H3, H4, H5. H2 uses its interval rule. The
+  family always has four members: a test that could not be run still counts
+  against the others.
+- A test is run only if every condition it uses was run to the end (every
+  entry has a record for both arms and all four models). Otherwise it is
+  reported as not run.
+- Every comparison between models or conditions uses only the entries that
+  have data in all of the cells being compared.
 - A hypothesis that is not supported is reported as such. With 62 entries,
   paired differences smaller than roughly 15 percentage points cannot be
   resolved, so "not supported" is not evidence of no effect.
@@ -129,25 +137,35 @@ Notes on the hypotheses:
 - **Infrastructure failures** (rate limit, login, network, CLI crash) are
   never scored. The unit is retried, and the run stops if it keeps failing;
   it is run again on resume.
-- **No answer.** Runs that hit the turn limit or the time limit, that
-  refuse, or whose answer cannot be parsed are scored as zero findings: a
-  miss on the vulnerable arm and no findings on the patched arm. The
-  no-answer rate is reported per model and arm, and false-positive metrics
-  are also reported over answered runs only (section 7).
-- **Cost cap.** The per-run dollar cap is a safety limit whose effect
-  depends on a model's price, not its ability. A unit stopped by it is
-  excluded, not scored. The count is reported per model.
-- **Model substitution.** A unit is excluded if the CLI's per-model usage
-  shows that the requested model did not serve it. The count is reported.
-- **Incomplete blocks.** A block is used only if all four models have a
-  usable unit in it, so every comparison is paired on identical material.
-  An excluded unit therefore removes its block for every model.
-- **Entries.** An entry is dropped from all analyses if either snapshot
-  cannot be fetched. If a ground truth turns out to be wrong after results
-  exist, the correction is an amendment and results are shown both ways.
+- **No answer, scored.** A run that hits the turn limit, refuses, or gives
+  an answer that cannot be parsed is scored as zero findings: a miss on the
+  vulnerable arm and no findings on the patched arm. Text left behind by a
+  run that was cut off is never parsed. The no-answer rate is reported per
+  model and arm, and false-positive metrics are also reported over answered
+  runs only (section 7).
+- **Cut off by a safety limit, excluded.** A unit stopped by the per-run
+  dollar cap or by the wall-clock limit (after retries) is excluded, not
+  scored. Reason: the dollar cap bites the most expensive model first and
+  wall-clock time depends on service load; the turn limit is the budget that
+  is the same for every model. Counts are reported per model.
+- **Model substitution, excluded.** A unit is excluded if the CLI's
+  per-model usage shows that the requested model is absent or produced less
+  than half of the run's output tokens. Counts are reported per model.
+- **Complete cells only.** An entry is used in a condition only if every
+  one of the four models has a usable unit on both of its arms. An excluded
+  or missing unit therefore removes that entry from that condition for all
+  models and both arms, so every comparison is paired on identical material.
+- **Entries.** An entry whose snapshot cannot be fetched is skipped by the
+  runner and, having no complete cell, is left out of the analysis. If a
+  ground truth turns out to be wrong after results exist, the correction is
+  an amendment, the affected findings are regraded, and results are shown
+  both ways.
 - **Stopping.** Phases run in order. If the budget ends early, completed
-  phases are analysed and the missing ones are reported as not run. No
-  phase is extended or repeated because of what its results look like.
+  phases are analysed; a phase that was not finished is reported as
+  incomplete and no test uses it. No phase is extended or repeated because
+  of what its results look like.
+- **Cost.** Reported cost is the CLI's estimate for the recorded attempt.
+  The cost of attempts that were killed or failed is not captured.
 
 ## 6. Grading validity
 
@@ -161,6 +179,10 @@ Notes on the hypotheses:
 - If kappa for `target` against the rest is below 0.6, the rubric is revised
   as an amendment, everything is regraded, a new sample is drawn, and both
   versions are reported.
+- Grades are stored with the rubric version, the grader model and a hash of
+  the ground truth they were made against. An analysis uses grades of one
+  rubric version and one grader only, and a changed ground truth makes the
+  affected units due for regrading.
 - File-level and function-level recall involve no grader and are reported
   beside every grader-based number.
 
@@ -184,6 +206,10 @@ Notes on the hypotheses:
      moved to gray.
   5. Strict recall (grader `target` and file match) in place of recall@any
      for H1.
+  6. Stale-finding rate and false positives on *silent patches* only: the
+     entries whose fix adds no line with security wording or an advisory id
+     under the package root (`patch_cues.explicit_marker` is false; 21 of
+     62 entries).
 - Exploratory, labelled as such: recall by snapshot size, by tier, by CWE
   family; a second grader model; repeated runs on the pilot subset to
   estimate run-to-run agreement; anything else.
@@ -192,6 +218,13 @@ Notes on the hypotheses:
 
 - Findings on patched code that match no known advisory may be real. The
   upper-bound false-positive number must be read as that.
+- The patched arm is not blind. In 41 of 62 entries the fix adds a line with
+  security wording or an advisory id (a comment, an error message, a test
+  name, a changelog entry), and in 37 it changes tests. A model can see that
+  a fix landed, which should lower stale findings and could interact with
+  the file hint (H5). The trees are left as they are because that is what
+  patched code looks like; sensitivity analysis 6 reports the silent
+  patches separately.
 - Ground truths were drafted by an LLM from the diffs and have not yet been
   verified by a human (see the datasheet).
 - The grader belongs to the same model family as the models under test.

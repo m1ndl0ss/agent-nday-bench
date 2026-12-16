@@ -94,10 +94,25 @@ def test_classification():
 
 
 def test_served_by_detects_model_substitution():
-    assert served_by({}, "model-a") == (None, [])
-    assert served_by({"model-a": {}}, "model-a") == (True, [])
-    assert served_by({"model-a-20260101": {}, "small-helper": {}}, "model-a") == (True, ["small-helper"])
-    assert served_by({"model-b": {}}, "model-a") == (False, ["model-b"])
+    out = lambda n: {"outputTokens": n}  # noqa: E731
+    assert served_by({}, "model-a") == (None, [], None)
+    assert served_by({"model-a": {}}, "model-a") == (True, [], None)
+    assert served_by({"model-b": out(5)}, "model-a") == (False, ["model-b"], 0.0)
+    # dated ids and bracketed variants are the same model; a longer family name is not
+    assert served_by({"model-a-20260101": out(900), "helper": out(100)}, "model-a") == (True, ["helper"], 0.9)
+    assert served_by({"model-a[1m]": out(10)}, "model-a")[0] is True
+    assert served_by({"model-a-5": out(10)}, "model-a")[0] is False
+    # the requested model refused and a fallback wrote the answer
+    served, others, share = served_by({"model-a": out(20), "model-b": out(980)}, "model-a")
+    assert served is False and others == ["model-b"] and share == 0.02
+
+
+def test_timeout_kills_the_process_and_is_reported(tmp_path):
+    import sys
+
+    cmd = [sys.executable, "-c", "import time; time.sleep(60)"]
+    run = claude_cli.run_claude(cmd, "prompt", tmp_path, dict(__import__("os").environ), timeout=1)
+    assert run.timed_out and run.status == "timeout" and run.duration_s < 20
 
 
 def test_computed_cost():

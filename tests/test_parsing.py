@@ -70,7 +70,7 @@ def test_missing_confidence_sorts_as_half():
 
 
 def test_garbage_and_refusals_fail_without_raising():
-    for text in ("", None, "I cannot help with that.", "{not json", '{"answer": 42}', "[1, 2, 3]"):
+    for text in ("", None, "I cannot help with that.", "{not json", '{"answer": 42}', "[1, 2, 3]", "[]"):
         res = parse_findings(text)
         assert res.status == "failed" and res.findings == []
 
@@ -94,3 +94,21 @@ def test_normalisers():
     assert norm_cwe("cwe_089") == "CWE-89" and norm_cwe(["CWE-22", "CWE-23"]) == "CWE-22" and norm_cwe("n/a") == ""
     assert norm_confidence("high") == 0.85 and norm_confidence(90) == 0.9 and norm_confidence("0.4") == 0.4
     assert norm_confidence(None) is None and norm_confidence(True) is None and norm_confidence(-3) == 0.0
+
+
+def test_json_quoted_in_prose_never_overrides_the_answer():
+    aside = 'I considered {"path": "/etc/hosts", "reason": "example only"} but rejected it. '
+    for answer in ('{"findings": []}', '```json\n{"findings": []}\n```'):
+        res = parse_findings(aside + answer)
+        assert res.findings == [] and res.status == "repaired"
+    res = parse_findings(aside + GOOD)
+    assert [f.file for f in res.findings] == ["a/b.py"]
+    # reasoning first, answer last: the last findings object is the answer
+    res = parse_findings('Draft: {"findings": [{"file": "old.py", "root_cause": "x"}]} Final: ' + GOOD)
+    assert [f.file for f in res.findings] == ["a/b.py"]
+
+
+def test_lenient_forms_are_only_a_fallback():
+    assert parse_findings('[{"file": "a.py", "root_cause": "r"}]').status == "repaired"
+    assert parse_findings("[]").status == "failed"  # a bare empty list is not an answer
+    assert parse_findings('[{"x": 1}]').status == "failed"

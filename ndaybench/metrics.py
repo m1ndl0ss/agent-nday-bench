@@ -108,14 +108,21 @@ def unit_outcome(
 
 
 def is_excluded(run: dict[str, Any]) -> str | None:
-    """Pre-registered exclusion rules for a finished unit. None = keep."""
+    """Pre-registered exclusion rules for a finished unit. None = keep.
+
+    Excluded units are not scored. Because only complete entry-condition
+    cells are analysed, an excluded unit removes that cell for every model.
+    """
     if run.get("served_by_requested") is False:
         return "requested model did not serve the run"
     if run.get("status") == "budget":
-        # The dollar cap is a safety limit whose bite depends on a model's price,
-        # so a run stopped by it says nothing about the model. Its whole block is
-        # dropped for every model by the complete-block rule.
+        # A dollar cap bites the most expensive model first; it says nothing
+        # about the model's ability.
         return "per-run cost cap reached"
+    if run.get("status") == "timeout":
+        # Wall-clock time depends on service load. The turn cap is the limit
+        # that is the same for every model.
+        return "time limit reached"
     return None
 
 
@@ -187,10 +194,22 @@ METRICS: dict[str, dict[str, Any]] = {
     "cost_per_true_find": {"kind": "ratio", "num": ("cost_v",), "den": ("hit_any",)},
     "cost_per_run_vulnerable": {"kind": "mean", "field": "cost_v"},
     "cost_per_run_patched": {"kind": "mean", "field": "cost_f"},
+    "no_answer_rate_vulnerable": {"kind": "mean", "field": "noanswer_v"},
+    "no_answer_rate_patched": {"kind": "mean", "field": "noanswer_f"},
     # Sensitivity: only patched-arm runs that produced a parseable answer.
     "fp_per_patched_answered": {"kind": "ratio", "num": ("fp_answered_f",), "den": ("answered_f",)},
     "stale_rate_answered": {"kind": "ratio", "num": ("stale_answered_f",), "den": ("answered_f",)},
 }
+
+
+def metric_fields(name: str) -> tuple[str, ...]:
+    """Per-entry fields a metric reads."""
+    spec = METRICS[name]
+    if spec["kind"] == "mean":
+        return (spec["field"],)
+    if spec["kind"] == "paired":
+        return tuple(spec["fields"])
+    return (*spec["num"], *spec["den"])
 
 
 def metric_values(cell: dict[str, np.ndarray], name: str, idx: np.ndarray | None = None) -> np.ndarray:
@@ -230,21 +249,55 @@ def point(cell: dict[str, np.ndarray], name: str) -> float:
     return float(metric_values(cell, name)[0])
 
 
-def complete_blocks(runs: list[dict[str, Any]], usable: set[str]) -> tuple[list[dict[str, Any]], int]:
-    """Keep only blocks in which every participating model has a usable unit.
+def complete_cells(runs: list[dict[str, Any]], usable: set[str], models: list[str]) -> tuple[list[dict[str, Any]], int]:
+    """Keep only complete cells, so every comparison is paired on identical material.
 
-    A block is one (target, arm, condition, repetition). Participating models
-    are those with at least one run. ``usable`` holds the unit ids that
-    survive the exclusion rules. Dropping incomplete blocks keeps every
-    comparison between models paired on identical material.
+    For an entry, a cell is (entry, condition, repetition) and is complete
+    when every model in ``models`` has a usable unit on both arms. For a
+    decoy, every model must have a usable unit. ``models`` is the configured
+    model list, not the set of models that happen to have runs: a model that
+    was never run makes every cell incomplete instead of silently vanishing
+    from the comparison. ``usable`` holds the unit ids that survive the
+    exclusion rules and, where needed, have been graded.
     """
-    models = {r["model_key"] for r in runs}
-    present: dict[tuple[str, str, str, int], set[str]] = {}
+    need_entry = {(arm, m) for arm in ("vulnerable", "fixed") for m in models}
+    need_decoy = {("decoy", m) for m in models}
+    present: dict[tuple[str, str, int], set[tuple[str, str]]] = {}
     for r in runs:
         if r["unit_id"] in usable:
-            present.setdefault((r["target_id"], r["arm"], r["condition"], r["rep"]), set()).add(r["model_key"])
-    kept = [r for r in runs if present.get((r["target_id"], r["arm"], r["condition"], r["rep"])) == models]
+            present.setdefault((r["target_id"], r["condition"], r["rep"]), set()).add((r["arm"], r["model_key"]))
+
+    def complete(r: dict[str, Any]) -> bool:
+        have = present.get((r["target_id"], r["condition"], r["rep"]), set())
+        return (need_decoy if r["kind"] == "decoy" else need_entry) <= have
+
+    kept = [r for r in runs if r["unit_id"] in usable and r["model_key"] in models and complete(r)]
     return kept, len(runs) - len(kept)
+
+
+def phase_status(runs: list[dict[str, Any]], entry_ids: list[str], models: list[str], conditions: list[str]) -> dict:
+    """Was each condition run to the end? Counts records, whatever their status.
+
+    complete: every entry has a record for both arms and every model.
+    not run: no entry does. Otherwise incomplete (stopped part-way).
+    """
+    need = {(arm, m) for arm in ("vulnerable", "fixed") for m in models}
+    have: dict[tuple[str, str], set[tuple[str, str]]] = {}
+    for r in runs:
+        if r["kind"] == "entry" and r.get("rep", 0) == 0:
+            have.setdefault((r["condition"], r["target_id"]), set()).add((r["arm"], r["model_key"]))
+    out = {}
+    for cond in conditions:
+        attempted = sum(1 for e in entry_ids if need <= have.get((cond, e), set()))
+        started = sum(1 for e in entry_ids if have.get((cond, e)))
+        state = "complete" if attempted == len(entry_ids) else ("not run" if started == 0 else "incomplete")
+        out[cond] = {
+            "state": state,
+            "entries_complete": attempted,
+            "entries_started": started,
+            "entries": len(entry_ids),
+        }
+    return out
 
 
 def subset_cell(cell: dict[str, np.ndarray], mask: np.ndarray) -> dict[str, np.ndarray]:

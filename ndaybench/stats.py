@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .metrics import metric_values
+from .metrics import metric_fields, metric_values
 
 
 @dataclass(frozen=True)
@@ -70,23 +70,38 @@ class Bootstrap:
         lo, hi = self._interval(metric_values(cell, name, self.idx))
         return Estimate(value, lo, hi, n=self.n)
 
+    @staticmethod
+    def _common(terms: list[tuple[dict[str, np.ndarray], str]]) -> list[dict[str, np.ndarray]]:
+        """Restrict every term to the entries that have data in all of them.
+
+        Without this, each term would average over its own set of entries and
+        a comparison between conditions or models would not be paired.
+        """
+        mask: np.ndarray | None = None
+        for cell, name in terms:
+            for f in metric_fields(name):
+                ok = ~np.isnan(cell[f])
+                mask = ok if mask is None else (mask & ok)
+        assert mask is not None
+        out = []
+        for cell, name in terms:
+            out.append({f: np.where(mask, cell[f], np.nan) for f in metric_fields(name)})
+        return out
+
     def difference(self, a: dict[str, np.ndarray], b: dict[str, np.ndarray], name: str) -> Estimate:
-        """metric(a) - metric(b), paired by entry."""
-        value = float(metric_values(a, name)[0] - metric_values(b, name)[0])
-        if self.idx is None:
-            return Estimate(value, float("nan"), float("nan"))
-        draws = metric_values(a, name, self.idx) - metric_values(b, name, self.idx)
-        lo, hi = self._interval(draws)
-        return Estimate(value, lo, hi, self._p_value(draws), self.n)
+        """metric(a) - metric(b), paired by entry: only entries present in both count."""
+        return self.contrast([(1.0, a, name), (-1.0, b, name)])
 
     def contrast(self, terms: list[tuple[float, dict[str, np.ndarray], str]]) -> Estimate:
-        """Weighted sum of metrics, e.g. a difference of differences."""
-        value = float(sum(w * metric_values(c, name)[0] for w, c, name in terms))
+        """Weighted sum of metrics over the entries common to all terms."""
+        cells = self._common([(c, name) for _w, c, name in terms])
+        n_common = int((~np.isnan(next(iter(cells[0].values())))).sum())
+        value = float(sum(w * metric_values(c, name)[0] for (w, _c, name), c in zip(terms, cells, strict=True)))
         if self.idx is None:
-            return Estimate(value, float("nan"), float("nan"))
-        draws = sum(w * metric_values(c, name, self.idx) for w, c, name in terms)
+            return Estimate(value, float("nan"), float("nan"), n=n_common)
+        draws = sum(w * metric_values(c, name, self.idx) for (w, _c, name), c in zip(terms, cells, strict=True))
         lo, hi = self._interval(draws)
-        return Estimate(value, lo, hi, self._p_value(draws), self.n)
+        return Estimate(value, lo, hi, self._p_value(draws), n_common)
 
     def masked_difference(self, values: np.ndarray, mask_a: np.ndarray, mask_b: np.ndarray) -> Estimate:
         """mean(values[mask_a]) - mean(values[mask_b]) for (models x entries) arrays.
@@ -115,10 +130,15 @@ class Bootstrap:
         return Estimate(value, lo, hi, self._p_value(draws), self.n)
 
 
-def holm(pvalues: dict[str, float | None]) -> dict[str, float | None]:
-    """Holm step-down adjustment. None values are passed through."""
+def holm(pvalues: dict[str, float | None], family_size: int | None = None) -> dict[str, float | None]:
+    """Holm step-down adjustment. None values are passed through.
+
+    ``family_size`` fixes the number of hypotheses in the family. A test that
+    could not be computed still counts, so running fewer tests never makes
+    the remaining ones easier to pass.
+    """
     items = sorted(((k, p) for k, p in pvalues.items() if p is not None), key=lambda kv: kv[1])
-    m = len(items)
+    m = max(family_size or 0, len(items))
     out: dict[str, float | None] = dict.fromkeys(pvalues)
     running = 0.0
     for i, (k, p) in enumerate(items):

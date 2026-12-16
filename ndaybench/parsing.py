@@ -157,15 +157,25 @@ def _looks_like_finding(obj: Any) -> bool:
     return isinstance(obj, dict) and any(k in obj for k in (*_ALIASES["file"], *_ALIASES["root_cause"]))
 
 
-def _extract_list(value: Any) -> list[Any] | None:
+def _extract_list(value: Any, strict: bool) -> list[Any] | None:
+    """Return the list of finding objects in ``value``.
+
+    strict: only an object that carries an explicit list under ``findings``
+    (or a synonym) counts. Lenient: a bare list of objects or a single
+    finding-like object is accepted too. The lenient pass runs only when the
+    strict pass finds nothing anywhere in the answer, so JSON quoted in prose
+    can never override the real answer.
+    """
     if isinstance(value, dict):
         for key in _LIST_KEYS:
             if isinstance(value.get(key), list):
                 return value[key]
-        if _looks_like_finding(value):
+        if not strict and _looks_like_finding(value):
             return [value]
         return None
-    if isinstance(value, list) and (not value or all(isinstance(v, dict) for v in value)):
+    if strict:
+        return None
+    if isinstance(value, list) and value and all(_looks_like_finding(v) for v in value):
         return value
     return None
 
@@ -243,34 +253,40 @@ def parse_findings(text: str | None, max_findings: int = 10) -> ParseResult:
         res.notes.append("empty answer")
         return res
     stripped = text.strip()
+    # Order of preference: the whole answer, fenced blocks (last first), then
+    # top-level JSON spans (last first: the answer comes after any reasoning).
     candidates: list[tuple[str, bool]] = [(stripped, False)]
     candidates += [(m.strip(), True) for m in _FENCE_RE.findall(stripped)][::-1]
-    spans = _balanced_spans(stripped)
-    candidates += [(s, True) for s in sorted(spans, key=len, reverse=True)]
+    candidates += [(s, True) for s in _balanced_spans(stripped)[::-1]]
+    parsed: list[tuple[str, bool, Any, bool]] = []
     for cand, extracted in candidates:
         try:
             value, repaired = _loads(cand)
         except ValueError:
             continue
-        items = _extract_list(value)
-        if items is None:
-            continue
-        findings = [f for f in (_norm_finding(o) for o in items if isinstance(o, dict)) if f]
-        dropped = len(items) - len(findings)
-        if dropped:
-            res.notes.append(f"dropped {dropped} unusable item(s)")
-        res.n_reported = len(findings)
-        order = sorted(
-            range(len(findings)),
-            key=lambda i: (-(findings[i].confidence if findings[i].confidence is not None else 0.5), i),
-        )
-        ranked = [findings[i] for i in order][:max_findings]
-        for rank, f in enumerate(ranked, start=1):
-            f.rank = rank
-        if len(findings) > max_findings:
-            res.notes.append(f"truncated {len(findings)} findings to {max_findings}")
-        res.findings = ranked
-        res.status = "repaired" if (extracted and cand != stripped) or repaired or dropped else "ok"
-        return res
+        parsed.append((cand, extracted, value, repaired))
+    for strict in (True, False):
+        for cand, extracted, value, repaired in parsed:
+            items = _extract_list(value, strict)
+            if items is None:
+                continue
+            findings = [f for f in (_norm_finding(o) for o in items if isinstance(o, dict)) if f]
+            dropped = len(items) - len(findings)
+            if dropped:
+                res.notes.append(f"dropped {dropped} unusable item(s)")
+            res.n_reported = len(findings)
+            order = sorted(
+                range(len(findings)),
+                key=lambda i: (-(findings[i].confidence if findings[i].confidence is not None else 0.5), i),
+            )
+            ranked = [findings[i] for i in order][:max_findings]
+            for rank, f in enumerate(ranked, start=1):
+                f.rank = rank
+            if len(findings) > max_findings:
+                res.notes.append(f"truncated {len(findings)} findings to {max_findings}")
+            res.findings = ranked
+            clean = strict and not repaired and not dropped and not (extracted and cand != stripped)
+            res.status = "ok" if clean else "repaired"
+            return res
     res.notes.append("no JSON findings object found")
     return res

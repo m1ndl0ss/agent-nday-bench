@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -93,6 +94,28 @@ def render_grader_prompt(version: str, target: Target, findings: list[dict[str, 
     )
 
 
+_GHSA_RE = re.compile(r"GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}", re.I)
+
+
+def norm_advisory_id(value: Any) -> str | None:
+    """Canonical GHSA id found in a grader's ``other_id`` value, if any."""
+    m = _GHSA_RE.search(str(value or ""))
+    return ("GHSA" + m.group(0)[4:].lower()) if m else None
+
+
+def ground_truth_digest(target: Target) -> str:
+    """Hash of everything about an entry that the grader is shown."""
+    row = target.row
+    shown = [
+        row.get(k)
+        for k in (
+            "package", "advisory_summary", "ground_truth_root_cause", "fix_summary", "cwe", "primary_cwe",
+            "files_changed", "functions_changed", "other_known_vulns",
+        )
+    ]  # fmt: skip
+    return hashlib.sha256(json.dumps(shown, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
 def parse_grades(text: str, n: int) -> list[dict[str, Any]] | None:
     """Parse the grader's answer into n grades ordered by shown id (F1..Fn)."""
     candidates = [text.strip(), *sorted(_balanced_spans(text), key=len, reverse=True)]
@@ -112,10 +135,9 @@ def parse_grades(text: str, n: int) -> list[dict[str, Any]] | None:
             label = str(item.get("label", "")).strip().lower()
             if not digits or label not in LABELS:
                 continue
-            other = item.get("other_id")
             by_id[int(digits)] = {
                 "label": label,
-                "other_id": str(other) if other and label == "other_known" else None,
+                "other_id": norm_advisory_id(item.get("other_id")) if label == "other_known" else None,
                 "reason": " ".join(str(item.get("reason") or "").split())[:300],
             }
         if all(i in by_id for i in range(1, n + 1)):
@@ -123,9 +145,10 @@ def parse_grades(text: str, n: int) -> list[dict[str, Any]] | None:
     return None
 
 
-def cache_key(target_id: str, findings: list[dict[str, Any]], grader_id: str, digest: str) -> str:
+def cache_key(target: Target, findings: list[dict[str, Any]], grader_id: str, digest: str) -> str:
+    """Identity of one grading request: ground truth, findings, grader and rubric."""
     content = [(f.get("file"), f.get("function"), f.get("cwe"), f.get("root_cause")) for f in findings]
-    blob = json.dumps([target_id, content, grader_id, digest], sort_keys=True)
+    blob = json.dumps([target.id, ground_truth_digest(target), content, grader_id, digest], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:20]
 
 

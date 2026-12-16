@@ -54,12 +54,45 @@ def main() -> int:
             )
         )
         return 1
+    if model == "fake-maxturns":
+        leftover = json.dumps(
+            {
+                "findings": [
+                    {
+                        "file": "pkg/core.py",
+                        "function": "Store.load",
+                        "cwe": "CWE-22",
+                        "root_cause": "TARGET flaw, written before the cut-off.",
+                        "confidence": 0.9,
+                    }
+                ]
+            }
+        )
+        print(
+            json.dumps(
+                {
+                    "type": "result",
+                    "subtype": "error_max_turns",
+                    "is_error": True,
+                    "result": leftover,
+                    "num_turns": 50,
+                    "total_cost_usd": 0.2,
+                    "modelUsage": {model: {"outputTokens": 10}},
+                }
+            )
+        )
+        return 0
     if "grader" in system.lower():
         ids = re.findall(r"^## Finding (F\d+)\n.*?root cause: (.*?)$", prompt, flags=re.S | re.M)
-        grades = [
-            {"id": fid, "label": "target" if "TARGET" in text else "unrelated", "other_id": None, "reason": "scripted"}
-            for fid, text in ids
-        ]
+        grades = []
+        for fid, text in ids:
+            if "TARGET" in text:
+                grades.append({"id": fid, "label": "target", "other_id": None, "reason": "scripted"})
+            elif "Speculative" in text and model == "fake-grader-sloppy":
+                # a grader that excuses a finding with an advisory id that is not on the entry's list
+                grades.append({"id": fid, "label": "other_known", "other_id": "ghsa-9999-9999-9999", "reason": "x"})
+            else:
+                grades.append({"id": fid, "label": "unrelated", "other_id": None, "reason": "scripted"})
         result = json.dumps({"grades": grades})
     else:
         cwd = Path.cwd()
@@ -120,7 +153,10 @@ def main() -> int:
                     "cache_creation_input_tokens": 0,
                     "cache_read_input_tokens": 500,
                 },
-                "modelUsage": {model: {"inputTokens": 1000, "outputTokens": 200, "costUSD": 0.05}},
+                "modelUsage": {
+                    model: {"inputTokens": 1000, "outputTokens": 200, "costUSD": 0.05},
+                    "fake-helper": {"inputTokens": 50, "outputTokens": 5, "costUSD": 0.0},
+                },
                 "permission_denials": [],
             }
         )

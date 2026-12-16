@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--full", action="store_true")
     ap.add_argument("--name", help="result directory name (default: pilot or full)")
     ap.add_argument("--out", type=Path, help="output directory (default: analysis/<name>)")
+    ap.add_argument("--grader-digest", help="analyse grades made with an earlier rubric version (see grades.jsonl)")
     ap.add_argument("--config", type=Path)
     args = ap.parse_args(argv)
     try:
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no runs found in {store.dir}", file=sys.stderr)
             return 1
         out = args.out or REPO_ROOT / "analysis" / store.name
-        result = analyse(cfg, store, out, profile.subset)
+        result = analyse(cfg, store, out, profile.subset, grader_digest=args.grader_digest)
         plan = json.loads(store.plan_path.read_text(encoding="utf-8")) if store.plan_path.exists() else {}
         figures = make_all(cfg, result, out, synthetic=bool(plan.get("synthetic")))
     except (ConfigError, DatasetError, ValueError) as exc:
@@ -55,6 +56,12 @@ def main(argv: list[str] | None = None) -> int:
             + ", ".join(summary["frozen_parameter_changes"])
             + ". Report this as a deviation."
         )
+    for cond, info in summary["phases"].items():
+        if info["state"] != "complete":
+            print(
+                f"NOTE: condition {cond} is {info['state']} "
+                f"({info['entries_complete']}/{info['entries']} entries); tests that need it were not run."
+            )
     integ = summary["integrity"]
     if integ["snapshot_digest_conflicts"] or integ["prompt_conflicts"]:
         print("WARNING: models did not all see identical snapshots or prompts; see summary.json")
