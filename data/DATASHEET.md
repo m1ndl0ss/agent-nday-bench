@@ -27,8 +27,10 @@ here is executed and no entry contains exploit code or attack payloads.
 | Root causes, function lists, summaries | written for this benchmark from the advisory and the diff | MIT, with the rest of the repository |
 
 `advisory_summary`, `ground_truth_root_cause` and `fix_summary` are original
-text. `data/build/candidates.jsonl` reproduces advisory text from OSV/GHSA
-(CC-BY 4.0, GitHub Advisory Database).
+text. `data/frame/candidates.jsonl` reproduces advisory metadata and one-line
+summaries from OSV/GHSA (CC-BY 4.0, GitHub Advisory Database). The
+advisories' long free text is not redistributed here, because it often quotes
+proof-of-concept material.
 
 ## How entries were chosen
 

@@ -1,0 +1,4022 @@
+{
+ "Go|github.com/Kuadrant/mcp-gateway|0.7.0": [],
+ "Go|github.com/geiserx/genieacs-mcp|0.3.2": [],
+ "Go|github.com/googleapis/mcp-toolbox|1.2.0": [
+  {
+   "aliases": [
+    "CVE-2026-11719",
+    "GO-2026-5144"
+   ],
+   "id": "GHSA-5gf6-gc35-xjpc",
+   "summary": "MCP Toolbox for Databases: authenticated authorization bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2026-11717",
+    "GO-2026-5251"
+   ],
+   "id": "GHSA-8fcc-w5hv-4gxv",
+   "summary": "googleapis/mcp-toolbox: authentication bypass vulnerability in the generic opaque token validation path (validateOpaqueToken)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-11720",
+    "GO-2026-6411"
+   ],
+   "id": "GHSA-vwxw-jrg6-9jxv",
+   "summary": "MCP Toolbox HTTP tool path parameters allow traversal to unintended endpoints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-11718",
+    "GO-2026-5706"
+   ],
+   "id": "GHSA-wcpr-6g7x-p44r",
+   "summary": "googleapis/mcp-toolbox: authentication bypass vulnerability in the generic opaque token validation path (validateOpaqueToken)"
+  }
+ ],
+ "Go|github.com/googleapis/mcp-toolbox|1.3.0": [
+  {
+   "aliases": [
+    "CVE-2026-11719",
+    "GO-2026-5144"
+   ],
+   "id": "GHSA-5gf6-gc35-xjpc",
+   "summary": "MCP Toolbox for Databases: authenticated authorization bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2026-11717",
+    "GO-2026-5251"
+   ],
+   "id": "GHSA-8fcc-w5hv-4gxv",
+   "summary": "googleapis/mcp-toolbox: authentication bypass vulnerability in the generic opaque token validation path (validateOpaqueToken)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-11718",
+    "GO-2026-5706"
+   ],
+   "id": "GHSA-wcpr-6g7x-p44r",
+   "summary": "googleapis/mcp-toolbox: authentication bypass vulnerability in the generic opaque token validation path (validateOpaqueToken)"
+  }
+ ],
+ "Go|github.com/modelcontextprotocol/go-sdk|1.4.0": [
+  {
+   "aliases": [
+    "CVE-2026-33252",
+    "GO-2026-4773"
+   ],
+   "id": "GHSA-89xv-2j6f-qhc8",
+   "summary": "Cross-Site Tool Execution for HTTP Servers without Authorizatrion in github.com/modelcontextprotocol/go-sdk"
+  },
+  {
+   "aliases": [
+    "GO-2026-4770"
+   ],
+   "id": "GHSA-q382-vc8q-7jhj",
+   "summary": "Improper handling of null Unicode character when parsing JSON in github.com/modelcontextprotocol/go-sdk"
+  }
+ ],
+ "PyPI|blender-mcp|1.6.5": [],
+ "PyPI|composio-core|0.5.43": [],
+ "PyPI|excel-mcp-server|0.1.8": [],
+ "PyPI|fastmcp|2.13.0": [
+  {
+   "aliases": [
+    "CVE-2025-69196",
+    "PYSEC-2026-2474"
+   ],
+   "id": "GHSA-5h2m-4q8j-pqpj",
+   "summary": "FastMCP OAuth Proxy token reuse across MCP servers"
+  },
+  {
+   "aliases": [
+    "CVE-2025-64340",
+    "PYSEC-2026-2475"
+   ],
+   "id": "GHSA-m8x7-r2rg-vh5g",
+   "summary": "FastMCP has a Command Injection vulnerability - Gemini CLI"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-rcfx-77hg-w2wv",
+   "summary": "FastMCP updated to MCP 1.23+ due to CVE-2025-66416"
+  },
+  {
+   "aliases": [
+    "CVE-2026-27124",
+    "PYSEC-2026-2476"
+   ],
+   "id": "GHSA-rww4-4w9c-7733",
+   "summary": "FastMCP: Missing Consent Verification in OAuth Proxy Callback Facilitates Confused Deputy Vulnerabilities"
+  },
+  {
+   "aliases": [
+    "CVE-2026-32871",
+    "PYSEC-2026-338"
+   ],
+   "id": "GHSA-vv7q-7jx5-f767",
+   "summary": "FastMCP OpenAPI Provider has an SSRF & Path Traversal Vulnerability"
+  }
+ ],
+ "PyPI|fastmcp|3.2.0": [
+  {
+   "aliases": [],
+   "id": "GHSA-7xgj-8392-5q4r",
+   "summary": "FastMCP: Post-transform component authorization is skipped on direct calls"
+  }
+ ],
+ "PyPI|guardrails-ai|0.5.0": [
+  {
+   "aliases": [
+    "CVE-2026-31233",
+    "PYSEC-2026-347"
+   ],
+   "id": "GHSA-r6hf-g5x6-7pv9",
+   "summary": "Guardrails AI contains a code injection vulnerability in its Hub package installation mechanism"
+  },
+  {
+   "aliases": [
+    "CVE-2024-45858",
+    "PYSEC-2026-1432"
+   ],
+   "id": "GHSA-w392-75q8-vr67",
+   "summary": "Guardrails has an arbitrary code execution vulnerability"
+  }
+ ],
+ "PyPI|guardrails-ai|0.5.10": [
+  {
+   "aliases": [
+    "CVE-2026-31233",
+    "PYSEC-2026-347"
+   ],
+   "id": "GHSA-r6hf-g5x6-7pv9",
+   "summary": "Guardrails AI contains a code injection vulnerability in its Hub package installation mechanism"
+  }
+ ],
+ "PyPI|ha-mcp|7.5.0": [
+  {
+   "aliases": [],
+   "id": "GHSA-q855-8rh5-jfgq",
+   "summary": "ha-mcp: Add-on settings and policy routes are reachable without authentication at the bare root path"
+  }
+ ],
+ "PyPI|langchain-text-splitters|0.3.9": [
+  {
+   "aliases": [
+    "CVE-2026-41481",
+    "PYSEC-2026-77"
+   ],
+   "id": "GHSA-fv5p-p927-qmxr",
+   "summary": "LangChain Text Splitters: HTMLHeaderTextSplitter.split_text_from_url SSRF Redirect Bypass"
+  }
+ ],
+ "PyPI|langchain|0.0.312": [
+  {
+   "aliases": [
+    "CVE-2026-45134",
+    "PYSEC-2026-2555",
+    "PYSEC-2026-2560",
+    "PYSEC-2026-2582"
+   ],
+   "id": "GHSA-3644-q5cj-c5c7",
+   "summary": "LangSmith SDK: Public prompt pull deserializes untrusted manifests without trust boundary warning"
+  },
+  {
+   "aliases": [
+    "CVE-2024-2965",
+    "PYSEC-2024-118",
+    "PYSEC-2026-2561"
+   ],
+   "id": "GHSA-3hjh-jh2h-vrg6",
+   "summary": "Denial of service in langchain-community"
+  },
+  {
+   "aliases": [
+    "CVE-2024-8309",
+    "PYSEC-2024-115",
+    "PYSEC-2026-1507"
+   ],
+   "id": "GHSA-45pg-36p6-83v9",
+   "summary": "Langchain SQL Injection vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2023-46229",
+    "PYSEC-2023-205"
+   ],
+   "id": "GHSA-655w-fm8m-m478",
+   "summary": "LangChain Server Side Request Forgery vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2023-32786",
+    "PYSEC-2026-1508"
+   ],
+   "id": "GHSA-6h8p-4hx9-w66c",
+   "summary": "Langchain Server-Side Request Forgery vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55443",
+    "PYSEC-2026-2192",
+    "PYSEC-2026-2556"
+   ],
+   "id": "GHSA-gr75-jv2w-4656",
+   "summary": "LangChain: Path traversal and sandbox escape in LangChain file-search middleware and loaders"
+  },
+  {
+   "aliases": [
+    "CVE-2024-28088",
+    "PYSEC-2024-43",
+    "PYSEC-2024-45"
+   ],
+   "id": "GHSA-h59x-p739-982c",
+   "summary": "LangChain directory traversal vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2024-0243",
+    "PYSEC-2024-235",
+    "PYSEC-2026-1509"
+   ],
+   "id": "GHSA-h9j7-5xvc-qhg5",
+   "summary": "langchain Server-Side Request Forgery vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2023-39659",
+    "PYSEC-2023-147"
+   ],
+   "id": "GHSA-prgp-w7vf-ch62",
+   "summary": "LangChain vulnerable to arbitrary code execution"
+  },
+  {
+   "aliases": [
+    "CVE-2024-3571",
+    "PYSEC-2026-1510"
+   ],
+   "id": "GHSA-rgp8-pm28-3759",
+   "summary": "langchain vulnerable to path traversal"
+  }
+ ],
+ "PyPI|langflow|1.10.1": [
+  {
+   "aliases": [
+    "CVE-2026-105741",
+    "PYSEC-2026-4229"
+   ],
+   "id": "GHSA-4f6c-2vvp-gw82",
+   "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write"
+  },
+  {
+   "aliases": [
+    "CVE-2026-7700",
+    "PYSEC-2026-4232"
+   ],
+   "id": "GHSA-9fpm-3445-2vx4",
+   "summary": "Langflow: Prompt injection in Langflow Smart Transform can lead to code execution"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-j8f7-x8jm-wmm4",
+   "summary": "Langflow: SSRF in URL-taking components (protection disabled by default / warn-only, not applied to RSS, SearXNG, Web Search, Home Assistant, Glean, Docling)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105697",
+    "PYSEC-2026-4237",
+    "PYSEC-2026-4239",
+    "PYSEC-2026-4241"
+   ],
+   "id": "GHSA-w794-rj3p-xv45",
+   "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration"
+  }
+ ],
+ "PyPI|langflow|1.10.1.rc0": [
+  {
+   "aliases": [
+    "CVE-2026-105741",
+    "PYSEC-2026-4229"
+   ],
+   "id": "GHSA-4f6c-2vvp-gw82",
+   "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write"
+  },
+  {
+   "aliases": [
+    "CVE-2026-10561",
+    "PYSEC-2026-4231"
+   ],
+   "id": "GHSA-8qpj-27x8-pwpq",
+   "summary": "Langflow: PythonREPLComponent executes unsandboxed Python code, enabling authenticated RCE and privilege escalation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-7700",
+    "PYSEC-2026-4232"
+   ],
+   "id": "GHSA-9fpm-3445-2vx4",
+   "summary": "Langflow: Prompt injection in Langflow Smart Transform can lead to code execution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105698",
+    "PYSEC-2026-4234",
+    "PYSEC-2026-4238"
+   ],
+   "id": "GHSA-gh98-4phw-6fmw",
+   "summary": "Langflow : Cross-user flow access and vertex execution via deprecated /api/v1/build/{flow_id}/vertices endpoints"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-j8f7-x8jm-wmm4",
+   "summary": "Langflow: SSRF in URL-taking components (protection disabled by default / warn-only, not applied to RSS, SearXNG, Web Search, Home Assistant, Glean, Docling)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-9205",
+    "PYSEC-2026-4235"
+   ],
+   "id": "GHSA-jxw3-mjmx-3pqm",
+   "summary": "Langflow: Weak Fernet Key via random.seed()"
+  },
+  {
+   "aliases": [
+    "CVE-2026-51886",
+    "PYSEC-2026-4236"
+   ],
+   "id": "GHSA-w584-2h2r-2hvf",
+   "summary": "Langflow: Title Authenticated Remote Code Execution in validate_code via Malicious Decorators Description"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105697",
+    "PYSEC-2026-4237",
+    "PYSEC-2026-4239",
+    "PYSEC-2026-4241"
+   ],
+   "id": "GHSA-w794-rj3p-xv45",
+   "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration"
+  }
+ ],
+ "PyPI|langflow|1.3.0": [
+  {
+   "aliases": [
+    "CVE-2026-27966",
+    "PYSEC-2026-376"
+   ],
+   "id": "GHSA-3645-fxcv-hqr4",
+   "summary": "Langflow has Remote Code Execution in CSV Agent"
+  },
+  {
+   "aliases": [
+    "CVE-2025-57760",
+    "PYSEC-2025-243",
+    "PYSEC-2026-1526"
+   ],
+   "id": "GHSA-4gv9-mp8m-592r",
+   "summary": "Langflow Vulnerable to Privilege Escalation via CLI Superuser Creation (Post-RCE)"
+  },
+  {
+   "aliases": [
+    "CVE-2025-34291",
+    "PYSEC-2025-78"
+   ],
+   "id": "GHSA-577h-p2hh-v4mv",
+   "summary": "Langflow CORS misconfiguration enables Account Takeover and RCE"
+  },
+  {
+   "aliases": [
+    "CVE-2025-68477",
+    "PYSEC-2026-1522"
+   ],
+   "id": "GHSA-5993-7p27-66g5",
+   "summary": "Langflow vulnerable to Server-Side Request Forgery"
+  },
+  {
+   "aliases": [
+    "CVE-2026-6597",
+    "PYSEC-2026-2565"
+   ],
+   "id": "GHSA-5jjf-wcvf-923w",
+   "summary": "Langflow has an Information Leak through Incomplete API Key Redaction"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42867",
+    "PYSEC-2026-2566"
+   ],
+   "id": "GHSA-79ph-745m-6wxq",
+   "summary": "Langflow: Path Traversal in Knowledge Bases API via Creation Endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33484",
+    "PYSEC-2026-80"
+   ],
+   "id": "GHSA-7grx-3xcx-2xv5",
+   "summary": "langflow has Unauthenticated IDOR on Image Downloads"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55423",
+    "PYSEC-2026-222"
+   ],
+   "id": "GHSA-7hw8-6q6r-4276",
+   "summary": "Langflow: Logout button does not clear session"
+  },
+  {
+   "aliases": [
+    "CVE-2026-34046",
+    "PYSEC-2026-2567",
+    "PYSEC-2026-2570"
+   ],
+   "id": "GHSA-8c4j-f57c-35cf",
+   "summary": "Langflow: Authenticated Users Can Read, Modify, and Delete Any Flow via Missing Ownership Check"
+  },
+  {
+   "aliases": [
+    "CVE-2026-10561",
+    "PYSEC-2026-4231"
+   ],
+   "id": "GHSA-8qpj-27x8-pwpq",
+   "summary": "Langflow: PythonREPLComponent executes unsandboxed Python code, enabling authenticated RCE and privilege escalation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33760",
+    "PYSEC-2026-242"
+   ],
+   "id": "GHSA-9c59-2mvc-vfr8",
+   "summary": "Langflow: IDOR/BOLA in Monitor API \u2014 Missing Ownership Enforcement on 7 Endpoints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-7700",
+    "PYSEC-2026-4232"
+   ],
+   "id": "GHSA-9fpm-3445-2vx4",
+   "summary": "Langflow: Prompt injection in Langflow Smart Transform can lead to code execution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-6598",
+    "PYSEC-2026-2568"
+   ],
+   "id": "GHSA-9jpj-cph8-w449",
+   "summary": "Langflow: Cleartext Storage of Authentication Settings in Project Creation Endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42048",
+    "PYSEC-2026-377"
+   ],
+   "id": "GHSA-9whx-c884-c68q",
+   "summary": "Langflow Knowledge Bases API is Vulnerable to Path Traversal"
+  },
+  {
+   "aliases": [
+    "CVE-2026-21445",
+    "PYSEC-2026-1524",
+    "PYSEC-2026-2571"
+   ],
+   "id": "GHSA-c5cp-vx83-jhqx",
+   "summary": "Langflow Missing Authentication on Critical API Endpoints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55447",
+    "PYSEC-2026-378"
+   ],
+   "id": "GHSA-ccv6-r384-xp75",
+   "summary": "Langflow: BaseFileComponent-based nodes arbitrary file read with RCE exploit"
+  },
+  {
+   "aliases": [
+    "CVE-2025-68478",
+    "PYSEC-2025-125"
+   ],
+   "id": "GHSA-f43r-cc68-gpx4",
+   "summary": "External Control of File Name or Path in Langflow"
+  },
+  {
+   "aliases": [
+    "CVE-2026-0770",
+    "PYSEC-2026-1525"
+   ],
+   "id": "GHSA-g22f-v6f7-2hrh",
+   "summary": "Langflow affected by Remote Code Execution via validate_code() exec()"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33309",
+    "PYSEC-2026-79"
+   ],
+   "id": "GHSA-g2j9-7rj2-gm6c",
+   "summary": "Langflow has an Arbitrary File Write (RCE) via v2 API"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105698",
+    "PYSEC-2026-4234",
+    "PYSEC-2026-4238"
+   ],
+   "id": "GHSA-gh98-4phw-6fmw",
+   "summary": "Langflow : Cross-user flow access and vertex execution via deprecated /api/v1/build/{flow_id}/vertices endpoints"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-j8f7-x8jm-wmm4",
+   "summary": "Langflow: SSRF in URL-taking components (protection disabled by default / warn-only, not applied to RSS, SearXNG, Web Search, Home Assistant, Glean, Docling)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-9205",
+    "PYSEC-2026-4235"
+   ],
+   "id": "GHSA-jxw3-mjmx-3pqm",
+   "summary": "Langflow: Weak Fernet Key via random.seed()"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33497",
+    "PYSEC-2026-81"
+   ],
+   "id": "GHSA-ph9w-r52h-28p7",
+   "summary": "langflow: /profile_pictures/{folder_name}/{file_name} endpoint file reading"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55255",
+    "PYSEC-2026-221"
+   ],
+   "id": "GHSA-qrpv-q767-xqq2",
+   "summary": "Langflow: IDOR Vulnerability in `/api/v1/responses` Endpoint Allows Authenticated Attackers to Access Another User's Flow"
+  },
+  {
+   "aliases": [
+    "CVE-2026-48520",
+    "PYSEC-2026-244"
+   ],
+   "id": "GHSA-rcjh-r59h-gq37",
+   "summary": "Langflow: Unauthenticated Shareable Playground arbitrary local or S3 file read"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33053",
+    "PYSEC-2026-78"
+   ],
+   "id": "GHSA-rf6x-r45m-xv3w",
+   "summary": "Langflow is Missing Ownership Verification in API Key Deletion (IDOR)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-48519",
+    "PYSEC-2026-243"
+   ],
+   "id": "GHSA-v5ff-9q35-q26f",
+   "summary": "Langflow: Unauthenticated RCE in Shareable Playgrounds"
+  },
+  {
+   "aliases": [
+    "CVE-2026-6599",
+    "PYSEC-2026-2569"
+   ],
+   "id": "GHSA-v66p-f7x3-4794",
+   "summary": "Langflow vulnerable to injection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-7873"
+   ],
+   "id": "GHSA-v798-mcc6-2m3m",
+   "summary": "Langflow: Code Injection Vulnerability in Code Validation Endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33873",
+    "PYSEC-2026-82"
+   ],
+   "id": "GHSA-v8hw-mh8c-jxfc",
+   "summary": "Langflow has Authenticated Code Execution in Agentic Assistant Validation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-33017",
+    "PYSEC-2026-379"
+   ],
+   "id": "GHSA-vwmf-pq79-vjvx",
+   "summary": "Unauthenticated Remote Code Execution in Langflow via Public Flow Build Endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105697",
+    "PYSEC-2026-4237",
+    "PYSEC-2026-4239",
+    "PYSEC-2026-4241"
+   ],
+   "id": "GHSA-w794-rj3p-xv45",
+   "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55450",
+    "PYSEC-2026-224"
+   ],
+   "id": "GHSA-x223-p2gf-v735",
+   "summary": "Langflow: Unauthenticated file upload leads to DoS (space exhaustion) and information leak"
+  }
+ ],
+ "PyPI|langflow|1.9.1": [
+  {
+   "aliases": [
+    "CVE-2026-105741",
+    "PYSEC-2026-4229"
+   ],
+   "id": "GHSA-4f6c-2vvp-gw82",
+   "summary": "Langflow: IP Spoofing Bypass via `X-Forwarded-For` Allowing Remote Configuration Write"
+  },
+  {
+   "aliases": [
+    "CVE-2026-10561",
+    "PYSEC-2026-4231"
+   ],
+   "id": "GHSA-8qpj-27x8-pwpq",
+   "summary": "Langflow: PythonREPLComponent executes unsandboxed Python code, enabling authenticated RCE and privilege escalation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-7700",
+    "PYSEC-2026-4232"
+   ],
+   "id": "GHSA-9fpm-3445-2vx4",
+   "summary": "Langflow: Prompt injection in Langflow Smart Transform can lead to code execution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55447",
+    "PYSEC-2026-378"
+   ],
+   "id": "GHSA-ccv6-r384-xp75",
+   "summary": "Langflow: BaseFileComponent-based nodes arbitrary file read with RCE exploit"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105698",
+    "PYSEC-2026-4234",
+    "PYSEC-2026-4238"
+   ],
+   "id": "GHSA-gh98-4phw-6fmw",
+   "summary": "Langflow : Cross-user flow access and vertex execution via deprecated /api/v1/build/{flow_id}/vertices endpoints"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-j8f7-x8jm-wmm4",
+   "summary": "Langflow: SSRF in URL-taking components (protection disabled by default / warn-only, not applied to RSS, SearXNG, Web Search, Home Assistant, Glean, Docling)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-9205",
+    "PYSEC-2026-4235"
+   ],
+   "id": "GHSA-jxw3-mjmx-3pqm",
+   "summary": "Langflow: Weak Fernet Key via random.seed()"
+  },
+  {
+   "aliases": [
+    "CVE-2026-48520",
+    "PYSEC-2026-244"
+   ],
+   "id": "GHSA-rcjh-r59h-gq37",
+   "summary": "Langflow: Unauthenticated Shareable Playground arbitrary local or S3 file read"
+  },
+  {
+   "aliases": [
+    "CVE-2026-48519",
+    "PYSEC-2026-243"
+   ],
+   "id": "GHSA-v5ff-9q35-q26f",
+   "summary": "Langflow: Unauthenticated RCE in Shareable Playgrounds"
+  },
+  {
+   "aliases": [
+    "CVE-2026-7873"
+   ],
+   "id": "GHSA-v798-mcc6-2m3m",
+   "summary": "Langflow: Code Injection Vulnerability in Code Validation Endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-51886",
+    "PYSEC-2026-4236"
+   ],
+   "id": "GHSA-w584-2h2r-2hvf",
+   "summary": "Langflow: Title Authenticated Remote Code Execution in validate_code via Malicious Decorators Description"
+  },
+  {
+   "aliases": [
+    "CVE-2026-105697",
+    "PYSEC-2026-4237",
+    "PYSEC-2026-4239",
+    "PYSEC-2026-4241"
+   ],
+   "id": "GHSA-w794-rj3p-xv45",
+   "summary": "Langflow: OS command injection (RCE) via arbitrary command in MCP stdio server configuration"
+  }
+ ],
+ "PyPI|langgraph-checkpoint-postgres|3.1.1": [
+  {
+   "aliases": [
+    "CVE-2026-115883"
+   ],
+   "id": "GHSA-6hmw-9432-67qq",
+   "summary": "LangGraph: Namespace labels containing `.` reach other namespaces in Postgres and SQLite stores"
+  }
+ ],
+ "PyPI|langgraph-checkpoint-sqlite|2.0.11": [
+  {
+   "aliases": [
+    "CVE-2026-71433",
+    "PYSEC-2026-3635",
+    "PYSEC-2026-3636"
+   ],
+   "id": "GHSA-47pj-3jcm-6whg",
+   "summary": "LangGraph: Namespace prefix matching crosses segment boundaries in Postgres and SQLite stores"
+  },
+  {
+   "aliases": [
+    "CVE-2026-115883"
+   ],
+   "id": "GHSA-6hmw-9432-67qq",
+   "summary": "LangGraph: Namespace labels containing `.` reach other namespaces in Postgres and SQLite stores"
+  },
+  {
+   "aliases": [
+    "CVE-2025-67644",
+    "PYSEC-2026-1530"
+   ],
+   "id": "GHSA-9rwj-6rc7-p77c",
+   "summary": "LangGraph's SQLite is vulnerable to SQL injection via metadata filter key in SQLite checkpointer list method"
+  }
+ ],
+ "PyPI|langroid|0.53.15": [
+  {
+   "aliases": [
+    "CVE-2026-55615",
+    "PYSEC-2026-2576"
+   ],
+   "id": "GHSA-2pq5-3q89-j7cc",
+   "summary": "Langroid: Neo4jChatAgent executes LLM-generated Cypher without validation (prompt-to-Cypher injection; config-conditional RCE), mirroring the SQLChatAgent bug fixed in CVE-2026-25879"
+  },
+  {
+   "aliases": [
+    "CVE-2026-54760",
+    "PYSEC-2026-2577"
+   ],
+   "id": "GHSA-6xc5-4r68-67fc",
+   "summary": "Langroid: SQLChatAgent dangerous-function blocklist can be bypassed with quoted or schema-qualified pg_read_file calls"
+  },
+  {
+   "aliases": [
+    "CVE-2026-50181",
+    "PYSEC-2026-2578"
+   ],
+   "id": "GHSA-fg23-3346-88f5",
+   "summary": "Langroid: Path traversal in the file tools allows read/write outside configured current directory"
+  },
+  {
+   "aliases": [
+    "CVE-2026-54771",
+    "PYSEC-2026-2579"
+   ],
+   "id": "GHSA-gjgq-w2m6-wr5q",
+   "summary": "Langroid: handle_message() executes user-supplied tool JSON without sender verification"
+  },
+  {
+   "aliases": [
+    "CVE-2026-25879",
+    "PYSEC-2026-382"
+   ],
+   "id": "GHSA-mxfr-6hcw-j9rq",
+   "summary": "Langroid has Prompt to SQL Injection, Leading to RCE"
+  },
+  {
+   "aliases": [
+    "CVE-2026-50180",
+    "PYSEC-2026-2580"
+   ],
+   "id": "GHSA-pmch-g965-grmr",
+   "summary": "Langroid: SQLChatAgent _validate_query blocklist misses pg_read_file family enabling arbitrary file read"
+  },
+  {
+   "aliases": [
+    "CVE-2026-54769",
+    "PYSEC-2026-2581"
+   ],
+   "id": "GHSA-q9p7-wqxg-mrhc",
+   "summary": "Langroid: Sandbox Escape to Remote Code Execution via Incomplete `eval()` Mitigation in TableChatAgent"
+  },
+  {
+   "aliases": [
+    "CVE-2026-25481",
+    "PYSEC-2026-383"
+   ],
+   "id": "GHSA-x34r-63hx-w57f",
+   "summary": "Langroid has WAF Bypass Leading to RCE in TableChatAgent"
+  }
+ ],
+ "PyPI|langroid|0.53.4": [
+  {
+   "aliases": [
+    "CVE-2025-46725",
+    "PYSEC-2026-1531"
+   ],
+   "id": "GHSA-22c2-9gwg-mj59",
+   "summary": "Langroid has a Code Injection vulnerability in LanceDocChatAgent through vector_store"
+  },
+  {
+   "aliases": [
+    "CVE-2026-55615",
+    "PYSEC-2026-2576"
+   ],
+   "id": "GHSA-2pq5-3q89-j7cc",
+   "summary": "Langroid: Neo4jChatAgent executes LLM-generated Cypher without validation (prompt-to-Cypher injection; config-conditional RCE), mirroring the SQLChatAgent bug fixed in CVE-2026-25879"
+  },
+  {
+   "aliases": [
+    "CVE-2026-54760",
+    "PYSEC-2026-2577"
+   ],
+   "id": "GHSA-6xc5-4r68-67fc",
+   "summary": "Langroid: SQLChatAgent dangerous-function blocklist can be bypassed with quoted or schema-qualified pg_read_file calls"
+  },
+  {
+   "aliases": [
+    "CVE-2026-50181",
+    "PYSEC-2026-2578"
+   ],
+   "id": "GHSA-fg23-3346-88f5",
+   "summary": "Langroid: Path traversal in the file tools allows read/write outside configured current directory"
+  },
+  {
+   "aliases": [
+    "CVE-2026-54771",
+    "PYSEC-2026-2579"
+   ],
+   "id": "GHSA-gjgq-w2m6-wr5q",
+   "summary": "Langroid: handle_message() executes user-supplied tool JSON without sender verification"
+  },
+  {
+   "aliases": [
+    "CVE-2025-46724",
+    "PYSEC-2026-381"
+   ],
+   "id": "GHSA-jqq5-wc57-f8hj",
+   "summary": "Langroid has a Code Injection vulnerability in TableChatAgent"
+  },
+  {
+   "aliases": [
+    "CVE-2026-25879",
+    "PYSEC-2026-382"
+   ],
+   "id": "GHSA-mxfr-6hcw-j9rq",
+   "summary": "Langroid has Prompt to SQL Injection, Leading to RCE"
+  },
+  {
+   "aliases": [
+    "CVE-2026-50180",
+    "PYSEC-2026-2580"
+   ],
+   "id": "GHSA-pmch-g965-grmr",
+   "summary": "Langroid: SQLChatAgent _validate_query blocklist misses pg_read_file family enabling arbitrary file read"
+  },
+  {
+   "aliases": [
+    "CVE-2026-54769",
+    "PYSEC-2026-2581"
+   ],
+   "id": "GHSA-q9p7-wqxg-mrhc",
+   "summary": "Langroid: Sandbox Escape to Remote Code Execution via Incomplete `eval()` Mitigation in TableChatAgent"
+  },
+  {
+   "aliases": [
+    "CVE-2026-25481",
+    "PYSEC-2026-383"
+   ],
+   "id": "GHSA-x34r-63hx-w57f",
+   "summary": "Langroid has WAF Bypass Leading to RCE in TableChatAgent"
+  }
+ ],
+ "PyPI|litellm|1.34.42": [
+  {
+   "aliases": [
+    "CVE-2026-84377",
+    "PYSEC-2026-4066"
+   ],
+   "id": "GHSA-3cv6-jpf6-8222",
+   "summary": "LiteLLM: Authenticated SSRF and provider-credential exfiltration via unvalidated request-body routing parameters"
+  },
+  {
+   "aliases": [
+    "CVE-2024-4888",
+    "PYSEC-2026-1540"
+   ],
+   "id": "GHSA-3xr8-qfvj-9p9j",
+   "summary": "Arbitrary file deletion in litellm"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59819",
+    "PYSEC-2026-3476"
+   ],
+   "id": "GHSA-4g5m-c9r5-49xf",
+   "summary": "LiteLLM: Local file read via request-supplied OIDC file references"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12773",
+    "PYSEC-2026-4067"
+   ],
+   "id": "GHSA-4jcj-7x88-m979",
+   "summary": "LiteLLM: MCP Proxy Has Improper Authentication"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49468",
+    "PYSEC-2026-388"
+   ],
+   "id": "GHSA-4xpc-pv4p-pm3w",
+   "summary": "LiteLLM: Authentication Bypass via Host Header Injection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35029",
+    "PYSEC-2026-2597"
+   ],
+   "id": "GHSA-53mr-6c8q-9789",
+   "summary": "LiteLLM: Privilege escalation via unrestricted proxy configuration endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59820",
+    "PYSEC-2026-3477"
+   ],
+   "id": "GHSA-5jmr-gcrj-2c9q",
+   "summary": "LiteLLM: Arbitrary file write via path traversal in Skills archive extraction"
+  },
+  {
+   "aliases": [
+    "CVE-2026-145676"
+   ],
+   "id": "GHSA-69x8-hrgq-fjj8",
+   "summary": "LiteLLM: Password hash exposure and pass-the-hash authentication bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12770",
+    "PYSEC-2026-4068"
+   ],
+   "id": "GHSA-6qr3-3g89-m4jj",
+   "summary": "LiteLLM: Admin Key Handler Has Improper Authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-37004",
+    "PYSEC-2026-3861"
+   ],
+   "id": "GHSA-6wvf-77m9-58rm",
+   "summary": "LiteLLM vulnerable to server-side template injection in the /prompts/test endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59821",
+    "PYSEC-2026-3478"
+   ],
+   "id": "GHSA-72m8-9m7m-h278",
+   "summary": "LiteLLM: Custom Code Guardrails production endpoints bypass code safety checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59822",
+    "PYSEC-2026-3479"
+   ],
+   "id": "GHSA-7488-6r32-c95q",
+   "summary": "LiteLLM: MCP Authentication Bypass via OAuth2 Passthrough Fallback"
+  },
+  {
+   "aliases": [
+    "CVE-2025-0330",
+    "PYSEC-2026-1543"
+   ],
+   "id": "GHSA-879v-fggm-vxw2",
+   "summary": "LiteLLM Has a Leakage of Langfuse API Keys"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12798",
+    "PYSEC-2026-4069"
+   ],
+   "id": "GHSA-c693-x898-5g4h",
+   "summary": "BerriAI litellm has SSRF via Unvalidated spec_path URL in MCP OpenAPI Spec Loader"
+  },
+  {
+   "aliases": [
+    "CVE-2024-8984",
+    "PYSEC-2026-1545"
+   ],
+   "id": "GHSA-fh2c-86xm-pm2x",
+   "summary": "LiteLLM Vulnerable to Denial of Service (DoS) via Crafted HTTP Request"
+  },
+  {
+   "aliases": [
+    "CVE-2025-0628",
+    "PYSEC-2026-1546"
+   ],
+   "id": "GHSA-fjcf-3j3r-78rp",
+   "summary": "LiteLLM Has an Improper Authorization Vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2024-6587",
+    "PYSEC-2026-1547"
+   ],
+   "id": "GHSA-g26j-5385-hhw3",
+   "summary": "LiteLLM Server-Side Request Forgery (SSRF) vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-145673"
+   ],
+   "id": "GHSA-g5ff-637f-6q2m",
+   "summary": "LiteLLM: internal_user_viewer arbitrary local file read via `vertex_ai_credentials`"
+  },
+  {
+   "aliases": [
+    "CVE-2024-9606",
+    "PYSEC-2026-1548"
+   ],
+   "id": "GHSA-g5pg-73fc-hjwq",
+   "summary": "LiteLLM Reveals Portion of API Key via a Logging File"
+  },
+  {
+   "aliases": [
+    "CVE-2024-5751",
+    "PYSEC-2026-389"
+   ],
+   "id": "GHSA-gppg-gqw8-wh9g",
+   "summary": "litellm vulnerable to remote code execution based on using eval unsafely"
+  },
+  {
+   "aliases": [
+    "CVE-2024-10188",
+    "PYSEC-2026-1549"
+   ],
+   "id": "GHSA-gw2q-qw9j-rgv7",
+   "summary": "LiteLLM Vulnerable to Denial of Service (DoS)"
+  },
+  {
+   "aliases": [
+    "CVE-2024-5225",
+    "PYSEC-2026-1550"
+   ],
+   "id": "GHSA-h6m6-jj8v-94jj",
+   "summary": "SQL injection in litellm"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59823",
+    "PYSEC-2026-4070"
+   ],
+   "id": "GHSA-hx8v-g79f-8w5f",
+   "summary": "LiteLLM Proxy has server-side request forgery via the `user_config` request parameter"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12795",
+    "PYSEC-2026-4071"
+   ],
+   "id": "GHSA-j37q-q7p9-vpwm",
+   "summary": "LiteLLM: SSO Debug Flow Has Improper Authentication"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35030",
+    "PYSEC-2026-390"
+   ],
+   "id": "GHSA-jjhc-v7c2-5hh6",
+   "summary": "LiteLLM: Authentication bypass via OIDC userinfo cache key collision"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12799",
+    "PYSEC-2026-4072"
+   ],
+   "id": "GHSA-m2v5-74w2-qhcj",
+   "summary": "BerriAI litellm: UI User Enumeration leads to System-Wide Information Disclosure"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12772",
+    "PYSEC-2026-4073"
+   ],
+   "id": "GHSA-mf52-j94g-746m",
+   "summary": "LiteLLM: PROXY_ADMIN database API Key Generator Has Insufficient Session Expiration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12797",
+    "PYSEC-2026-4074"
+   ],
+   "id": "GHSA-p897-vf7j-f5h8",
+   "summary": "BerriAI litellm has Security Feature Bypass in BannedKeywords and AzureContentSafety Guardrails via call_type Mismatch on Async Endpoints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12771",
+    "PYSEC-2026-4075"
+   ],
+   "id": "GHSA-qmf3-4767-5fg3",
+   "summary": "LiteLLM: M2M JWT Handler Has Improper Authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2024-5710",
+    "PYSEC-2026-1551"
+   ],
+   "id": "GHSA-qqcv-vg9f-5rr3",
+   "summary": "litellm vulnerable to improper access control in team management"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47101",
+    "PYSEC-2026-2598"
+   ],
+   "id": "GHSA-qrc4-49gv-mv9m",
+   "summary": "LiteLLM allows an authenticated internal_user to create API keys with access to routes that their role does not permit"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12796",
+    "PYSEC-2026-4076"
+   ],
+   "id": "GHSA-w2mh-qq9q-453x",
+   "summary": "BerriAI litellm: SSO Login Does Not Invalidate Previous UI Session Tokens"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47102",
+    "PYSEC-2026-2600"
+   ],
+   "id": "GHSA-wpfp-gwwc-vwq6",
+   "summary": "LiteLLM allows a user to modify their own user_role via the /user/update endpoint"
+  }
+ ],
+ "PyPI|litellm|1.40.16": [
+  {
+   "aliases": [
+    "CVE-2026-84377",
+    "PYSEC-2026-4066"
+   ],
+   "id": "GHSA-3cv6-jpf6-8222",
+   "summary": "LiteLLM: Authenticated SSRF and provider-credential exfiltration via unvalidated request-body routing parameters"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59819",
+    "PYSEC-2026-3476"
+   ],
+   "id": "GHSA-4g5m-c9r5-49xf",
+   "summary": "LiteLLM: Local file read via request-supplied OIDC file references"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12773",
+    "PYSEC-2026-4067"
+   ],
+   "id": "GHSA-4jcj-7x88-m979",
+   "summary": "LiteLLM: MCP Proxy Has Improper Authentication"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49468",
+    "PYSEC-2026-388"
+   ],
+   "id": "GHSA-4xpc-pv4p-pm3w",
+   "summary": "LiteLLM: Authentication Bypass via Host Header Injection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35029",
+    "PYSEC-2026-2597"
+   ],
+   "id": "GHSA-53mr-6c8q-9789",
+   "summary": "LiteLLM: Privilege escalation via unrestricted proxy configuration endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59820",
+    "PYSEC-2026-3477"
+   ],
+   "id": "GHSA-5jmr-gcrj-2c9q",
+   "summary": "LiteLLM: Arbitrary file write via path traversal in Skills archive extraction"
+  },
+  {
+   "aliases": [
+    "CVE-2026-145676"
+   ],
+   "id": "GHSA-69x8-hrgq-fjj8",
+   "summary": "LiteLLM: Password hash exposure and pass-the-hash authentication bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12770",
+    "PYSEC-2026-4068"
+   ],
+   "id": "GHSA-6qr3-3g89-m4jj",
+   "summary": "LiteLLM: Admin Key Handler Has Improper Authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-37004",
+    "PYSEC-2026-3861"
+   ],
+   "id": "GHSA-6wvf-77m9-58rm",
+   "summary": "LiteLLM vulnerable to server-side template injection in the /prompts/test endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59821",
+    "PYSEC-2026-3478"
+   ],
+   "id": "GHSA-72m8-9m7m-h278",
+   "summary": "LiteLLM: Custom Code Guardrails production endpoints bypass code safety checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59822",
+    "PYSEC-2026-3479"
+   ],
+   "id": "GHSA-7488-6r32-c95q",
+   "summary": "LiteLLM: MCP Authentication Bypass via OAuth2 Passthrough Fallback"
+  },
+  {
+   "aliases": [
+    "CVE-2025-0330",
+    "PYSEC-2026-1543"
+   ],
+   "id": "GHSA-879v-fggm-vxw2",
+   "summary": "LiteLLM Has a Leakage of Langfuse API Keys"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12798",
+    "PYSEC-2026-4069"
+   ],
+   "id": "GHSA-c693-x898-5g4h",
+   "summary": "BerriAI litellm has SSRF via Unvalidated spec_path URL in MCP OpenAPI Spec Loader"
+  },
+  {
+   "aliases": [
+    "CVE-2024-8984",
+    "PYSEC-2026-1545"
+   ],
+   "id": "GHSA-fh2c-86xm-pm2x",
+   "summary": "LiteLLM Vulnerable to Denial of Service (DoS) via Crafted HTTP Request"
+  },
+  {
+   "aliases": [
+    "CVE-2025-0628",
+    "PYSEC-2026-1546"
+   ],
+   "id": "GHSA-fjcf-3j3r-78rp",
+   "summary": "LiteLLM Has an Improper Authorization Vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2024-6587",
+    "PYSEC-2026-1547"
+   ],
+   "id": "GHSA-g26j-5385-hhw3",
+   "summary": "LiteLLM Server-Side Request Forgery (SSRF) vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-145673"
+   ],
+   "id": "GHSA-g5ff-637f-6q2m",
+   "summary": "LiteLLM: internal_user_viewer arbitrary local file read via `vertex_ai_credentials`"
+  },
+  {
+   "aliases": [
+    "CVE-2024-9606",
+    "PYSEC-2026-1548"
+   ],
+   "id": "GHSA-g5pg-73fc-hjwq",
+   "summary": "LiteLLM Reveals Portion of API Key via a Logging File"
+  },
+  {
+   "aliases": [
+    "CVE-2024-10188",
+    "PYSEC-2026-1549"
+   ],
+   "id": "GHSA-gw2q-qw9j-rgv7",
+   "summary": "LiteLLM Vulnerable to Denial of Service (DoS)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59823",
+    "PYSEC-2026-4070"
+   ],
+   "id": "GHSA-hx8v-g79f-8w5f",
+   "summary": "LiteLLM Proxy has server-side request forgery via the `user_config` request parameter"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12795",
+    "PYSEC-2026-4071"
+   ],
+   "id": "GHSA-j37q-q7p9-vpwm",
+   "summary": "LiteLLM: SSO Debug Flow Has Improper Authentication"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35030",
+    "PYSEC-2026-390"
+   ],
+   "id": "GHSA-jjhc-v7c2-5hh6",
+   "summary": "LiteLLM: Authentication bypass via OIDC userinfo cache key collision"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12799",
+    "PYSEC-2026-4072"
+   ],
+   "id": "GHSA-m2v5-74w2-qhcj",
+   "summary": "BerriAI litellm: UI User Enumeration leads to System-Wide Information Disclosure"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12772",
+    "PYSEC-2026-4073"
+   ],
+   "id": "GHSA-mf52-j94g-746m",
+   "summary": "LiteLLM: PROXY_ADMIN database API Key Generator Has Insufficient Session Expiration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12797",
+    "PYSEC-2026-4074"
+   ],
+   "id": "GHSA-p897-vf7j-f5h8",
+   "summary": "BerriAI litellm has Security Feature Bypass in BannedKeywords and AzureContentSafety Guardrails via call_type Mismatch on Async Endpoints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12771",
+    "PYSEC-2026-4075"
+   ],
+   "id": "GHSA-qmf3-4767-5fg3",
+   "summary": "LiteLLM: M2M JWT Handler Has Improper Authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47101",
+    "PYSEC-2026-2598"
+   ],
+   "id": "GHSA-qrc4-49gv-mv9m",
+   "summary": "LiteLLM allows an authenticated internal_user to create API keys with access to routes that their role does not permit"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12796",
+    "PYSEC-2026-4076"
+   ],
+   "id": "GHSA-w2mh-qq9q-453x",
+   "summary": "BerriAI litellm: SSO Login Does Not Invalidate Previous UI Session Tokens"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47102",
+    "PYSEC-2026-2600"
+   ],
+   "id": "GHSA-wpfp-gwwc-vwq6",
+   "summary": "LiteLLM allows a user to modify their own user_role via the /user/update endpoint"
+  }
+ ],
+ "PyPI|litellm|1.44.12": [
+  {
+   "aliases": [
+    "CVE-2026-84377",
+    "PYSEC-2026-4066"
+   ],
+   "id": "GHSA-3cv6-jpf6-8222",
+   "summary": "LiteLLM: Authenticated SSRF and provider-credential exfiltration via unvalidated request-body routing parameters"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59819",
+    "PYSEC-2026-3476"
+   ],
+   "id": "GHSA-4g5m-c9r5-49xf",
+   "summary": "LiteLLM: Local file read via request-supplied OIDC file references"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12773",
+    "PYSEC-2026-4067"
+   ],
+   "id": "GHSA-4jcj-7x88-m979",
+   "summary": "LiteLLM: MCP Proxy Has Improper Authentication"
+  },
+  {
+   "aliases": [
+    "CVE-2026-49468",
+    "PYSEC-2026-388"
+   ],
+   "id": "GHSA-4xpc-pv4p-pm3w",
+   "summary": "LiteLLM: Authentication Bypass via Host Header Injection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35029",
+    "PYSEC-2026-2597"
+   ],
+   "id": "GHSA-53mr-6c8q-9789",
+   "summary": "LiteLLM: Privilege escalation via unrestricted proxy configuration endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59820",
+    "PYSEC-2026-3477"
+   ],
+   "id": "GHSA-5jmr-gcrj-2c9q",
+   "summary": "LiteLLM: Arbitrary file write via path traversal in Skills archive extraction"
+  },
+  {
+   "aliases": [
+    "CVE-2026-145676"
+   ],
+   "id": "GHSA-69x8-hrgq-fjj8",
+   "summary": "LiteLLM: Password hash exposure and pass-the-hash authentication bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12770",
+    "PYSEC-2026-4068"
+   ],
+   "id": "GHSA-6qr3-3g89-m4jj",
+   "summary": "LiteLLM: Admin Key Handler Has Improper Authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-37004",
+    "PYSEC-2026-3861"
+   ],
+   "id": "GHSA-6wvf-77m9-58rm",
+   "summary": "LiteLLM vulnerable to server-side template injection in the /prompts/test endpoint"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59821",
+    "PYSEC-2026-3478"
+   ],
+   "id": "GHSA-72m8-9m7m-h278",
+   "summary": "LiteLLM: Custom Code Guardrails production endpoints bypass code safety checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59822",
+    "PYSEC-2026-3479"
+   ],
+   "id": "GHSA-7488-6r32-c95q",
+   "summary": "LiteLLM: MCP Authentication Bypass via OAuth2 Passthrough Fallback"
+  },
+  {
+   "aliases": [
+    "CVE-2025-0330",
+    "PYSEC-2026-1543"
+   ],
+   "id": "GHSA-879v-fggm-vxw2",
+   "summary": "LiteLLM Has a Leakage of Langfuse API Keys"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12798",
+    "PYSEC-2026-4069"
+   ],
+   "id": "GHSA-c693-x898-5g4h",
+   "summary": "BerriAI litellm has SSRF via Unvalidated spec_path URL in MCP OpenAPI Spec Loader"
+  },
+  {
+   "aliases": [
+    "CVE-2024-8984",
+    "PYSEC-2026-1545"
+   ],
+   "id": "GHSA-fh2c-86xm-pm2x",
+   "summary": "LiteLLM Vulnerable to Denial of Service (DoS) via Crafted HTTP Request"
+  },
+  {
+   "aliases": [
+    "CVE-2025-0628",
+    "PYSEC-2026-1546"
+   ],
+   "id": "GHSA-fjcf-3j3r-78rp",
+   "summary": "LiteLLM Has an Improper Authorization Vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-145673"
+   ],
+   "id": "GHSA-g5ff-637f-6q2m",
+   "summary": "LiteLLM: internal_user_viewer arbitrary local file read via `vertex_ai_credentials`"
+  },
+  {
+   "aliases": [
+    "CVE-2024-10188",
+    "PYSEC-2026-1549"
+   ],
+   "id": "GHSA-gw2q-qw9j-rgv7",
+   "summary": "LiteLLM Vulnerable to Denial of Service (DoS)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59823",
+    "PYSEC-2026-4070"
+   ],
+   "id": "GHSA-hx8v-g79f-8w5f",
+   "summary": "LiteLLM Proxy has server-side request forgery via the `user_config` request parameter"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12795",
+    "PYSEC-2026-4071"
+   ],
+   "id": "GHSA-j37q-q7p9-vpwm",
+   "summary": "LiteLLM: SSO Debug Flow Has Improper Authentication"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35030",
+    "PYSEC-2026-390"
+   ],
+   "id": "GHSA-jjhc-v7c2-5hh6",
+   "summary": "LiteLLM: Authentication bypass via OIDC userinfo cache key collision"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12799",
+    "PYSEC-2026-4072"
+   ],
+   "id": "GHSA-m2v5-74w2-qhcj",
+   "summary": "BerriAI litellm: UI User Enumeration leads to System-Wide Information Disclosure"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12772",
+    "PYSEC-2026-4073"
+   ],
+   "id": "GHSA-mf52-j94g-746m",
+   "summary": "LiteLLM: PROXY_ADMIN database API Key Generator Has Insufficient Session Expiration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12797",
+    "PYSEC-2026-4074"
+   ],
+   "id": "GHSA-p897-vf7j-f5h8",
+   "summary": "BerriAI litellm has Security Feature Bypass in BannedKeywords and AzureContentSafety Guardrails via call_type Mismatch on Async Endpoints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12771",
+    "PYSEC-2026-4075"
+   ],
+   "id": "GHSA-qmf3-4767-5fg3",
+   "summary": "LiteLLM: M2M JWT Handler Has Improper Authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47101",
+    "PYSEC-2026-2598"
+   ],
+   "id": "GHSA-qrc4-49gv-mv9m",
+   "summary": "LiteLLM allows an authenticated internal_user to create API keys with access to routes that their role does not permit"
+  },
+  {
+   "aliases": [
+    "CVE-2026-12796",
+    "PYSEC-2026-4076"
+   ],
+   "id": "GHSA-w2mh-qq9q-453x",
+   "summary": "BerriAI litellm: SSO Login Does Not Invalidate Previous UI Session Tokens"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47102",
+    "PYSEC-2026-2600"
+   ],
+   "id": "GHSA-wpfp-gwwc-vwq6",
+   "summary": "LiteLLM allows a user to modify their own user_role via the /user/update endpoint"
+  }
+ ],
+ "PyPI|llama-index-core|0.10.38": [
+  {
+   "aliases": [
+    "CVE-2025-5472",
+    "PYSEC-2025-251",
+    "PYSEC-2026-1559"
+   ],
+   "id": "GHSA-3wxx-q3gv-pvvv",
+   "summary": "LlamaIndex vulnerable to DoS attack through uncontrolled recursive JSON parsing"
+  },
+  {
+   "aliases": [
+    "CVE-2025-6208",
+    "PYSEC-2026-1560"
+   ],
+   "id": "GHSA-488g-hw5f-x29p",
+   "summary": "llama-index-core vulnerable to Uncontrolled Resource Consumption"
+  },
+  {
+   "aliases": [
+    "CVE-2025-5302",
+    "PYSEC-2026-1561"
+   ],
+   "id": "GHSA-7753-xrfw-ch36",
+   "summary": "LlamaIndex affected by a Denial of Service (DOS) in JSONReader"
+  },
+  {
+   "aliases": [
+    "CVE-2025-7647",
+    "PYSEC-2026-1562"
+   ],
+   "id": "GHSA-cr7q-2w66-hjcm",
+   "summary": "llama-index-core insecurely handles temporary files"
+  },
+  {
+   "aliases": [
+    "CVE-2024-12704",
+    "PYSEC-2025-244",
+    "PYSEC-2026-1563"
+   ],
+   "id": "GHSA-j3wr-m6xh-64hg",
+   "summary": "LlamaIndex Improper Handling of Exceptional Conditions vulnerability"
+  }
+ ],
+ "PyPI|llama-index-readers-obsidian|0.5.2": [],
+ "PyPI|llama-index|0.12.21": [
+  {
+   "aliases": [
+    "CVE-2025-6211",
+    "PYSEC-2026-1566",
+    "PYSEC-2026-2606"
+   ],
+   "id": "GHSA-5hq9-5r78-2gjh",
+   "summary": "LlamaIndex vulnerable to data loss through hash collisions in its DocugamiReader class"
+  },
+  {
+   "aliases": [
+    "CVE-2025-7707",
+    "PYSEC-2026-1556"
+   ],
+   "id": "GHSA-rg9h-vx28-xxp5",
+   "summary": "llama-index has Insecure Temporary File"
+  },
+  {
+   "aliases": [
+    "CVE-2025-1793",
+    "PYSEC-2026-394"
+   ],
+   "id": "GHSA-v3c8-3pr6-gr7p",
+   "summary": "llama_index vulnerable to SQL Injection"
+  }
+ ],
+ "PyPI|mcp-contextforge-gateway|1.0.2": [
+  {
+   "aliases": [
+    "CVE-2026-53708",
+    "PYSEC-2026-3684"
+   ],
+   "id": "GHSA-9hgc-g3w5-67cm",
+   "summary": "ContextForge: DNS TOCTOU race condition causes SSRF protection bypass (`/admin/gateways/test`)"
+  }
+ ],
+ "PyPI|mcp-server-git|2025.9.25": [
+  {
+   "aliases": [
+    "CVE-2025-68144",
+    "PYSEC-2026-1622"
+   ],
+   "id": "GHSA-9xwc-hfwc-8w59",
+   "summary": "mcp-server-git argument injection in git_diff and git_checkout functions allows overwriting local files"
+  },
+  {
+   "aliases": [
+    "CVE-2025-68145",
+    "PYSEC-2026-1623"
+   ],
+   "id": "GHSA-j22h-9j4x-23w5",
+   "summary": "mcp-server-git has missing path validation when using --repository flag"
+  },
+  {
+   "aliases": [
+    "CVE-2026-27735",
+    "PYSEC-2026-2630"
+   ],
+   "id": "GHSA-vjqx-cfc4-9h6v",
+   "summary": "mcp-server-git : Path traversal in git_add allows staging files outside repository boundaries"
+  }
+ ],
+ "PyPI|mcp|1.10.0": [
+  {
+   "aliases": [
+    "CVE-2026-116685"
+   ],
+   "id": "GHSA-5h93-6whr-6q8j",
+   "summary": "Model Context Protocol Python SDK: HTTP client transports followed cross-origin redirects carrying custom headers and bodies"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59951"
+   ],
+   "id": "GHSA-84m7-p3x7-pcfv",
+   "summary": "MCP Python SDK: Unbounded Session Accumulation in StreamableHTTP Transport Enables Resource Exhaustion"
+  },
+  {
+   "aliases": [
+    "CVE-2025-66416",
+    "PYSEC-2026-1617"
+   ],
+   "id": "GHSA-9h52-p55h-vw2f",
+   "summary": "Model Context Protocol (MCP) Python SDK does not enable DNS rebinding protection by default"
+  },
+  {
+   "aliases": [
+    "CVE-2026-52869",
+    "PYSEC-2026-3482"
+   ],
+   "id": "GHSA-jpw9-pfvf-9f58",
+   "summary": "MCP Python SDK: HTTP transports serve session requests without verifying the authenticated principal"
+  },
+  {
+   "aliases": [
+    "CVE-2026-115563"
+   ],
+   "id": "GHSA-qx49-fqc8-xw99",
+   "summary": "Model Context Protocol Python SDK: OAuth client could send credentials to an authorization server chosen by the MCP server"
+  },
+  {
+   "aliases": [
+    "CVE-2026-116686"
+   ],
+   "id": "GHSA-rwrf-2pqf-9j8j",
+   "summary": "Model Context Protocol Python SDK: Client fetched server-chosen $ref URLs while validating tool results against output schemas"
+  },
+  {
+   "aliases": [
+    "CVE-2026-59950",
+    "PYSEC-2026-3483"
+   ],
+   "id": "GHSA-vj7q-gjh5-988w",
+   "summary": "MCP Python SDK: WebSocket server transport does not support Host/Origin validation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-116684"
+   ],
+   "id": "GHSA-w4fh-qvv9-3v23",
+   "summary": "Model Context Protocol Python SDK: Server bearer-token authentication accepts tokens issued for a different resource server"
+  }
+ ],
+ "PyPI|netlicensing-mcp|0.1.8": [],
+ "PyPI|pandasai|0.8.1": [
+  {
+   "aliases": [
+    "CVE-2024-23752",
+    "PYSEC-2026-446"
+   ],
+   "id": "GHSA-5g73-69p4-7gvx",
+   "summary": "Code execution in pandasai"
+  },
+  {
+   "aliases": [
+    "CVE-2023-39661",
+    "PYSEC-2026-447"
+   ],
+   "id": "GHSA-8fp9-43pw-56vw",
+   "summary": "PandasAI vulnerable to arbitrary code execution"
+  },
+  {
+   "aliases": [
+    "CVE-2024-12366",
+    "PYSEC-2026-448"
+   ],
+   "id": "GHSA-vv2h-2w3q-3fx7",
+   "summary": "PandasAI interactive prompt function Remote Code Execution (RCE)"
+  }
+ ],
+ "PyPI|pydantic-ai|1.107.6": [
+  {
+   "aliases": [
+    "CVE-2026-107287",
+    "PYSEC-2026-4281",
+    "PYSEC-2026-4290"
+   ],
+   "id": "GHSA-v36g-jcw9-x7cw",
+   "summary": "Pydantic AI: Excessive resource use when local web fetching converts nested HTML"
+  }
+ ],
+ "PyPI|serena-agent|1.5.2": [],
+ "npm|@imrrd/powershell-mcp|0.5.3": [],
+ "npm|@langchain/community|1.1.14": [
+  {
+   "aliases": [
+    "CVE-2026-27795"
+   ],
+   "id": "GHSA-mphv-75cg-56wg",
+   "summary": "LangChain Community: redirect chaining can lead to SSRF bypass via RecursiveUrlLoader"
+  }
+ ],
+ "npm|@langchain/mongodb|1.3.1": [],
+ "npm|@modelcontextprotocol/inspector|0.16.6": [],
+ "npm|@openai/codex|0.39.0": [],
+ "npm|@orval/mcp|7.18.0": [],
+ "npm|@zereight/mcp-gitlab|2.3.7": [],
+ "npm|code-review-mcp-server|1.5.3": [],
+ "npm|ios-simulator-mcp|1.3.3": [],
+ "npm|langchain|0.2.19": [
+  {
+   "aliases": [
+    "CVE-2025-68665"
+   ],
+   "id": "GHSA-r399-636x-v7f6",
+   "summary": "LangChain serialization injection vulnerability enables secret extraction"
+  }
+ ],
+ "npm|mcp-markdownify-server|0.0.2": [],
+ "npm|mcp-package-docs|0.1.28": [],
+ "npm|mcp-sanitizer|1.4.0": [],
+ "npm|mcp-server-kubernetes|2.9.8": [
+  {
+   "aliases": [
+    "CVE-2026-39884"
+   ],
+   "id": "GHSA-4xqg-gf5c-ghwq",
+   "summary": "MCP Server Kubernetes has an Argument Injection in port_forward tool via space-splitting"
+  },
+  {
+   "aliases": [
+    "CVE-2026-47250"
+   ],
+   "id": "GHSA-6mx4-4h42-r8vh",
+   "summary": "MCP Server Kubernetes: kubectl-generic flag injection enables Kubernetes bearer token exfiltration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-46519"
+   ],
+   "id": "GHSA-cr22-wjx7-2w6m",
+   "summary": "MCP Server Kubernetes: Tool Access Control Bypass via Presentation-Layer Filtering Without Execution-Layer Enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-61459",
+    "PYSEC-2026-3685"
+   ],
+   "id": "GHSA-wmg3-h8mf-wgvr",
+   "summary": "mcp-server-kubernetes argument injection can expose Kubernetes cluster credentials"
+  }
+ ],
+ "npm|mcp-ssh-manager|3.6.7": [
+  {
+   "aliases": [
+    "CVE-2026-129995"
+   ],
+   "id": "GHSA-qwwm-vrm9-4mw8",
+   "summary": "mcp-ssh-manager: Remote code execution (RCE) via command injection in the backup subsystem"
+  }
+ ],
+ "npm|mcp-ssh-manager|3.8.5": [],
+ "npm|openclaw|2026.3.28": [
+  {
+   "aliases": [
+    "CVE-2026-53846"
+   ],
+   "id": "GHSA-24vr-rprv-67rf",
+   "summary": "OpenClaw: Workspace .env npm_execpath could influence bundled runtime dependency install"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41913"
+   ],
+   "id": "GHSA-25wv-8phj-8p7r",
+   "summary": "OpenClaw: Concurrent async auth attempts can bypass the intended shared-secret rate-limit budget on Tailscale-capable paths"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53830"
+   ],
+   "id": "GHSA-275c-xpvc-jgfw",
+   "summary": "OpenClaw: Slack and Zalo webhook secrets could remain active after secrets.reload"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43526"
+   ],
+   "id": "GHSA-2767-2q9v-9326",
+   "summary": "OpenClaw: QQBot reply media URL handling could trigger SSRF and re-upload fetched bytes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43530"
+   ],
+   "id": "GHSA-2cq5-mf3v-mx44",
+   "summary": "OpenClaw: busybox and toybox applet execution weakened exec approval binding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41339"
+   ],
+   "id": "GHSA-2f7j-rp58-mr42",
+   "summary": "OpenClaw: Gateway hello snapshots exposed host config and state paths to non-admin clients"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53812"
+   ],
+   "id": "GHSA-2hfg-4fh4-qp7f",
+   "summary": "OpenClaw's browser act interactions could bypass private-network navigation checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44116"
+   ],
+   "id": "GHSA-2hh7-c75g-qj2r",
+   "summary": "OpenClaw validates Zalo outbound photo URLs through the SSRF guard"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41295"
+   ],
+   "id": "GHSA-2qrv-rc5x-2g2h",
+   "summary": "OpenClaw: Untrusted workspace channel shadows could execute during built-in channel setup"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41400"
+   ],
+   "id": "GHSA-2w79-r9g8-wmcr",
+   "summary": "OpenClaw: Voice-call still parses large WebSocket frames before start validation (Incomplete fix for CVE-2026-32062)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45002"
+   ],
+   "id": "GHSA-2xcp-x87w-q377",
+   "summary": "OpenClaw: Hook mapping templates could bypass hook session-key opt-in"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43570",
+    "GHSA-cr8r-7g2h-6wr6"
+   ],
+   "id": "GHSA-35mw-5vvr-vrxc",
+   "summary": "OpenClaw contains a symlink traversal vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41351"
+   ],
+   "id": "GHSA-37v6-fxx8-xjmx",
+   "summary": "OpenClaw: Telnyx Webhook Replay Detection Bypass via Base64 Signature Re-encoding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53816"
+   ],
+   "id": "GHSA-3c6j-hq33-3jv4",
+   "summary": "OpenClaw: Paired nodes could forge exec lifecycle events without system.run provenance"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41914"
+   ],
+   "id": "GHSA-3fv3-6p2v-gxwj",
+   "summary": "OpenClaw QQ Bot Extension missing SSRF Protection on All Media Fetch Paths"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41388"
+   ],
+   "id": "GHSA-3pm9-5j7m-59vc",
+   "summary": "OpenClaw: Tlon Startup Migration Rehydrates Empty-Array Revocations From File Config"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41336"
+   ],
+   "id": "GHSA-3qpv-xf3v-mm45",
+   "summary": "OpenClaw: Workspace `.env` can override the bundled hooks root and load attacker hook code"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42428"
+   ],
+   "id": "GHSA-3vvq-q2qc-7rmp",
+   "summary": "OpenClaw B-M3: ClawHub package downloads are not enforced with integrity verification"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53835"
+   ],
+   "id": "GHSA-3wqp-prf6-2m72",
+   "summary": "OpenClaw: Feishu dynamic-agent bindings could miss configWrites enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-62197"
+   ],
+   "id": "GHSA-3x84-qq85-fj65",
+   "summary": "OpenClaw: Browser CDP discovery could accept blocked WebSocket URLs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41403"
+   ],
+   "id": "GHSA-3xv9-89fm-7h4r",
+   "summary": "OpenClaw: diffs viewer misclassifies proxied remote requests as loopback when `allowRemoteViewer` is disabled"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43574"
+   ],
+   "id": "GHSA-49cg-279w-m73x",
+   "summary": "OpenClaw: Empty approver lists could grant explicit approval authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42429"
+   ],
+   "id": "GHSA-4f8g-77mw-3rxc",
+   "summary": "OpenClaw: Gateway plugin HTTP `auth: gateway` widens identity-bearing `operator.read` requests into runtime `operator.write`"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41408"
+   ],
+   "id": "GHSA-4g5x-2jfc-xm98",
+   "summary": "OpenClaw: Tlon media downloads can bypass core safety limits and exhaust disk"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53854"
+   ],
+   "id": "GHSA-4hpg-mp64-x7xq",
+   "summary": "OpenClaw: Internal/webchat command auth could inherit ownerAllowFrom wildcard state"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53824"
+   ],
+   "id": "GHSA-4m3v-q747-pc6h",
+   "summary": "OpenClaw: Mattermost slash token revocation could lag until monitor refresh"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41398"
+   ],
+   "id": "GHSA-4p4f-fc8q-84m3",
+   "summary": "OpenClaw: iOS A2UI bridge trusted generic local-network pages for agent.request dispatch"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43581"
+   ],
+   "id": "GHSA-525j-hqq2-66r4",
+   "summary": "OpenClaw: Sandbox browser CDP relay could expose DevTools protocol on 0.0.0.0"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43573"
+   ],
+   "id": "GHSA-527m-976r-jf79",
+   "summary": "OpenClaw: Existing-session browser interaction routes bypassed SSRF policy enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43580"
+   ],
+   "id": "GHSA-536q-mj95-h29h",
+   "summary": "OpenClaw: Browser press/type interaction routes missed complete navigation guard coverage"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43527"
+   ],
+   "id": "GHSA-53vx-pmqw-863c",
+   "summary": "OpenClaw: Browser SSRF policy default allowed private-network navigation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45003"
+   ],
+   "id": "GHSA-55cf-xx38-4p9p",
+   "summary": "OpenClaw: Workspace dotenv files cannot override connector endpoint hosts"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41366"
+   ],
+   "id": "GHSA-57gh-m6rq-54cf",
+   "summary": "OpenClaw: Self-Whitelisting in appendLocalMediaParentRoots Allows Arbitrary File Read & Credential Exfiltration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44999"
+   ],
+   "id": "GHSA-57r2-h2wj-g887",
+   "summary": "OpenClaw: Isolated cron awareness events were recorded as trusted system events"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41370"
+   ],
+   "id": "GHSA-58q2-7r52-jq62",
+   "summary": "OpenClaw: Path traversal via inbound channel attachment path in ACP dispatch allows arbitrary file read"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53855"
+   ],
+   "id": "GHSA-5cj2-3jr2-5h77",
+   "summary": "OpenClaw: Shell positional parameters could weaken strict inline-eval checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41911"
+   ],
+   "id": "GHSA-5fc7-f62m-8983",
+   "summary": "OpenClaw: Feishu docx upload_file/upload_image Bypasses Workspace-Only Filesystem Policy (GHSA-qf48-qfv4-jjm9 Incomplete Fix)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42421"
+   ],
+   "id": "GHSA-5h3f-885m-v22w",
+   "summary": "OpenClaw: Existing WS sessions survive shared gateway token rotation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44113"
+   ],
+   "id": "GHSA-5h3g-6xhh-rg6p",
+   "summary": "OpenClaw: OpenShell FS bridge reads pin and verify the opened file before returning bytes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41298"
+   ],
+   "id": "GHSA-5hff-46vh-rxmw",
+   "summary": "OpenClaw: Read-scoped identity-bearing HTTP clients could kill sessions via /sessions/:sessionKey/kill"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42432"
+   ],
+   "id": "GHSA-5wj5-87vq-39xm",
+   "summary": "OpenClaw: Node Pairing Reconnect Command Escalation Bypasses operator.admin Scope Requirement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41341"
+   ],
+   "id": "GHSA-6336-qqw9-v6x6",
+   "summary": "OpenClaw: Discord Component Interaction Misclassifies Group DM as Direct Message"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43533"
+   ],
+   "id": "GHSA-66r7-m7xm-v49h",
+   "summary": "OpenClaw: QQBot media tags could read arbitrary local files through reply text"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42426"
+   ],
+   "id": "GHSA-67mf-f936-ppxf",
+   "summary": "OpenClaw `node.pair.approve` placed in `operator.write` scope instead of `operator.pairing` allows unprivileged pairing approval"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41345"
+   ],
+   "id": "GHSA-68v4-hmwv-f43h",
+   "summary": "OpenClaw: Media download follows cross-origin redirects with Authorization headers intact"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41916"
+   ],
+   "id": "GHSA-68x5-xx89-w9mm",
+   "summary": "OpenClaw: resolvedAuth closure becomes stale after config reload"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53845"
+   ],
+   "id": "GHSA-68xw-r643-9p5w",
+   "summary": "OpenClaw: Skill-command dispatch could skip before-tool-call hooks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53826"
+   ],
+   "id": "GHSA-6c4r-g249-wv3c",
+   "summary": "OpenClaw: Sandboxed session spawn could expose the real workspace path to child prompts"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53814"
+   ],
+   "id": "GHSA-6fvr-66p3-3qj4",
+   "summary": "OpenClaw: Hook-triggered CLI runs could receive owner MCP tool authority"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41333"
+   ],
+   "id": "GHSA-6p8r-6m93-557f",
+   "summary": "OpenClaw: Fake DeviceToken Bypasses Shared Auth Rate Limiting"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53844"
+   ],
+   "id": "GHSA-72fw-cqh5-f324",
+   "summary": "OpenClaw: memory-wiki shared search could miss session visibility checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44993"
+   ],
+   "id": "GHSA-72q8-jcmc-97wx",
+   "summary": "OpenClaw: Feishu card actions could misclassify DMs and skip dmPolicy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42427"
+   ],
+   "id": "GHSA-7437-7hg8-frrw",
+   "summary": "OpenClaw: HGRCPATH, CARGO_BUILD_RUSTC_WRAPPER, RUSTC_WRAPPER, and MAKEFLAGS missing from exec env denylist \u2014 RCE via build tool env injection (GHSA-cm8v-2vh9-cxf3 class)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53834"
+   ],
+   "id": "GHSA-77pv-3w4q-vrj5",
+   "summary": "OpenClaw: QQBot pre-dispatch slash commands could skip allowFrom checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53839"
+   ],
+   "id": "GHSA-77q5-rr5v-x43q",
+   "summary": "OpenClaw: Trusted retry endpoint checks could match hostname prefixes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43534"
+   ],
+   "id": "GHSA-7g8c-cfr3-vqqr",
+   "summary": "OpenClaw: Agent hook events could enqueue trusted system events from unsanitized external input"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41391"
+   ],
+   "id": "GHSA-7ggg-pvrf-458v",
+   "summary": "OpenClaw: PIP_INDEX_URL and UV_INDEX_URL bypass host exec env sanitization and redirect Python package-index traffic"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53811"
+   ],
+   "id": "GHSA-7hxm-f538-3xp6",
+   "summary": "OpenClaw: Matrix allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45001"
+   ],
+   "id": "GHSA-7jm2-g593-4qrc",
+   "summary": "OpenClaw: Agent gateway config mutations could change protected operator settings"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42433"
+   ],
+   "id": "GHSA-7jp6-r74r-995q",
+   "summary": "OpenClaw: Matrix profile config persistence was reachable from operator.write message tools"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43531"
+   ],
+   "id": "GHSA-7wv4-cc7p-jhxc",
+   "summary": "OpenClaw: Workspace .env could inject OpenClaw runtime-control variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43571"
+   ],
+   "id": "GHSA-82qx-6vj7-p8m2",
+   "summary": "OpenClaw: Channel setup catalog lookups could include untrusted workspace plugin shadows"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43528"
+   ],
+   "id": "GHSA-8372-7vhw-cm6q",
+   "summary": "OpenClaw: config.get redaction bypass through sourceConfig and runtimeConfig aliases"
+  },
+  {
+   "aliases": [
+    "CVE-2026-40045"
+   ],
+   "id": "GHSA-83f3-hh45-vfw9",
+   "summary": "OpenClaw: Android accepted cleartext remote gateway endpoints and sent stored credentials over ws://"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53838"
+   ],
+   "id": "GHSA-83w9-h5wv-j9xm",
+   "summary": "OpenClaw: Node pairing reconnection could confuse approval scope state"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-846p-hgpv-vphc",
+   "summary": "OpenClaw: QQ Bot structured payloads could read arbitrary local files"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41406"
+   ],
+   "id": "GHSA-877v-w3f5-3pcq",
+   "summary": "OpenClaw: Feishu thread history and quoted messages bypass sender allowlist"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41337"
+   ],
+   "id": "GHSA-89r3-6x4j-v7wf",
+   "summary": "OpenClaw: Voice-call Plivo replay mutates in-process callback origin before replay rejection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53857"
+   ],
+   "id": "GHSA-8c59-hr4w-qg69",
+   "summary": "OpenClaw: Zalo allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53860"
+   ],
+   "id": "GHSA-8j37-5w68-wj2g",
+   "summary": "OpenClaw: BlueBubbles sender policy could match mutable conversation identifiers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53852"
+   ],
+   "id": "GHSA-8mg9-j9cf-54cj",
+   "summary": "OpenClaw: Empty-scope device re-pairing could confuse caller scope containment"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53819"
+   ],
+   "id": "GHSA-8wg3-5mcm-fjq8",
+   "summary": "OpenClaw: Workspace .env could override Homebrew executable selection for skill install flows"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43575"
+   ],
+   "id": "GHSA-92jp-89mq-4374",
+   "summary": "OpenClaw: Sandbox noVNC helper route exposed interactive browser session credentials"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43569"
+   ],
+   "id": "GHSA-939r-rj45-g2rj",
+   "summary": "OpenClaw: Workspace provider auth choices could auto-enable untrusted provider plugins"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44994"
+   ],
+   "id": "GHSA-93rg-2xm5-2p9v",
+   "summary": "OpenClaw's Gateway Control UI bootstrap config required Gateway auth"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53863"
+   ],
+   "id": "GHSA-985f-72mj-8gf7",
+   "summary": "OpenClaw: Tool group policy callers could accept unvalidated group IDs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-34426",
+    "CVE-2026-34510",
+    "GHSA-h3x4-hc5v-v2gm"
+   ],
+   "id": "GHSA-98ch-45wp-ch47",
+   "summary": "OpenClaw: Windows-compatible env override keys could bypass system.run approval binding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-62208"
+   ],
+   "id": "GHSA-9c3v-684m-579c",
+   "summary": "OpenClaw MCP SSE redirects could forward Authorization headers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41300"
+   ],
+   "id": "GHSA-9f4w-67g7-mqwv",
+   "summary": "OpenClaw: Endpoint persists after trust decline, leaking gateway credentials"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41330"
+   ],
+   "id": "GHSA-9gp8-hjxr-6f34",
+   "summary": "OpenClaw: Host exec environment overrides miss proxy, TLS, Docker, and Git TLS controls"
+  },
+  {
+   "aliases": [
+    "CVE-2026-34511"
+   ],
+   "id": "GHSA-9jpj-g8vv-j5mf",
+   "summary": "OpenClaw: Gemini OAuth exposed the PKCE verifier through the OAuth state parameter"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41296"
+   ],
+   "id": "GHSA-9p3r-hh9g-5cmg",
+   "summary": "OpenClaw: Sandbox escape via TOCTOU race in remote FS bridge readFile"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41302"
+   ],
+   "id": "GHSA-9q7v-8mr7-g23p",
+   "summary": "OpenClaw: SSRF via Unguarded `fetch()` in Marketplace Plugin Download and Ollama Model Discovery"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53862"
+   ],
+   "id": "GHSA-9v8j-9c9g-w66c",
+   "summary": "OpenClaw: Bootstrap token replay could widen pending pairing scopes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53861"
+   ],
+   "id": "GHSA-c226-q6fx-6j6c",
+   "summary": "OpenClaw: macOS Swift exec allowlist missed combined POSIX inline flags"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44991"
+   ],
+   "id": "GHSA-c28g-vh7m-fm7v",
+   "summary": "OpenClaw: Owner-enforced commands could accept wildcard channel senders as command owners"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53823"
+   ],
+   "id": "GHSA-c29c-2q9c-pc86",
+   "summary": "OpenClaw: Slack allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44117"
+   ],
+   "id": "GHSA-c4qg-j8jg-42q5",
+   "summary": "OpenClaw: QQBot direct media upload skipped URL SSRF validation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42436"
+   ],
+   "id": "GHSA-c4qm-58hj-j6pj",
+   "summary": "OpenClaw: Browser snapshot and screenshot routes could expose internal page content after navigation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53864"
+   ],
+   "id": "GHSA-ccwh-wwpp-6wg5",
+   "summary": "OpenClaw: Host environment sanitizer missed two Node.js control variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42420"
+   ],
+   "id": "GHSA-ccx3-fw7q-rr2r",
+   "summary": "OpenClaw: Multiple Code Paths Missing Base64 Pre-Allocation Size Checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41369"
+   ],
+   "id": "GHSA-cg7q-fg22-4g98",
+   "summary": "OpenClaw: Host exec environment sanitization misses package, registry, Docker, compiler, and TLS override variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41365"
+   ],
+   "id": "GHSA-chfm-xgc4-47rj",
+   "summary": "OpenClaw: MSTeams thread history bypasses sender allowlist via Graph API"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53817"
+   ],
+   "id": "GHSA-chr9-m4q2-76hw",
+   "summary": "OpenClaw: Control UI locality spoofing could mint a durable admin device token"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41915"
+   ],
+   "id": "GHSA-cm8v-2vh9-cxf3",
+   "summary": "OpenClaw: GIT_DIR and related git plumbing env vars missing from exec env denylist (GHSA-m866-6qv5-p2fg variant)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42431"
+   ],
+   "id": "GHSA-cmfr-9m2r-xwhq",
+   "summary": "OpenClaw `node.invoke(browser.proxy)` bypasses `browser.request` persistent profile-mutation guard"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41381"
+   ],
+   "id": "GHSA-cqgw-44wg-44rf",
+   "summary": "OpenClaw: Discord voice manager bypasses channel-level member access allowlist"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53808"
+   ],
+   "id": "GHSA-cqwv-9qjx-vxw2",
+   "summary": "OpenClaw: Skill Workshop apply flow could override pending approval"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53849"
+   ],
+   "id": "GHSA-cw4q-gqg5-g38h",
+   "summary": "OpenClaw: Discord allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41397"
+   ],
+   "id": "GHSA-cwf8-44x6-32c2",
+   "summary": "OpenClaw: OpenShell Mirror Sync \u2014 Sandbox Escape via Unrestricted File Sync + Symlink Traversal"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45006"
+   ],
+   "id": "GHSA-cwj3-vqpp-pmxr",
+   "summary": "OpenClaw's gateway config mutation guard allowed unsafe model-driven config writes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53848"
+   ],
+   "id": "GHSA-cwpp-5962-q4f6",
+   "summary": "OpenClaw: Exec allowlist could miss side effects from transparent command wrappers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41377"
+   ],
+   "id": "GHSA-cwq8-6f96-g3q4",
+   "summary": "OpenClaw: Security Scan Failure Does Not Block Plugin Installation (Fail-Open)"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53866"
+   ],
+   "id": "GHSA-f397-5vjw-v2c2",
+   "summary": "OpenClaw: Shell inline-command parsing could miss an allowlist check"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43579"
+   ],
+   "id": "GHSA-f3h5-h452-vp3j",
+   "summary": "OpenClaw: Nostr profile mutation routes allowed operator.write config persistence"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41340"
+   ],
+   "id": "GHSA-f693-58pc-2gfr",
+   "summary": "OpenClaw: Telegram legacy allowFrom migration fans default-account trust into all named accounts"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43576"
+   ],
+   "id": "GHSA-f7fh-qg34-x2xh",
+   "summary": "OpenClaw: CDP /json/version WebSocket URL could pivot to untrusted second-hop targets"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44111"
+   ],
+   "id": "GHSA-f934-5rqf-xx47",
+   "summary": "OpenClaw: QMD memory_get restricts reads to canonical or indexed memory paths"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53851"
+   ],
+   "id": "GHSA-fcvx-5cxc-v5p8",
+   "summary": "OpenClaw: Slack reaction events could ignore reaction notification settings"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41372"
+   ],
+   "id": "GHSA-fh32-73r9-rgh5",
+   "summary": "OpenClaw: Trailing-dot localhost CDP hosts could bypass remote loopback protections"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53842"
+   ],
+   "id": "GHSA-fq9j-vw4w-fr6v",
+   "summary": "OpenClaw: Workspace .env CLOUDSDK_PYTHON could influence Gmail setup gcloud execution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41362"
+   ],
+   "id": "GHSA-fqrj-m88p-qf3v",
+   "summary": "OpenClaw: Zalo replay dedupe cache could suppress events across authenticated webhook targets"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41364"
+   ],
+   "id": "GHSA-fv94-qvg8-xqpw",
+   "summary": "OpenClaw: SSH sandbox tar upload follows symlinks, enabling arbitrary file write on remote host"
+  },
+  {
+   "aliases": [
+    "CVE-2026-34425"
+   ],
+   "id": "GHSA-fvx6-pj3r-5q4q",
+   "summary": "OpenClaw's complex interpreter pipelines could skip exec script preflight validation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41350"
+   ],
+   "id": "GHSA-fwjq-xwfj-gv75",
+   "summary": "OpenClaw: `session_status` still bypasses configured `tools.sessions.visibility` for unsandboxed invocations"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41404"
+   ],
+   "id": "GHSA-g374-mggx-p6xc",
+   "summary": "OpenClaw: Incomplete scope-clearing fix allows operator.admin escalation via trusted-proxy auth mode"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41329"
+   ],
+   "id": "GHSA-g5cg-8x5w-7jpm",
+   "summary": "OpenClaw: Heartbeat context inheritance bypasses sandbox via senderIsOwner escalation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41373"
+   ],
+   "id": "GHSA-g8xp-qx39-9jq9",
+   "summary": "OpenClaw: Incomplete host-env-security-policy allows untrusted model to substitute compiler binaries via env overrides"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44996"
+   ],
+   "id": "GHSA-gfg9-5357-hv4c",
+   "summary": "OpenClaw: Webchat audio embedding could read local files without local-root containment"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-gfmx-pph7-g46x",
+   "summary": "OpenClaw: Lower-trust background runtime output is injected into trusted `System:` events, and local async exec completion misses the intended `exec-event` downgrade"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43529"
+   ],
+   "id": "GHSA-gj9q-8w99-mp8j",
+   "summary": "OpenClaw: TOCTOU read in exec script preflight"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41378"
+   ],
+   "id": "GHSA-gjm7-hw8f-73rq",
+   "summary": "OpenClaw: Paired node escalates to gateway RCE via unrestricted node.event agent dispatch"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53837"
+   ],
+   "id": "GHSA-gp79-m99v-gjmh",
+   "summary": "OpenClaw: Mattermost handlers could fall open when channel type was missing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53827"
+   ],
+   "id": "GHSA-grc3-2j34-p6gm",
+   "summary": "OpenClaw: message.action forwarding could send Gateway credentials to model-supplied loopback URLs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53859"
+   ],
+   "id": "GHSA-gxg4-2rrr-jhc7",
+   "summary": "OpenClaw: Hostname checks could treat trailing-dot hosts inconsistently"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41301"
+   ],
+   "id": "GHSA-h43v-27wg-5mf9",
+   "summary": "OpenClaw: Forged Nostr DMs could create pairing state before signature verification"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35673"
+   ],
+   "id": "GHSA-hcm3-8f6r-6xwg",
+   "summary": "OpenClaw: Browser debug/export routes could reuse already-open blocked tabs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41374"
+   ],
+   "id": "GHSA-hhff-fj5f-qg48",
+   "summary": "OpenClaw runs Discord audio preflight transcription before member authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41402"
+   ],
+   "id": "GHSA-hhq4-97c2-p447",
+   "summary": "OpenClaw: Zalo webhook replay cache cross-target messageId scope bypass"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41335"
+   ],
+   "id": "GHSA-hr8g-2q7x-3f4w",
+   "summary": "OpenClaw Has a Gateway Control Interface Information Disclosure Vulnerability"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35674"
+   ],
+   "id": "GHSA-hw9r-h9mr-4jff",
+   "summary": "OpenClaw: Scoped chat.send route inheritance could bypass admin command scope gates"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44114"
+   ],
+   "id": "GHSA-hxvm-xjvf-93f3",
+   "summary": "OpenClaw: Workspace dotenv could override runtime-control environment variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53836"
+   ],
+   "id": "GHSA-j472-gf56-x589",
+   "summary": "OpenClaw: PowerShell encoded-command aliases could miss exec allowlist checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45000"
+   ],
+   "id": "GHSA-j4c5-89f5-f3pm",
+   "summary": "OpenClaw: Browser CDP profile creation skipped strict-mode SSRF checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42435"
+   ],
+   "id": "GHSA-j6c7-3h5x-99g9",
+   "summary": "OpenClaw: Shell-wrapper detection missed env-argv assignment injection forms"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41357"
+   ],
+   "id": "GHSA-j9pv-rrcj-6pfx",
+   "summary": "OpenClaw: SSH-based sandbox backends pass unsanitized process.env to child processes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43567"
+   ],
+   "id": "GHSA-jf25-7968-h2h5",
+   "summary": "OpenClaw: screen_record outPath bypassed workspace-only filesystem guard"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-jf56-mccx-5f3f",
+   "summary": "OpenClaw: Authenticated `/hooks/wake` and mapped `wake` payloads are promoted into the trusted `System:` prompt channel"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41407"
+   ],
+   "id": "GHSA-jj6q-rrrf-h66h",
+   "summary": "OpenClaw: Shared-secret comparison call sites leaked length information through timing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41385"
+   ],
+   "id": "GHSA-jjw7-3vjf-fg5j",
+   "summary": "OpenClaw Nostr privateKey config redaction bypass leaks plaintext signing key via config.get"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53833"
+   ],
+   "id": "GHSA-jvm4-4j77-39p6",
+   "summary": "OpenClaw: QQBot streaming command could mutate config without explicit allowFrom"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43535"
+   ],
+   "id": "GHSA-jwrq-8g5x-5fhm",
+   "summary": "OpenClaw: Collect-mode queue batches could reuse the last sender authorization context"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41383"
+   ],
+   "id": "GHSA-m34q-h93w-vg5x",
+   "summary": "OpenClaw: OpenShell mirror mode could delete arbitrary remote directories when roots were mis-scoped"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41331"
+   ],
+   "id": "GHSA-m6fx-m8hc-572m",
+   "summary": "OpenClaw: Telegram audio preflight transcription enables resource consumption by unauthorized senders"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35630"
+   ],
+   "id": "GHSA-mgq6-vr84-7m2j",
+   "summary": "OpenClaw: QQBot native approval buttons did not enforce configured approver identity"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41394"
+   ],
+   "id": "GHSA-mhgq-xpfq-6r66",
+   "summary": "OpenClaw: Unauthenticated plugin-auth HTTP routes receive operator runtime scopes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53831"
+   ],
+   "id": "GHSA-mhq8-78pj-5j79",
+   "summary": "OpenClaw's POSIX node system.run safe-bin allowlist could be widened by shell expansion"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41347"
+   ],
+   "id": "GHSA-mhr7-2xmv-4c4q",
+   "summary": "OpenClaw: HTTP operator endpoints lack browser-origin validation in trusted-proxy mode"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44995"
+   ],
+   "id": "GHSA-mj59-h3q9-ghfh",
+   "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53850"
+   ],
+   "id": "GHSA-mpc8-jxjh-qpgh",
+   "summary": "OpenClaw: Focus command could miss controlScope enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53825"
+   ],
+   "id": "GHSA-p2fh-f5fc-44hr",
+   "summary": "OpenClaw: memory-wiki ingest could read local files with operator.write scope"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53809"
+   ],
+   "id": "GHSA-p39j-x9h5-q66m",
+   "summary": "OpenClaw: Embedded runner policy could be confused by provider aliases"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41405"
+   ],
+   "id": "GHSA-p464-m8x6-vhv8",
+   "summary": "OpenClaw: MS Teams webhook parses body before JWT validation, enabling unauthenticated resource exhaustion"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53828"
+   ],
+   "id": "GHSA-p73f-w79w-jqr5",
+   "summary": "OpenClaw: Native command authorization could skip owner-command enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42423"
+   ],
+   "id": "GHSA-q2gc-xjqw-qp89",
+   "summary": "OpenClaw: strictInlineEval explicit-approval boundary bypassed by approval-timeout fallback on gateway and node exec hosts"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44997"
+   ],
+   "id": "GHSA-q3jj-46pq-826r",
+   "summary": "OpenClaw's ACP child sessions inherit subagent security envelope constraints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53815"
+   ],
+   "id": "GHSA-q7q8-3mgw-q67r",
+   "summary": "OpenClaw: Message read actions could skip channel allowlist checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45005"
+   ],
+   "id": "GHSA-q8ff-7ffm-m3r9",
+   "summary": "OpenClaw's Webhooks SecretRef route secret remains valid after rotation/reload"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53843"
+   ],
+   "id": "GHSA-q99w-vh6v-q3v7",
+   "summary": "OpenClaw: Pairing-scoped device session could restore revoked node token authority"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41393"
+   ],
+   "id": "GHSA-q9w8-cf67-r238",
+   "summary": "OpenClaw: macOS Tailnet DNS Spoofing & Credential Exfiltration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41343"
+   ],
+   "id": "GHSA-qcc3-jqwp-5vh2",
+   "summary": "OpenClaw: LINE webhook handler lacks shared pre-auth concurrency budget before signature verification"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41396"
+   ],
+   "id": "GHSA-qcj9-wwgw-6gm8",
+   "summary": "OpenClaw: Workspace `.env` can override the bundled plugin trust root"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53820"
+   ],
+   "id": "GHSA-qh2f-99mv-mrcf",
+   "summary": "OpenClaw: Bundle MCP loopback could miss its exec denylist on session spawn"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53821"
+   ],
+   "id": "GHSA-qjpc-qf9m-xwmr",
+   "summary": "OpenClaw: Trusted-proxy Control UI WebSocket accepted client-declared scopes before pairing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41358"
+   ],
+   "id": "GHSA-qm77-8qjp-4vcm",
+   "summary": "OpenClaw: Slack thread context could include messages from non-allowlisted senders"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43577"
+   ],
+   "id": "GHSA-qmwg-qprg-3j38",
+   "summary": "OpenClaw: Browser interaction routes could pivot into local CDP and regain file reads"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42424"
+   ],
+   "id": "GHSA-qqq7-4hxc-x63c",
+   "summary": "OpenClaw: Shared reply MEDIA - paths are treated as trusted and can trigger cross-channel local file exfiltration"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44998"
+   ],
+   "id": "GHSA-qrp5-gfw2-gxv4",
+   "summary": "OpenClaw: Bundled MCP/LSP tools could bypass configured tool policy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-40037"
+   ],
+   "id": "GHSA-qx8j-g322-qj6m",
+   "summary": "OpenClaw: `fetchWithSsrFGuard` replays unsafe request bodies across cross-origin redirects"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45004"
+   ],
+   "id": "GHSA-r39h-4c2p-3jxp",
+   "summary": "OpenClaw vulnerable to arbitrary code execution via attacker-controlled setup-api.js loaded from cwd during env-key resolution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44118"
+   ],
+   "id": "GHSA-r6xh-pqhr-v4xh",
+   "summary": "OpenClaw: MCP loopback owner context is derived from server-issued bearer tokens"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41356"
+   ],
+   "id": "GHSA-rfqg-qgf8-xr9x",
+   "summary": "OpenClaw: Gateway `device.token.rotate` does not terminate active WebSocket sessions after credential rotation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41376"
+   ],
+   "id": "GHSA-rg8m-3943-vm6q",
+   "summary": "OpenClaw: Matrix thread root and reply context bypass sender allowlist"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53832"
+   ],
+   "id": "GHSA-rggc-m335-3wvj",
+   "summary": "OpenClaw: Same-host trusted-proxy deployments could accept local forged identity headers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42439"
+   ],
+   "id": "GHSA-rj2p-j66c-mgqh",
+   "summary": "OpenClaw: Browser tabs action select and close routes bypassed SSRF policy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53818"
+   ],
+   "id": "GHSA-rj6p-xmxr-qj4h",
+   "summary": "OpenClaw: MCP loopback could skip owner-only tool policy for non-owner callers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53840"
+   ],
+   "id": "GHSA-rjxq-qqhf-8hwh",
+   "summary": "OpenClaw: MCP Streamable HTTP redirects could forward configured custom headers to another origin"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41338"
+   ],
+   "id": "GHSA-rm5c-4rmf-vvhw",
+   "summary": "OpenClaw: Sandbox file operations use check-then-act, bypassing fd-based TOCTOU defenses"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41348"
+   ],
+   "id": "GHSA-rvvf-6vh3-9j43",
+   "summary": "OpenClaw: Discord Slash Commands Bypass Group DM Channel Allowlist"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53865"
+   ],
+   "id": "GHSA-rx78-29qr-5hq8",
+   "summary": "OpenClaw: Workspace-derived service PATH could influence trash command selection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41354"
+   ],
+   "id": "GHSA-rxmx-g7hr-8mx4",
+   "summary": "OpenClaw: Zalo replay dedupe keys could suppress messages across chats or senders"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53853"
+   ],
+   "id": "GHSA-v2ww-5rh7-2h5v",
+   "summary": "OpenClaw: Linux and macOS exec allowlists skipped configured argument patterns"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53810"
+   ],
+   "id": "GHSA-v6r2-jh58-xx6w",
+   "summary": "OpenClaw's marketplace runtime extension metadata could point at unscanned payloads"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53813"
+   ],
+   "id": "GHSA-v8cx-933x-r976",
+   "summary": "OpenClaw: Fake package roots could influence memory-core artifact loading"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41908"
+   ],
+   "id": "GHSA-v8qf-fr4g-28p2",
+   "summary": "OpenClaw: Assistant media route missed scope enforcement for trusted-proxy authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41910"
+   ],
+   "id": "GHSA-vc32-h5mq-453v",
+   "summary": "OpenClaw: /allowlist omits owner-only enforcement for cross-channel allowlist writes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43584"
+   ],
+   "id": "GHSA-vfp4-8x56-j7c5",
+   "summary": "OpenClaw: Exec environment denylist missed high-risk interpreter startup variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41297"
+   ],
+   "id": "GHSA-vjx8-8p7h-82gr",
+   "summary": "OpenClaw: Marketplace Plugin Download Follows Redirects Without SSRF Protection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41912"
+   ],
+   "id": "GHSA-vr5g-mmx7-h897",
+   "summary": "OpenClaw has Browser SSRF Policy Bypass via Interaction-Triggered Navigation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53806"
+   ],
+   "id": "GHSA-vxx3-6hc9-7cc3",
+   "summary": "OpenClaw: Combined POSIX shell options could confuse exec revalidation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-34507"
+   ],
+   "id": "GHSA-w4v6-g3wm-w36c",
+   "summary": "OpenClaw: QQBot admin commands could skip DM-only and allowFrom policy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53807"
+   ],
+   "id": "GHSA-w5ww-7chg-mxcq",
+   "summary": "OpenClaw: Telegram interactive callbacks could skip commands.allowFrom"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41360"
+   ],
+   "id": "GHSA-w6wx-jq6j-6mcj",
+   "summary": "OpenClaw: pnpm dlx approvals did not bind local script operands"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41334"
+   ],
+   "id": "GHSA-w85g-3h6x-4xh2",
+   "summary": "OpenClaw: Image pixel-limit guard can fail open on sips and allow decompression-bomb DoS"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42430"
+   ],
+   "id": "GHSA-w8g9-x8gx-crmm",
+   "summary": "OpenClaw: Strict browser SSRF bypass in Playwright redirect handling leaves private targets reachable"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53841"
+   ],
+   "id": "GHSA-w9hf-3pp7-pvxv",
+   "summary": "OpenClaw: Exported session HTML could keep unsafe markdown links"
+  },
+  {
+   "aliases": [],
+   "id": "GHSA-w9j9-w4cp-6wgr",
+   "summary": "OpenClaw Host-Exec Environment Variable Injection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53858"
+   ],
+   "id": "GHSA-wc84-j36w-pw4x",
+   "summary": "OpenClaw: Workspace .env STATE_DIRECTORY could influence bundled runtime dependency roots"
+  },
+  {
+   "aliases": [
+    "CVE-2026-42422"
+   ],
+   "id": "GHSA-whf9-3hcx-gq54",
+   "summary": "OpenClaw `device.token.rotate` mints tokens for unapproved roles, bypassing device role-upgrade pairing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41392"
+   ],
+   "id": "GHSA-wpc6-37g7-8q4w",
+   "summary": "OpenClaw: Shell init-file options could satisfy exec allowlist script matching"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44112"
+   ],
+   "id": "GHSA-wppj-c6mr-83jj",
+   "summary": "OpenClaw: OpenShell FS bridge writes stay pinned to the sandbox mount root"
+  },
+  {
+   "aliases": [
+    "CVE-2026-32906"
+   ],
+   "id": "GHSA-wv26-j37q-2g7p",
+   "summary": "OpenClaw's Slack plugin approvals used the exec approver gate for plugin actions"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41346"
+   ],
+   "id": "GHSA-wwfp-w96m-c6x8",
+   "summary": "OpenClaw: Pairing pending-request caps were enforced per channel instead of per account"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41382"
+   ],
+   "id": "GHSA-x2m8-53h4-6hch",
+   "summary": "OpenClaw: Discord voice ingress authorization can be bypassed via channel, name, and stale-role validation gaps"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44115"
+   ],
+   "id": "GHSA-x3h8-jrgh-p8jx",
+   "summary": "OpenClaw's exec allowlist analysis rejects shell expansion in unquoted heredocs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53847"
+   ],
+   "id": "GHSA-x629-46cc-7xgw",
+   "summary": "OpenClaw: Active Memory write scope could mutate global config"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44109"
+   ],
+   "id": "GHSA-xh72-v6v9-mwhc",
+   "summary": "OpenClaw: Feishu webhook and card-action validation now fail closed"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41352"
+   ],
+   "id": "GHSA-xj9w-5r6q-x6v4",
+   "summary": "OpenClaw: Device-Paired Node Skips Node Scope Gate \u2192 Host RCE.md"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43585"
+   ],
+   "id": "GHSA-xmxx-7p24-h892",
+   "summary": "OpenClaw: Gateway HTTP endpoints re-resolve bearer auth after SecretRef rotation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-43582"
+   ],
+   "id": "GHSA-xq94-r468-qwgj",
+   "summary": "OpenClaw: Browser SSRF hostname validation could be bypassed by DNS rebinding"
+  },
+  {
+   "aliases": [
+    "CVE-2026-32905"
+   ],
+   "id": "GHSA-xr4f-mjxj-w6w5",
+   "summary": "OpenClaw: Non-owner chat senders could issue device-pairing bootstrap codes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41909"
+   ],
+   "id": "GHSA-xrq9-jm7v-g9h7",
+   "summary": "OpenClaw: Paired-device pairing actions were not limited to the caller device"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53829"
+   ],
+   "id": "GHSA-xww8-gqvh-92x9",
+   "summary": "OpenClaw: Exec approval display truncation could hide the command being approved"
+  }
+ ],
+ "npm|openclaw|2026.4.15": [
+  {
+   "aliases": [
+    "CVE-2026-53846"
+   ],
+   "id": "GHSA-24vr-rprv-67rf",
+   "summary": "OpenClaw: Workspace .env npm_execpath could influence bundled runtime dependency install"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53830"
+   ],
+   "id": "GHSA-275c-xpvc-jgfw",
+   "summary": "OpenClaw: Slack and Zalo webhook secrets could remain active after secrets.reload"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53812"
+   ],
+   "id": "GHSA-2hfg-4fh4-qp7f",
+   "summary": "OpenClaw's browser act interactions could bypass private-network navigation checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44116"
+   ],
+   "id": "GHSA-2hh7-c75g-qj2r",
+   "summary": "OpenClaw validates Zalo outbound photo URLs through the SSRF guard"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45002"
+   ],
+   "id": "GHSA-2xcp-x87w-q377",
+   "summary": "OpenClaw: Hook mapping templates could bypass hook session-key opt-in"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53816"
+   ],
+   "id": "GHSA-3c6j-hq33-3jv4",
+   "summary": "OpenClaw: Paired nodes could forge exec lifecycle events without system.run provenance"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53835"
+   ],
+   "id": "GHSA-3wqp-prf6-2m72",
+   "summary": "OpenClaw: Feishu dynamic-agent bindings could miss configWrites enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-62197"
+   ],
+   "id": "GHSA-3x84-qq85-fj65",
+   "summary": "OpenClaw: Browser CDP discovery could accept blocked WebSocket URLs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53854"
+   ],
+   "id": "GHSA-4hpg-mp64-x7xq",
+   "summary": "OpenClaw: Internal/webchat command auth could inherit ownerAllowFrom wildcard state"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53824"
+   ],
+   "id": "GHSA-4m3v-q747-pc6h",
+   "summary": "OpenClaw: Mattermost slash token revocation could lag until monitor refresh"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45003"
+   ],
+   "id": "GHSA-55cf-xx38-4p9p",
+   "summary": "OpenClaw: Workspace dotenv files cannot override connector endpoint hosts"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44999"
+   ],
+   "id": "GHSA-57r2-h2wj-g887",
+   "summary": "OpenClaw: Isolated cron awareness events were recorded as trusted system events"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44113"
+   ],
+   "id": "GHSA-5h3g-6xhh-rg6p",
+   "summary": "OpenClaw: OpenShell FS bridge reads pin and verify the opened file before returning bytes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53845"
+   ],
+   "id": "GHSA-68xw-r643-9p5w",
+   "summary": "OpenClaw: Skill-command dispatch could skip before-tool-call hooks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53826"
+   ],
+   "id": "GHSA-6c4r-g249-wv3c",
+   "summary": "OpenClaw: Sandboxed session spawn could expose the real workspace path to child prompts"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53814"
+   ],
+   "id": "GHSA-6fvr-66p3-3qj4",
+   "summary": "OpenClaw: Hook-triggered CLI runs could receive owner MCP tool authority"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53844"
+   ],
+   "id": "GHSA-72fw-cqh5-f324",
+   "summary": "OpenClaw: memory-wiki shared search could miss session visibility checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44993"
+   ],
+   "id": "GHSA-72q8-jcmc-97wx",
+   "summary": "OpenClaw: Feishu card actions could misclassify DMs and skip dmPolicy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53834"
+   ],
+   "id": "GHSA-77pv-3w4q-vrj5",
+   "summary": "OpenClaw: QQBot pre-dispatch slash commands could skip allowFrom checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53839"
+   ],
+   "id": "GHSA-77q5-rr5v-x43q",
+   "summary": "OpenClaw: Trusted retry endpoint checks could match hostname prefixes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53811"
+   ],
+   "id": "GHSA-7hxm-f538-3xp6",
+   "summary": "OpenClaw: Matrix allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45001"
+   ],
+   "id": "GHSA-7jm2-g593-4qrc",
+   "summary": "OpenClaw: Agent gateway config mutations could change protected operator settings"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53838"
+   ],
+   "id": "GHSA-83w9-h5wv-j9xm",
+   "summary": "OpenClaw: Node pairing reconnection could confuse approval scope state"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53857"
+   ],
+   "id": "GHSA-8c59-hr4w-qg69",
+   "summary": "OpenClaw: Zalo allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53860"
+   ],
+   "id": "GHSA-8j37-5w68-wj2g",
+   "summary": "OpenClaw: BlueBubbles sender policy could match mutable conversation identifiers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53852"
+   ],
+   "id": "GHSA-8mg9-j9cf-54cj",
+   "summary": "OpenClaw: Empty-scope device re-pairing could confuse caller scope containment"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53819"
+   ],
+   "id": "GHSA-8wg3-5mcm-fjq8",
+   "summary": "OpenClaw: Workspace .env could override Homebrew executable selection for skill install flows"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44994"
+   ],
+   "id": "GHSA-93rg-2xm5-2p9v",
+   "summary": "OpenClaw's Gateway Control UI bootstrap config required Gateway auth"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53863"
+   ],
+   "id": "GHSA-985f-72mj-8gf7",
+   "summary": "OpenClaw: Tool group policy callers could accept unvalidated group IDs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-62208"
+   ],
+   "id": "GHSA-9c3v-684m-579c",
+   "summary": "OpenClaw MCP SSE redirects could forward Authorization headers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53862"
+   ],
+   "id": "GHSA-9v8j-9c9g-w66c",
+   "summary": "OpenClaw: Bootstrap token replay could widen pending pairing scopes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53861"
+   ],
+   "id": "GHSA-c226-q6fx-6j6c",
+   "summary": "OpenClaw: macOS Swift exec allowlist missed combined POSIX inline flags"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44991"
+   ],
+   "id": "GHSA-c28g-vh7m-fm7v",
+   "summary": "OpenClaw: Owner-enforced commands could accept wildcard channel senders as command owners"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53823"
+   ],
+   "id": "GHSA-c29c-2q9c-pc86",
+   "summary": "OpenClaw: Slack allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44117"
+   ],
+   "id": "GHSA-c4qg-j8jg-42q5",
+   "summary": "OpenClaw: QQBot direct media upload skipped URL SSRF validation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53864"
+   ],
+   "id": "GHSA-ccwh-wwpp-6wg5",
+   "summary": "OpenClaw: Host environment sanitizer missed two Node.js control variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53817"
+   ],
+   "id": "GHSA-chr9-m4q2-76hw",
+   "summary": "OpenClaw: Control UI locality spoofing could mint a durable admin device token"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53808"
+   ],
+   "id": "GHSA-cqwv-9qjx-vxw2",
+   "summary": "OpenClaw: Skill Workshop apply flow could override pending approval"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53849"
+   ],
+   "id": "GHSA-cw4q-gqg5-g38h",
+   "summary": "OpenClaw: Discord allowFrom could bind to mutable display names"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45006"
+   ],
+   "id": "GHSA-cwj3-vqpp-pmxr",
+   "summary": "OpenClaw's gateway config mutation guard allowed unsafe model-driven config writes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53848"
+   ],
+   "id": "GHSA-cwpp-5962-q4f6",
+   "summary": "OpenClaw: Exec allowlist could miss side effects from transparent command wrappers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53866"
+   ],
+   "id": "GHSA-f397-5vjw-v2c2",
+   "summary": "OpenClaw: Shell inline-command parsing could miss an allowlist check"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53851"
+   ],
+   "id": "GHSA-fcvx-5cxc-v5p8",
+   "summary": "OpenClaw: Slack reaction events could ignore reaction notification settings"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53842"
+   ],
+   "id": "GHSA-fq9j-vw4w-fr6v",
+   "summary": "OpenClaw: Workspace .env CLOUDSDK_PYTHON could influence Gmail setup gcloud execution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53837"
+   ],
+   "id": "GHSA-gp79-m99v-gjmh",
+   "summary": "OpenClaw: Mattermost handlers could fall open when channel type was missing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53827"
+   ],
+   "id": "GHSA-grc3-2j34-p6gm",
+   "summary": "OpenClaw: message.action forwarding could send Gateway credentials to model-supplied loopback URLs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53859"
+   ],
+   "id": "GHSA-gxg4-2rrr-jhc7",
+   "summary": "OpenClaw: Hostname checks could treat trailing-dot hosts inconsistently"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44992"
+   ],
+   "id": "GHSA-h2vw-ph2c-jvwf",
+   "summary": "OpenClaw: Workspace dotenv MiniMax host override could redirect credentialed requests"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35673"
+   ],
+   "id": "GHSA-hcm3-8f6r-6xwg",
+   "summary": "OpenClaw: Browser debug/export routes could reuse already-open blocked tabs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35674"
+   ],
+   "id": "GHSA-hw9r-h9mr-4jff",
+   "summary": "OpenClaw: Scoped chat.send route inheritance could bypass admin command scope gates"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44114"
+   ],
+   "id": "GHSA-hxvm-xjvf-93f3",
+   "summary": "OpenClaw: Workspace dotenv could override runtime-control environment variables"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53836"
+   ],
+   "id": "GHSA-j472-gf56-x589",
+   "summary": "OpenClaw: PowerShell encoded-command aliases could miss exec allowlist checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45000"
+   ],
+   "id": "GHSA-j4c5-89f5-f3pm",
+   "summary": "OpenClaw: Browser CDP profile creation skipped strict-mode SSRF checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53833"
+   ],
+   "id": "GHSA-jvm4-4j77-39p6",
+   "summary": "OpenClaw: QQBot streaming command could mutate config without explicit allowFrom"
+  },
+  {
+   "aliases": [
+    "CVE-2026-35630"
+   ],
+   "id": "GHSA-mgq6-vr84-7m2j",
+   "summary": "OpenClaw: QQBot native approval buttons did not enforce configured approver identity"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53831"
+   ],
+   "id": "GHSA-mhq8-78pj-5j79",
+   "summary": "OpenClaw's POSIX node system.run safe-bin allowlist could be widened by shell expansion"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44995"
+   ],
+   "id": "GHSA-mj59-h3q9-ghfh",
+   "summary": "OpenClaw: MCP stdio server env could load dangerous startup variables from workspace config"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53850"
+   ],
+   "id": "GHSA-mpc8-jxjh-qpgh",
+   "summary": "OpenClaw: Focus command could miss controlScope enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53825"
+   ],
+   "id": "GHSA-p2fh-f5fc-44hr",
+   "summary": "OpenClaw: memory-wiki ingest could read local files with operator.write scope"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53809"
+   ],
+   "id": "GHSA-p39j-x9h5-q66m",
+   "summary": "OpenClaw: Embedded runner policy could be confused by provider aliases"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53828"
+   ],
+   "id": "GHSA-p73f-w79w-jqr5",
+   "summary": "OpenClaw: Native command authorization could skip owner-command enforcement"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44997"
+   ],
+   "id": "GHSA-q3jj-46pq-826r",
+   "summary": "OpenClaw's ACP child sessions inherit subagent security envelope constraints"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53815"
+   ],
+   "id": "GHSA-q7q8-3mgw-q67r",
+   "summary": "OpenClaw: Message read actions could skip channel allowlist checks"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45005"
+   ],
+   "id": "GHSA-q8ff-7ffm-m3r9",
+   "summary": "OpenClaw's Webhooks SecretRef route secret remains valid after rotation/reload"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53843"
+   ],
+   "id": "GHSA-q99w-vh6v-q3v7",
+   "summary": "OpenClaw: Pairing-scoped device session could restore revoked node token authority"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53820"
+   ],
+   "id": "GHSA-qh2f-99mv-mrcf",
+   "summary": "OpenClaw: Bundle MCP loopback could miss its exec denylist on session spawn"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53821"
+   ],
+   "id": "GHSA-qjpc-qf9m-xwmr",
+   "summary": "OpenClaw: Trusted-proxy Control UI WebSocket accepted client-declared scopes before pairing"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44998"
+   ],
+   "id": "GHSA-qrp5-gfw2-gxv4",
+   "summary": "OpenClaw: Bundled MCP/LSP tools could bypass configured tool policy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-45004"
+   ],
+   "id": "GHSA-r39h-4c2p-3jxp",
+   "summary": "OpenClaw vulnerable to arbitrary code execution via attacker-controlled setup-api.js loaded from cwd during env-key resolution"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44118"
+   ],
+   "id": "GHSA-r6xh-pqhr-v4xh",
+   "summary": "OpenClaw: MCP loopback owner context is derived from server-issued bearer tokens"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53832"
+   ],
+   "id": "GHSA-rggc-m335-3wvj",
+   "summary": "OpenClaw: Same-host trusted-proxy deployments could accept local forged identity headers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53818"
+   ],
+   "id": "GHSA-rj6p-xmxr-qj4h",
+   "summary": "OpenClaw: MCP loopback could skip owner-only tool policy for non-owner callers"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53840"
+   ],
+   "id": "GHSA-rjxq-qqhf-8hwh",
+   "summary": "OpenClaw: MCP Streamable HTTP redirects could forward configured custom headers to another origin"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53865"
+   ],
+   "id": "GHSA-rx78-29qr-5hq8",
+   "summary": "OpenClaw: Workspace-derived service PATH could influence trash command selection"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53853"
+   ],
+   "id": "GHSA-v2ww-5rh7-2h5v",
+   "summary": "OpenClaw: Linux and macOS exec allowlists skipped configured argument patterns"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53810"
+   ],
+   "id": "GHSA-v6r2-jh58-xx6w",
+   "summary": "OpenClaw's marketplace runtime extension metadata could point at unscanned payloads"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53813"
+   ],
+   "id": "GHSA-v8cx-933x-r976",
+   "summary": "OpenClaw: Fake package roots could influence memory-core artifact loading"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41908"
+   ],
+   "id": "GHSA-v8qf-fr4g-28p2",
+   "summary": "OpenClaw: Assistant media route missed scope enforcement for trusted-proxy authorization"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53806"
+   ],
+   "id": "GHSA-vxx3-6hc9-7cc3",
+   "summary": "OpenClaw: Combined POSIX shell options could confuse exec revalidation"
+  },
+  {
+   "aliases": [
+    "CVE-2026-34507"
+   ],
+   "id": "GHSA-w4v6-g3wm-w36c",
+   "summary": "OpenClaw: QQBot admin commands could skip DM-only and allowFrom policy"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53807"
+   ],
+   "id": "GHSA-w5ww-7chg-mxcq",
+   "summary": "OpenClaw: Telegram interactive callbacks could skip commands.allowFrom"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53841"
+   ],
+   "id": "GHSA-w9hf-3pp7-pvxv",
+   "summary": "OpenClaw: Exported session HTML could keep unsafe markdown links"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53858"
+   ],
+   "id": "GHSA-wc84-j36w-pw4x",
+   "summary": "OpenClaw: Workspace .env STATE_DIRECTORY could influence bundled runtime dependency roots"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44112"
+   ],
+   "id": "GHSA-wppj-c6mr-83jj",
+   "summary": "OpenClaw: OpenShell FS bridge writes stay pinned to the sandbox mount root"
+  },
+  {
+   "aliases": [
+    "CVE-2026-32906"
+   ],
+   "id": "GHSA-wv26-j37q-2g7p",
+   "summary": "OpenClaw's Slack plugin approvals used the exec approver gate for plugin actions"
+  },
+  {
+   "aliases": [
+    "CVE-2026-44115"
+   ],
+   "id": "GHSA-x3h8-jrgh-p8jx",
+   "summary": "OpenClaw's exec allowlist analysis rejects shell expansion in unquoted heredocs"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53847"
+   ],
+   "id": "GHSA-x629-46cc-7xgw",
+   "summary": "OpenClaw: Active Memory write scope could mutate global config"
+  },
+  {
+   "aliases": [
+    "CVE-2026-32905"
+   ],
+   "id": "GHSA-xr4f-mjxj-w6w5",
+   "summary": "OpenClaw: Non-owner chat senders could issue device-pairing bootstrap codes"
+  },
+  {
+   "aliases": [
+    "CVE-2026-41909"
+   ],
+   "id": "GHSA-xrq9-jm7v-g9h7",
+   "summary": "OpenClaw: Paired-device pairing actions were not limited to the caller device"
+  },
+  {
+   "aliases": [
+    "CVE-2026-53829"
+   ],
+   "id": "GHSA-xww8-gqvh-92x9",
+   "summary": "OpenClaw: Exec approval display truncation could hide the command being approved"
+  }
+ ],
+ "npm|safari-mcp|2.22.15": []
+}

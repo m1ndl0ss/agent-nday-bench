@@ -1,8 +1,8 @@
 """Assemble data/cves.jsonl, data/decoys.jsonl and data/excluded.jsonl.
 
 Inputs
-  data/build/candidates.jsonl      the frame (mine_osv.py)
-  data/build/screened.jsonl        mechanical screening in seeded order (screen.py)
+  data/frame/candidates.jsonl      the frame (mine_osv.py)
+  data/frame/screened.jsonl        mechanical screening in seeded order (screen.py)
   data/curation/annotations.jsonl  reviewer annotations of every eligible candidate
   data/curation/adjudication.yaml  final overrides and residual-risk flags
   data/curation/decoys.yaml        the no-known-vulnerability controls
@@ -273,12 +273,12 @@ def main() -> None:
     args = ap.parse_args()
     data: Path = args.data
 
-    cands = {c["ghsa"]: c for c in read_jsonl(data / "build" / "candidates.jsonl")}
-    screened = read_jsonl(data / "build" / "screened.jsonl")
+    cands = {c["ghsa"]: c for c in read_jsonl(data / "frame" / "candidates.jsonl")}
+    screened = read_jsonl(data / "frame" / "screened.jsonl")
     ann = {a["ghsa"]: a for a in read_jsonl(data / "curation" / "annotations.jsonl")}
     adj = yaml.safe_load((data / "curation" / "adjudication.yaml").read_text(encoding="utf-8"))
     cache = RepoCache(args.git_cache)
-    osv_path = data / "build" / "osv_other_known.json"
+    osv_path = data / "frame" / "osv_other_known.json"
     osv_cache = json.loads(osv_path.read_text(encoding="utf-8")) if osv_path.exists() else {}
 
     selected, review_reasons = select(screened, ann, adj)

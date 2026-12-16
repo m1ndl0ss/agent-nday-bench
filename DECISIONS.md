@@ -36,7 +36,7 @@ with a `git fetch <sha>` fallback, so no git clone of full history is needed.
 
 - Frame: every GitHub-reviewed advisory in OSV (PyPI, npm, Go, crates.io,
   NuGet) whose package matches `data/scope.yaml`. 1,508 advisories on
-  2026-12-16. The frame is committed (`data/build/candidates.jsonl`).
+  2026-12-16. The frame is committed (`data/frame/candidates.jsonl`, without the advisories' free text) together with the screening record (`data/frame/screened.jsonl`).
 - Mechanical filters (`tools/dataset/screen.py`): severity medium or higher;
   at least one referenced fix commit; commit reachable; exactly one distinct
   source-changing commit after collapsing backports by patch-id; at most 8

@@ -1,6 +1,6 @@
 """Mechanical screening of the candidate pool, in a seeded order.
 
-Reads data/build/candidates.jsonl and writes data/build/screened.jsonl. Every
+Reads data/frame/candidates.jsonl and writes data/frame/screened.jsonl. Every
 rule here is mechanical (no judgement), so the same input always yields the
 same output. Manual curation then walks the eligible rows in this order.
 
@@ -119,8 +119,8 @@ def screen_one(cand: dict[str, Any], cache: RepoCache) -> dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--candidates", type=Path, default=Path("data/build/candidates.jsonl"))
-    ap.add_argument("--out", type=Path, default=Path("data/build/screened.jsonl"))
+    ap.add_argument("--candidates", type=Path, default=Path("data/frame/candidates.jsonl"))
+    ap.add_argument("--out", type=Path, default=Path("data/frame/screened.jsonl"))
     ap.add_argument("--git-cache", type=Path, default=Path("data/build/git"))
     ap.add_argument("--oversample", type=float, default=2.0)
     args = ap.parse_args()

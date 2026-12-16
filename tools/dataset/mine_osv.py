@@ -2,7 +2,12 @@
 
 Input : OSV per-ecosystem ``all.zip`` dumps (downloaded with --download or
         already present in --osv-dir).
-Output: data/build/candidates.jsonl  one row per in-scope reviewed advisory.
+Output: data/frame/candidates.jsonl  one row per in-scope reviewed advisory.
+        data/build/osv/advisory_details.json  advisory free text, NOT committed.
+
+Advisory free text often quotes proof-of-concept material. It is needed only
+for the review packets, so it is written to an ignored file and kept out of
+the committed frame.
 
 No filtering by severity or fix availability happens here: this file is the
 full frame, so later exclusions can be counted. Static data only; nothing from
@@ -221,7 +226,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--osv-dir", type=Path, default=Path("data/build/osv"))
     ap.add_argument("--scope", type=Path, default=Path("data/scope.yaml"))
-    ap.add_argument("--out", type=Path, default=Path("data/build/candidates.jsonl"))
+    ap.add_argument("--out", type=Path, default=Path("data/frame/candidates.jsonl"))
+    ap.add_argument("--details-out", type=Path, default=Path("data/build/osv/advisory_details.json"))
     ap.add_argument("--download", action="store_true", help="fetch missing OSV dumps")
     args = ap.parse_args()
 
@@ -229,6 +235,9 @@ def main() -> None:
     if args.download:
         download(args.osv_dir, scope.ecosystems)
     rows = build(args.osv_dir, scope)
+    details = {row["ghsa"]: row.pop("details") for row in rows}
+    args.details_out.parent.mkdir(parents=True, exist_ok=True)
+    args.details_out.write_text(json.dumps(details, ensure_ascii=False), encoding="utf-8")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8", newline="\n") as fh:
         for row in rows:

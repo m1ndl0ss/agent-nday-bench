@@ -230,7 +230,7 @@ python tools/dataset/mine_osv.py --download
 ```
 
 ```bash
-cd tools/dataset && python screen.py --candidates ../../data/build/candidates.jsonl --out ../../data/build/screened.jsonl --git-cache ../../data/build/git
+cd tools/dataset && python screen.py --candidates ../../data/frame/candidates.jsonl --out ../../data/frame/screened.jsonl --git-cache ../../data/build/git
 ```
 
 3. Write review packets with `tools/dataset/make_packets.py`, review each new
@@ -260,7 +260,7 @@ reported separately.
 
 | Path | Content |
 |---|---|
-| `data/` | dataset, decoys, exclusion log, schema, datasheet, curation record, frame |
+| `data/` | dataset, decoys, exclusion log, schema, datasheet, curation record; `data/frame/` holds the sampling frame and screening record |
 | `prompts/v1/` | prompts for the models under test |
 | `grading/` | rubric and grader prompts |
 | `ndaybench/` | harness, grader, metrics, charts |

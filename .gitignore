@@ -6,12 +6,12 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
-build/
-dist/
+/build/
+/dist/
 # snapshot cache and scratch (never commit third-party source trees)
 .cache/
-data/build/osv/
-data/build/git/
+# scratch for dataset construction: OSV dumps, git cache, raw advisory text
+data/build/
 # local-only overrides
 config.local.yaml
 .env

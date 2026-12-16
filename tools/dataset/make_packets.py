@@ -70,13 +70,17 @@ files:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--candidates", type=Path, default=Path("data/build/candidates.jsonl"))
-    ap.add_argument("--screened", type=Path, default=Path("data/build/screened.jsonl"))
+    ap.add_argument("--candidates", type=Path, default=Path("data/frame/candidates.jsonl"))
+    ap.add_argument("--screened", type=Path, default=Path("data/frame/screened.jsonl"))
     ap.add_argument("--git-cache", type=Path, default=Path("data/build/git"))
+    ap.add_argument("--details", type=Path, default=Path("data/build/osv/advisory_details.json"))
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
     cands = {r["ghsa"]: r for r in map(json.loads, args.candidates.open(encoding="utf-8"))}
+    details = json.loads(args.details.read_text(encoding="utf-8")) if args.details.exists() else {}
+    for ghsa, cand in cands.items():
+        cand.setdefault("details", details.get(ghsa, "(advisory text not available; re-run mine_osv.py)"))
     cache = RepoCache(args.git_cache)
     auto: dict[str, Any] = {}
     for scr in map(json.loads, args.screened.open(encoding="utf-8")):

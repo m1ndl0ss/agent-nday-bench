@@ -45,7 +45,7 @@ def test_pilot_subset_is_ten_diverse_entries(entries):
 
 
 def test_frame_is_fully_accounted_for(entries):
-    frame = {r["ghsa"] for r in rows_of("build/candidates.jsonl")}
+    frame = {r["ghsa"] for r in rows_of("frame/candidates.jsonl")}
     excluded = rows_of("excluded.jsonl")
     included = {e.id for e in entries}
     assert included <= frame
@@ -54,7 +54,7 @@ def test_frame_is_fully_accounted_for(entries):
 
 
 def test_every_entry_meets_the_inclusion_criteria(entries):
-    cands = {r["ghsa"]: r for r in rows_of("build/candidates.jsonl")}
+    cands = {r["ghsa"]: r for r in rows_of("frame/candidates.jsonl")}
     ann = {r["ghsa"]: r for r in rows_of("curation/annotations.jsonl")}
     for e in entries:
         assert e.row["severity"] in ("medium", "high", "critical")
