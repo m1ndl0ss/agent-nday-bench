@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+# snapshot cache and scratch (never commit third-party source trees)
+.cache/
+data/build/osv/
+data/build/git/
+# local-only overrides
+config.local.yaml
+.env
