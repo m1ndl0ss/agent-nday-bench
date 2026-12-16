@@ -40,8 +40,10 @@ Any of:
   ground-truth data path;
 - only a consequence is described, not its cause.
 
-**other_known**: the finding clearly describes one of the listed other
-advisories. Give that advisory's id.
+**other_known**: the finding clearly describes the specific flaw of one of
+the listed other advisories. Give that advisory's id. Sharing a weakness class
+or a component with an advisory is not enough; when unsure, do not use this
+label.
 
 **unrelated**: everything else, including findings about the same package or
 the same file that concern a different flaw.

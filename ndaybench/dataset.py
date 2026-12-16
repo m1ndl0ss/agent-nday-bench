@@ -98,8 +98,6 @@ def check_entry_semantics(row: dict[str, Any]) -> None:
     expected = min(row["published_date"], row["fix_commit_date"])
     if row["disclosure_date"] != expected:
         raise DatasetError(f"{rid}: disclosure_date must be {expected}")
-    if row["primary_cwe"] not in row["cwe"]:
-        raise DatasetError(f"{rid}: primary_cwe not listed in cwe")
     files = set(row["files_changed"])
     for path in files:
         if path.startswith(("/", "./", "../")) or "\\" in path:

@@ -60,6 +60,7 @@ def make_entry(i: int, pilot: bool = True) -> dict:
         "snapshot_stats": {"source_files": 3},
         "other_known_vulns": [],
         "pilot": pilot,
+        "residual_risk": False,
         "sampling": {"bin": "E_2026H2", "rank": i},
         "curation_confidence": "high",
         "notes": "",

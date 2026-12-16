@@ -10,7 +10,7 @@
     "package_root", "cwe", "primary_cwe", "severity", "cvss", "published_date",
     "fix_commit_date", "disclosure_date", "files_changed", "functions_changed",
     "fix_source_files", "advisory_summary", "ground_truth_root_cause", "fix_summary",
-    "snapshot_source", "snapshot_stats", "other_known_vulns", "pilot", "sampling",
+    "snapshot_source", "snapshot_stats", "other_known_vulns", "pilot", "residual_risk", "sampling",
     "curation_confidence", "notes"
   ],
   "properties": {
@@ -78,6 +78,7 @@
       "description": "Other advisories that OSV lists as affecting the fixed version. Findings that match one of these are not counted as false positives."
     },
     "pilot": {"type": "boolean"},
+    "residual_risk": {"type": "boolean", "description": "Reviewer noted related or variant flaws that remain in the patched tree. Such entries are left out of the false-positive metrics in a sensitivity analysis."},
     "sampling": {
       "type": "object",
       "additionalProperties": false,

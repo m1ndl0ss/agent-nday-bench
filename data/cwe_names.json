@@ -63,6 +63,7 @@
  "CWE-668": "Exposure of Resource to Wrong Sphere",
  "CWE-669": "Incorrect Resource Transfer Between Spheres",
  "CWE-670": "Always-Incorrect Control Flow Implementation",
+ "CWE-674": "Uncontrolled Recursion",
  "CWE-693": "Protection Mechanism Failure",
  "CWE-732": "Incorrect Permission Assignment for Critical Resource",
  "CWE-749": "Exposed Dangerous Method or Function",
