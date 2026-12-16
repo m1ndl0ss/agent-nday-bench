@@ -12,7 +12,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from . import claude_cli, prompts, snapshots
+from . import claude_cli, prereg, prompts, snapshots
 from .config import REPO_ROOT, Config, ConfigError, load_config
 from .dataset import DatasetError, load_decoys, load_entries, select
 from .runner import Runner, RunOptions
@@ -84,6 +84,21 @@ def cmd_run(cfg: Config, args: argparse.Namespace) -> int:
     )
     for key in opts.models or []:
         cfg.model(key)
+    if not opts.dry_run:
+        tag = prereg.tag_state()
+        if tag.state in ("missing", "not_ancestor"):
+            print(prereg.HOW_TO_TAG, file=sys.stderr)
+            if tag.state == "not_ancestor":
+                print(f"(the tag exists but this checkout is not based on it: {tag.commit})", file=sys.stderr)
+            return 4
+        if tag.state == "no_git":
+            print(f"warning: cannot verify the '{prereg.TAG}' tag (no git repository here)", file=sys.stderr)
+        elif tag.changed:
+            print(
+                f"note: changed since {prereg.TAG}: {', '.join(tag.changed)}. "
+                "Each change needs a dated amendment in PREREGISTRATION.md.",
+                file=sys.stderr,
+            )
     return Runner(cfg, opts).run()
 
 
@@ -130,6 +145,16 @@ def cmd_preflight(cfg: Config, _args: argparse.Namespace) -> int:
                     "from claude_cli.args and note the deviation",
                 )
     line(shutil.which("git") is not None or None, "git available (only needed as download fallback)")
+
+    tag = prereg.tag_state()
+    if tag.state == "ok":
+        line(True, f"pre-registration tag {prereg.TAG} present ({tag.commit[:10]})")
+        if tag.changed:
+            line(None, f"changed since {prereg.TAG}: {', '.join(tag.changed)} (needs a dated amendment)")
+    elif tag.state == "no_git":
+        line(None, f"cannot verify the {prereg.TAG} tag: not a git checkout")
+    else:
+        line(False, f"pre-registration tag {prereg.TAG} missing or not an ancestor of this checkout; see PROGRESS.md")
 
     leaked = [k for k in cfg.cli.get("env_remove", []) if os.environ.get(k)]
     if leaked:

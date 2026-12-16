@@ -14,7 +14,8 @@ does it report one anyway?
   model has entries disclosed before and after its training cutoff.
 - **Static and safe**: models get Read, Grep and Glob only. Nothing is
   executed and no exploit is written, by the harness or by the models.
-- **Pre-registered**: see `PREREGISTRATION.md`, tag `prereg-v1`.
+- **Pre-registered**: see `PREREGISTRATION.md`, tag `prereg-v1`. The harness
+  refuses to call a model until that tag exists.
 
 No model has been run yet. There are no results in this repository.
 
@@ -92,6 +93,27 @@ in that window first.
 ```powershell
 pytest
 ```
+
+**3a. Publish the pre-registration tag** (once)
+
+The build session could not push tags, so the tag has to be placed from your
+machine before anything else is changed. Find the registered commit:
+
+```powershell
+git log --grep="Freeze pre-registration v1" --format=%H -1
+```
+
+Tag that commit and publish the tag (replace `<commit id>` with the output):
+
+```powershell
+git tag -a prereg-v1 <commit id> -m "Pre-registration v1"
+```
+
+```powershell
+git push origin prereg-v1
+```
+
+`run.py` refuses to call a model until this tag exists.
 
 **4. Freeze the configuration**
 

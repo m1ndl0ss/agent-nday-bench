@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import claude_cli, prompts, snapshots
+from . import claude_cli, prereg, prompts, snapshots
 from .config import REPO_ROOT, Config, Profile
 from .dataset import DATA_DIR, Target, load_decoys, load_entries, select
 from .parsing import ParseResult, parse_findings
@@ -147,6 +147,7 @@ class Runner:
                     **meta,
                     "created": now_iso(),
                     "frozen_parameters": self.cfg.frozen_parameters(),
+                    "preregistration": prereg.tag_state().to_dict(),
                     "git_commit": git_head(),
                     "cli_version": self.cli_version,
                     "synthetic": any(m.id.startswith("fake-") for m in self.cfg.models),

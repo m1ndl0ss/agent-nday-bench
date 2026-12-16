@@ -275,3 +275,15 @@ Cells, not blocks, are now the unit of completeness: an entry is used in a
 condition only if all models have usable runs on both arms. Reason: it keeps
 the vulnerable and patched arms on the same entries inside each condition,
 which the paired discrimination metric needs.
+
+## D20. The tag is enforced, and has to be pushed from the laptop
+
+The build session could push its branch but not tags: the git transport
+dropped the connection for any other ref and the GitHub API refused the
+write. The tag `prereg-v1` therefore has to be created on the registered
+commit (subject "Freeze pre-registration v1") from the laptop.
+
+`run.py` refuses to start model runs unless that tag exists and the checkout
+descends from it, and preflight lists registered files (pre-registration,
+prompts, rubric, dataset) that have changed since the tag. Reason: the rule
+"pre-register before any model run" should not depend on remembering it.

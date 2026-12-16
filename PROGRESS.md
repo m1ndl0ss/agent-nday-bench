@@ -1,7 +1,12 @@
 # Progress
 
-Status on 2026-12-16: M0 to M4 complete, tagged `prereg-v1`. No model has
-been run.
+Status on 2026-12-16: M0 to M4 complete. No model has been run.
+
+**The `prereg-v1` tag is not on GitHub yet.** The build session could push
+the branch but not tags (the git transport and the GitHub API both refused).
+The registered commit is the one whose subject is "Freeze pre-registration
+v1". Tag it and push the tag from the laptop before changing anything
+(README step 3a). `run.py` refuses to call a model until the tag exists.
 
 ## Done
 
@@ -13,8 +18,8 @@ been run.
 - **M3** Grading and analysis: automatic file and function checks, blind LLM
   grader, human sample export and agreement, metrics with bootstrap
   intervals, H1 to H5, three charts.
-- **M4** PREREGISTRATION.md, README.md, tag.
-- 85 tests pass; ruff clean. The end-to-end tests drive the whole pipeline
+- **M4** PREREGISTRATION.md, README.md. Tag placed locally only; see above.
+- 88 tests pass; ruff clean. The end-to-end tests drive the whole pipeline
   against a scripted stand-in for the CLI.
 - An independent review before the tag found eleven defects in analysis,
   scoring and run logic. All are fixed and tested (DECISIONS.md D19).
@@ -23,6 +28,7 @@ been run.
 
 ## Next (on the laptop)
 
+0. Tag the registered commit `prereg-v1` and push the tag (README step 3a).
 1. Fill `config.yaml`, commit, tag `prereg-v1-config`.
 2. `python run.py preflight`, `fetch --pilot`, smoke test, pilot.
 3. Grade, label the sample, analyse.
