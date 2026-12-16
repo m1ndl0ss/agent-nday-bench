@@ -31,10 +31,10 @@ been run.
    check. Take the cutoffs from the vendor's model documentation and note the
    source in the commit message.
 2. **Human check of ground truths.** Nobody has verified the root causes by
-   hand. Reading the 10 pilot entries against their fix commits (links are in
-   `snapshot_source`) takes an hour or two and should happen before the
-   pilot results are interpreted. Corrections after results exist count as
-   amendments.
+   hand. `data/curation/pilot_review.md` is a checklist for the 10 pilot
+   entries with links to each fix commit and advisory. It should be worked
+   through before the pilot results are interpreted. Corrections after
+   results exist count as amendments.
 3. **First real CLI call.** The smoke test in README step 8 is the first
    time the harness meets the real CLI output. If a field name differs,
    `ndaybench/claude_cli.py` is the only file to change, and it is not part
