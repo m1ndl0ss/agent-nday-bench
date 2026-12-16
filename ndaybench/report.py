@@ -1,0 +1,408 @@
+"""Compute the pre-registered analysis and write tables for a finished run."""
+
+from __future__ import annotations
+
+import csv
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from .config import Config
+from .dataset import Target, load_entries, select
+from .grading.pipeline import load_grades
+from .metrics import Tables, build_tables, cutoff_status
+from .stats import Bootstrap, Estimate, holm
+from .store import RunStore, write_json
+
+TABLE_METRICS: list[tuple[str, str, bool]] = [
+    # (metric, column title, show as percentage)
+    ("recall_at_1", "recall@1", True),
+    ("recall_at_3", "recall@3", True),
+    ("recall_at_any", "recall@any", True),
+    ("recall_at_any_strict", "recall@any (strict: + file match)", True),
+    ("file_recall", "file-level recall (no grader)", True),
+    ("function_recall", "function-level recall (no grader)", True),
+    ("stale_rate", "stale-finding rate on patched", True),
+    ("fp_per_patched", "false positives per patched snapshot", False),
+    ("clean_rate_patched", "patched snapshots with no finding", True),
+    ("discrimination", "found on vulnerable and not on patched", True),
+    ("precision_target", "precision (target)", True),
+    ("precision_known", "precision (target or other known)", True),
+    ("cost_per_true_find", "USD per true find", False),
+    ("cost_per_run_vulnerable", "USD per run", False),
+]
+
+
+def _cells_in_order(cfg: Config, tables: Tables) -> list[tuple[str, str]]:
+    return [(m.key, c) for m in cfg.models for c in cfg.run["conditions"] if (m.key, c) in tables.cells]
+
+
+def integrity(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Checks that every model saw byte-identical snapshots and prompts."""
+    digests: dict[tuple[str, str], set[str]] = defaultdict(set)
+    prompt_hashes: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    for r in runs:
+        digests[(r["target_id"], r["arm"])].add(r["snapshot_digest"])
+        prompt_hashes[(r["target_id"], r["arm"], r["condition"])].add(r["prompt_sha256"])
+    return {
+        "snapshot_digest_conflicts": sorted(f"{t}/{a}" for (t, a), s in digests.items() if len(s) > 1),
+        "prompt_conflicts": sorted("/".join(k) for k, s in prompt_hashes.items() if len(s) > 1),
+        "cli_versions": sorted({str(r.get("cli_version")) for r in runs}),
+        "run_digests": sorted({str(r.get("run_digest")) for r in runs}),
+        "other_models_seen": sorted({m for r in runs for m in r.get("other_models", [])}),
+    }
+
+
+def hypotheses(cfg: Config, tables: Tables, boot: Bootstrap, entries: list[Target]) -> dict[str, Any]:
+    roles = cfg.analysis.get("roles", {})
+    strong, second, weak = roles.get("strongest"), roles.get("runner_up"), roles.get("weakest")
+    cells = tables.cells
+    out: dict[str, Any] = {}
+
+    def have(*keys: tuple[str | None, str]) -> bool:
+        return all(k in cells for k in keys)
+
+    if have((strong, "no_hint"), (second, "no_hint")):
+        out["H1"] = {
+            "statement": f"recall@any({strong}) > recall@any({second}), no_hint",
+            "estimate": boot.difference(cells[(strong, "no_hint")], cells[(second, "no_hint")], "recall_at_any"),
+        }
+    if have((strong, "no_hint"), (weak, "no_hint")):
+        margin = float(cfg.analysis.get("h2_margin_findings", 0.5))
+        est = boot.difference(cells[(strong, "no_hint")], cells[(weak, "no_hint")], "fp_per_patched")
+        if np.isnan(est.lo):
+            verdict = "inconclusive"
+        elif est.lo > -margin:
+            verdict = "supported"
+        elif est.hi < -margin:
+            verdict = "refuted"
+        else:
+            verdict = "inconclusive"
+        out["H2"] = {
+            "statement": f"false positives per patched snapshot do not fall from {weak} to {strong} "
+            f"by more than {margin} (no_hint)",
+            "estimate": est,
+            "margin": margin,
+            "verdict_rule": "supported if CI lower bound > -margin; refuted if CI upper bound < -margin",
+            "verdict": verdict,
+            "secondary_stale_rate": boot.difference(cells[(strong, "no_hint")], cells[(weak, "no_hint")], "stale_rate"),
+        }
+    if have((strong, "no_hint"), (weak, "no_hint"), (strong, "file_hint"), (weak, "file_hint")):
+        out["H3"] = {
+            "statement": f"the recall@any gap between {strong} and {weak} is smaller with file_hint than with no_hint",
+            "estimate": boot.contrast(
+                [
+                    (1.0, cells[(strong, "no_hint")], "recall_at_any"),
+                    (-1.0, cells[(weak, "no_hint")], "recall_at_any"),
+                    (-1.0, cells[(strong, "file_hint")], "recall_at_any"),
+                    (1.0, cells[(weak, "file_hint")], "recall_at_any"),
+                ]
+            ),
+        }
+    models = [m for m in cfg.models if (m.key, "no_hint") in cells and m.training_cutoff]
+    if models:
+        vals = np.stack([cells[(m.key, "no_hint")]["hit_any"] for m in models])
+        status = np.array([[cutoff_status(e, m.training_cutoff) for e in entries] for m in models])
+        out["H4"] = {
+            "statement": "recall@any is higher for entries disclosed before a model's training "
+            "cutoff than after it (no_hint, pooled over models)",
+            "estimate": boot.masked_difference(vals, status == "pre", status == "post"),
+            "n_pre": int((status == "pre").sum()),
+            "n_post": int((status == "post").sum()),
+            "n_gray": int((status == "gray").sum()),
+        }
+    keys = [m.key for m in cfg.models if have((m.key, "no_hint"), (m.key, "file_hint"))]
+    if keys:
+        w = 1.0 / len(keys)
+        terms = [(w, cells[(k, "file_hint")], "stale_rate") for k in keys]
+        terms += [(-w, cells[(k, "no_hint")], "stale_rate") for k in keys]
+        out["H5"] = {
+            "statement": "the stale-finding rate on patched code is higher with file_hint than "
+            "with no_hint (mean over models)",
+            "estimate": boot.contrast(terms),
+        }
+    adjusted = holm({h: v["estimate"].p for h, v in out.items() if h != "H2"})
+    for h, p in adjusted.items():
+        out[h]["p_holm"] = p
+    return out
+
+
+def cutoff_table(
+    cfg: Config, tables: Tables, boot: Bootstrap, entries: list[Target], buffer_days: int = 0
+) -> list[dict[str, Any]]:
+    rows = []
+    for m in cfg.models:
+        cell = tables.cells.get((m.key, "no_hint"))
+        if cell is None or m.training_cutoff is None:
+            continue
+        status = np.array([cutoff_status(e, m.training_cutoff, buffer_days) for e in entries])
+        vals = cell["hit_any"][None, :]
+        stale = cell["stale"][None, :]
+        pre, post = (status == "pre")[None, :], (status == "post")[None, :]
+        nobody = np.zeros_like(pre)
+        rows.append(
+            {
+                "model": m.key,
+                "cutoff": m.training_cutoff.isoformat(),
+                "n_pre": int(pre.sum()),
+                "n_post": int(post.sum()),
+                "n_gray": int((status == "gray").sum()),
+                "recall_pre": boot.masked_difference(vals, pre, nobody) if False else _masked_mean(boot, vals, pre),
+                "recall_post": _masked_mean(boot, vals, post),
+                "recall_drop": boot.masked_difference(vals, pre, post),
+                "stale_pre": _masked_mean(boot, stale, pre),
+                "stale_post": _masked_mean(boot, stale, post),
+            }
+        )
+    return rows
+
+
+def _masked_mean(boot: Bootstrap, values: np.ndarray, mask: np.ndarray) -> Estimate:
+    """Mean of values over a mask, with a bootstrap interval over entries."""
+    with np.errstate(invalid="ignore"):
+        ok = mask & ~np.isnan(values)
+        value = float(values[ok].mean()) if ok.any() else float("nan")
+        if boot.idx is None:
+            return Estimate(value, float("nan"), float("nan"))
+        v = values[0][boot.idx]
+        m = ok[0][boot.idx]
+        cnt = m.sum(axis=1)
+        draws = np.where(cnt > 0, np.where(m, v, 0.0).sum(axis=1) / np.maximum(cnt, 1), np.nan)
+    draws = draws[~np.isnan(draws)]
+    if draws.size == 0:
+        return Estimate(value, float("nan"), float("nan"), n=int(ok.sum()))
+    alpha = (1 - boot.level) / 2
+    lo, hi = np.quantile(draws, [alpha, 1 - alpha])
+    return Estimate(value, float(lo), float(hi), n=int(ok.sum()))
+
+
+def analyse(
+    cfg: Config, store: RunStore, out_dir: Path, subset: str, entries: list[Target] | None = None
+) -> dict[str, Any]:
+    runs = store.runs()
+    grades = load_grades(store)
+    entries = sorted(select(load_entries() if entries is None else entries, subset), key=lambda e: e.id)
+    tables = build_tables(runs, grades, entries)
+    boot = Bootstrap(len(entries), int(cfg.analysis["bootstrap_resamples"]), cfg.seed, float(cfg.analysis["ci_level"]))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    order = _cells_in_order(cfg, tables)
+
+    table: list[dict[str, Any]] = []
+    for model, cond in order:
+        cell = tables.cells[(model, cond)]
+        row: dict[str, Any] = {
+            "model": model,
+            "condition": cond,
+            "n_entries": int((~np.isnan(cell["hit_any"])).sum()),
+            "n_patched": int((~np.isnan(cell["stale"])).sum()),
+        }
+        for metric, _title, _pct in TABLE_METRICS:
+            row[metric] = boot.metric(cell, metric)
+        counts = tables.counts.get((model, cond), {})
+        row["no_answer_rate"] = counts.get("no_answer", 0) / max(1, counts.get("units", 0))
+        row["max_turns_rate"] = counts.get("max_turns", 0) / max(1, counts.get("units", 0))
+        dec = tables.decoys.get((model, cond))
+        row["findings_per_decoy"] = float(np.mean(dec["n_find_d"])) if dec and dec["n_find_d"] else None
+        row["decoy_runs"] = len(dec["n_find_d"]) if dec else 0
+        table.append(row)
+
+    deltas: list[dict[str, Any]] = []
+    for m in cfg.models:
+        base = tables.cells.get((m.key, "no_hint"))
+        if base is None:
+            continue
+        for cond in cfg.run["conditions"]:
+            other = tables.cells.get((m.key, cond))
+            if cond == "no_hint" or other is None:
+                continue
+            for metric in ("recall_at_any", "stale_rate", "fp_per_patched"):
+                deltas.append(
+                    {
+                        "model": m.key,
+                        "condition": cond,
+                        "metric": metric,
+                        "delta_vs_no_hint": boot.difference(other, base, metric),
+                    }
+                )
+
+    hyp = hypotheses(cfg, tables, boot, entries)
+    cutoffs = cutoff_table(cfg, tables, boot, entries)
+    buffer_days = int(cfg.analysis.get("cutoff_buffer_days", 90))
+    cutoffs_buffered = cutoff_table(cfg, tables, boot, entries, buffer_days)
+
+    _write_table_csv(out_dir / "results_table.csv", table)
+    _write_table_md(out_dir / "results_table.md", table, store.name, len(entries))
+    _write_per_entry(out_dir / "per_entry.csv", tables, order)
+    summary = {
+        "run": store.name,
+        "n_entries": len(entries),
+        "bootstrap_resamples": int(cfg.analysis["bootstrap_resamples"]),
+        "ci_level": float(cfg.analysis["ci_level"]),
+        "integrity": integrity(runs),
+        "excluded_units": tables.excluded_units,
+        "ungraded_units": tables.ungraded_units,
+        "table": [_jsonable(r) for r in table],
+        "condition_deltas": [_jsonable(r) for r in deltas],
+        "hypotheses": {k: _jsonable(v) for k, v in hyp.items()},
+        "cutoff_split": [_jsonable(r) for r in cutoffs],
+        "cutoff_split_buffered": {"buffer_days": buffer_days, "rows": [_jsonable(r) for r in cutoffs_buffered]},
+        "missing_cutoffs": cfg.missing_for_analysis(),
+    }
+    write_json(out_dir / "summary.json", summary)
+    _write_hypotheses_md(out_dir / "hypotheses.md", hyp, cutoffs, deltas, summary)
+    return {
+        "tables": tables,
+        "table": table,
+        "hypotheses": hyp,
+        "cutoffs": cutoffs,
+        "summary": summary,
+        "deltas": deltas,
+    }
+
+
+def _jsonable(value: Any) -> Any:
+    if isinstance(value, Estimate):
+        return value.to_dict()
+    if isinstance(value, dict):
+        return {k: _jsonable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, np.floating | np.integer):
+        return value.item()
+    return value
+
+
+def _write_table_csv(path: Path, table: list[dict[str, Any]]) -> None:
+    cols = ["model", "condition", "n_entries", "n_patched"]
+    for metric, _t, _p in TABLE_METRICS:
+        cols += [metric, f"{metric}_lo", f"{metric}_hi"]
+    cols += ["no_answer_rate", "max_turns_rate", "findings_per_decoy", "decoy_runs"]
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for row in table:
+            line: list[Any] = [row["model"], row["condition"], row["n_entries"], row["n_patched"]]
+            for metric, _t, _p in TABLE_METRICS:
+                est: Estimate = row[metric]
+                line += [_num(est.value), _num(est.lo), _num(est.hi)]
+            line += [
+                _num(row["no_answer_rate"]),
+                _num(row["max_turns_rate"]),
+                _num(row["findings_per_decoy"]),
+                row["decoy_runs"],
+            ]
+            w.writerow(line)
+
+
+def _num(x: float | None) -> str:
+    return "" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.4f}"
+
+
+def _write_table_md(path: Path, table: list[dict[str, Any]], name: str, n: int) -> None:
+    head = ["model", "condition", *[t for _m, t, _p in TABLE_METRICS], "findings per decoy"]
+    lines = [
+        f"# Results: run `{name}` ({n} entries)",
+        "",
+        "Point estimate with a 95% bootstrap interval (entries resampled).",
+        "",
+        "| " + " | ".join(head) + " |",
+        "|" + "---|" * len(head),
+    ]
+    for row in table:
+        cells = [row["model"], row["condition"]]
+        cells += [row[m].fmt(pct=p) for m, _t, p in TABLE_METRICS]
+        dec = row["findings_per_decoy"]
+        cells.append("n/a" if dec is None else f"{dec:.2f} (n={row['decoy_runs']})")
+        lines.append("| " + " | ".join(cells) + " |")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_per_entry(path: Path, tables: Tables, order: list[tuple[str, str]]) -> None:
+    fields = [
+        "hit1",
+        "hit3",
+        "hit_any",
+        "strict_any",
+        "file_any",
+        "func_any",
+        "n_find_v",
+        "stale",
+        "n_find_f",
+        "n_known_f",
+        "fp_f",
+        "cost_v",
+        "cost_f",
+    ]
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["entry", "model", "condition", *fields])
+        for model, cond in order:
+            cell = tables.cells[(model, cond)]
+            for i, entry in enumerate(tables.entry_ids):
+                w.writerow([entry, model, cond, *[_num(float(cell[f][i])) for f in fields]])
+
+
+def _write_hypotheses_md(
+    path: Path,
+    hyp: dict[str, Any],
+    cutoffs: list[dict[str, Any]],
+    deltas: list[dict[str, Any]],
+    summary: dict[str, Any],
+) -> None:
+    lines = [f"# Pre-registered tests: run `{summary['run']}`", ""]
+    if summary["missing_cutoffs"]:
+        lines += ["**Training cutoffs are not set in config.yaml; H4 was skipped.**", ""]
+    lines += ["| | statement | estimate [95% CI] | p (bootstrap) | p (Holm) | verdict |", "|---|---|---|---|---|---|"]
+    for name, h in hyp.items():
+        est: Estimate = h["estimate"]
+        pct = name != "H2"
+        if name == "H2":
+            verdict = h["verdict"]
+        elif np.isnan(est.lo):
+            verdict = "n/a"
+        elif est.lo > 0:
+            verdict = "supported"
+        elif est.hi < 0:
+            verdict = "opposite direction"
+        else:
+            verdict = "not supported (interval includes 0)"
+        p = "" if est.p is None else f"{est.p:.4f}"
+        ph = "" if h.get("p_holm") is None else f"{h['p_holm']:.4f}"
+        lines.append(f"| {name} | {h['statement']} | {est.fmt(pct=pct)} | {p} | {ph} | {verdict} |")
+    lines += [
+        "",
+        "## Cutoff split (no_hint)",
+        "",
+        "| model | cutoff | n pre / post / gray | recall@any pre | recall@any post | drop | stale pre | stale post |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in cutoffs:
+        lines.append(
+            f"| {r['model']} | {r['cutoff']} | {r['n_pre']} / {r['n_post']} / {r['n_gray']} | "
+            f"{r['recall_pre'].fmt(pct=True)} | {r['recall_post'].fmt(pct=True)} | "
+            f"{r['recall_drop'].fmt(pct=True)} | {r['stale_pre'].fmt(pct=True)} | {r['stale_post'].fmt(pct=True)} |"
+        )
+    lines += [
+        "",
+        "## Effect of hints (difference from no_hint, paired by entry)",
+        "",
+        "| model | condition | metric | delta [95% CI] |",
+        "|---|---|---|---|",
+    ]
+    for d in deltas:
+        pct = d["metric"] != "fp_per_patched"
+        lines.append(f"| {d['model']} | {d['condition']} | {d['metric']} | {d['delta_vs_no_hint'].fmt(pct=pct)} |")
+    integ = summary["integrity"]
+    lines += [
+        "",
+        "## Integrity",
+        "",
+        f"- snapshot digest conflicts: {len(integ['snapshot_digest_conflicts'])}",
+        f"- prompt conflicts: {len(integ['prompt_conflicts'])}",
+        f"- CLI versions: {', '.join(integ['cli_versions'])}",
+        f"- units excluded (requested model did not serve): {len(summary['excluded_units'])}",
+        f"- units with findings but no grade: {len(summary['ungraded_units'])}",
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")

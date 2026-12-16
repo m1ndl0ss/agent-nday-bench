@@ -6,17 +6,51 @@ import re
 from pathlib import PurePosixPath
 
 SOURCE_EXT = {
-    ".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts",
-    ".go", ".rs", ".cs", ".java", ".kt", ".rb", ".php", ".c", ".cc", ".cpp", ".h", ".hpp",
-    ".swift", ".sh", ".ps1",
-}  # fmt: skip
+    ".py",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".ts",
+    ".tsx",
+    ".mts",
+    ".cts",
+    ".go",
+    ".rs",
+    ".cs",
+    ".java",
+    ".kt",
+    ".rb",
+    ".php",
+    ".c",
+    ".cc",
+    ".cpp",
+    ".h",
+    ".hpp",
+    ".swift",
+    ".sh",
+    ".ps1",
+}
 MANIFESTS = {
-    "pyproject.toml", "setup.py", "setup.cfg", "package.json", "cargo.toml", "go.mod",
-}  # fmt: skip
+    "pyproject.toml",
+    "setup.py",
+    "setup.cfg",
+    "package.json",
+    "cargo.toml",
+    "go.mod",
+}
 LOCKS_AND_DEPS = {
-    "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "poetry.lock", "uv.lock", "cargo.lock",
-    "go.sum", "bun.lockb", "bun.lock", "npm-shrinkwrap.json",
-}  # fmt: skip
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "poetry.lock",
+    "uv.lock",
+    "cargo.lock",
+    "go.sum",
+    "bun.lockb",
+    "bun.lock",
+    "npm-shrinkwrap.json",
+}
 DOC_EXT = {".md", ".mdx", ".rst", ".txt", ".adoc", ".ipynb"}
 TEST_RE = re.compile(
     r"(^|/)(tests?|__tests__|testing|e2e|spec|specs|fixtures|testdata|__mocks__|cassettes)(/|$)"
@@ -60,9 +94,7 @@ def package_root(changed_source: list[str], tree: list[str]) -> str:
     pointed at, so a monorepo sub-package is audited on its own.
     """
     manifest_dirs = {
-        str(PurePosixPath(t).parent)
-        for t in tree
-        if "/" in t and PurePosixPath(t).name.lower() in MANIFESTS
+        str(PurePosixPath(t).parent) for t in tree if "/" in t and PurePosixPath(t).name.lower() in MANIFESTS
     }
     parts_list = [PurePosixPath(p).parent.parts for p in changed_source]
     common: list[str] = []

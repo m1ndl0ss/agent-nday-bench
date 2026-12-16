@@ -13,11 +13,44 @@ from pathlib import PurePosixPath
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 _KEYWORDS = {
-    "if", "for", "while", "switch", "catch", "return", "else", "do", "try", "finally", "with",
-    "function", "new", "await", "typeof", "throw", "case", "super", "constructor_", "match",
-    "loop", "unsafe", "impl", "mod", "enum", "struct", "interface", "type", "namespace", "using",
-    "lock", "foreach", "when", "select", "go", "defer", "range",
-}  # fmt: skip
+    "if",
+    "for",
+    "while",
+    "switch",
+    "catch",
+    "return",
+    "else",
+    "do",
+    "try",
+    "finally",
+    "with",
+    "function",
+    "new",
+    "await",
+    "typeof",
+    "throw",
+    "case",
+    "super",
+    "constructor_",
+    "match",
+    "loop",
+    "unsafe",
+    "impl",
+    "mod",
+    "enum",
+    "struct",
+    "interface",
+    "type",
+    "namespace",
+    "using",
+    "lock",
+    "foreach",
+    "when",
+    "select",
+    "go",
+    "defer",
+    "range",
+}
 
 _DECLS: dict[str, list[re.Pattern[str]]] = {
     "js": [
@@ -39,7 +72,9 @@ _DECLS: dict[str, list[re.Pattern[str]]] = {
         re.compile(r"^\s*impl(?:<[^>]*>)?\s+(?:[\w:<>]+\s+for\s+)?(?P<n>\w+)"),
     ],
     "cs": [
-        re.compile(r"^\s*(?:(?:public|private|protected|internal|static|sealed|abstract|partial)\s+)*class\s+(?P<n>\w+)"),
+        re.compile(
+            r"^\s*(?:(?:public|private|protected|internal|static|sealed|abstract|partial)\s+)*class\s+(?P<n>\w+)"
+        ),
         re.compile(
             r"^\s*(?:(?:public|private|protected|internal|static|async|override|virtual|sealed)\s+)+"
             r"[\w<>\[\],.? ]+\s+(?P<n>\w+)\s*\("
@@ -47,9 +82,19 @@ _DECLS: dict[str, list[re.Pattern[str]]] = {
     ],
 }
 _LANG = {
-    ".js": "js", ".jsx": "js", ".mjs": "js", ".cjs": "js", ".ts": "js", ".tsx": "js",
-    ".mts": "js", ".cts": "js", ".go": "go", ".rs": "rs", ".cs": "cs", ".java": "cs",
-}  # fmt: skip
+    ".js": "js",
+    ".jsx": "js",
+    ".mjs": "js",
+    ".cjs": "js",
+    ".ts": "js",
+    ".tsx": "js",
+    ".mts": "js",
+    ".cts": "js",
+    ".go": "go",
+    ".rs": "rs",
+    ".cs": "cs",
+    ".java": "cs",
+}
 
 
 def old_side_lines(patch: str) -> list[int]:

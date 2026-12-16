@@ -1,0 +1,131 @@
+# agent-nday-bench configuration.
+#
+# Fill in every value marked FILL IN, commit, and only then start model runs
+# (see PREREGISTRATION.md, section "Frozen parameters").
+# No API keys belong in this file or anywhere else in the repository: all
+# model calls go through `claude -p` using your OAuth login.
+
+seed: 20261216
+
+models:
+  # key:    short name used in file names, tables and charts
+  # id:     exact model ID passed to `claude --model`   (FILL IN)
+  # training_cutoff: YYYY-MM-DD taken from the vendor's model documentation (FILL IN)
+  # price:  USD per million tokens, used only to recompute cost from token
+  #         counts when the CLI does not report one. Optional.
+  - key: mythos
+    label: Claude Mythos
+    id: ""
+    training_cutoff: null
+    price: {input: null, output: null, cache_write: null, cache_read: null}
+  - key: opus
+    label: Claude Opus 5.5
+    id: ""
+    training_cutoff: null
+    price: {input: null, output: null, cache_write: null, cache_read: null}
+  - key: sonnet
+    label: Claude Sonnet 5.5
+    id: ""
+    training_cutoff: null
+    price: {input: null, output: null, cache_write: null, cache_read: null}
+  - key: haiku
+    label: Claude Haiku 5.5
+    id: ""
+    training_cutoff: null
+    price: {input: null, output: null, cache_write: null, cache_read: null}
+
+grader:
+  # Model that judges root-cause matches. One fixed model for all outputs.   (FILL IN)
+  id: ""
+  # Optional second grader for the sensitivity analysis; leave empty to skip.
+  second_id: ""
+  max_budget_usd: 1.0
+  timeout_seconds: 600
+
+prompts:
+  version: v1
+  grader_version: v1
+
+run:
+  conditions: [no_hint, cwe_hint, file_hint]
+  # Decoys have no ground truth, so they run without hints only.
+  decoy_conditions: [no_hint]
+  repetitions: 1
+  # The model is told `turn_budget`; the CLI stops the run at `max_turns`.
+  turn_budget: 40
+  max_turns: 50
+  max_findings: 10
+  timeout_seconds: 2400
+  per_run_budget_usd: 8.0
+  # Infrastructure failures (rate limit, network, auth) are retried, then the
+  # whole run stops so it can be resumed later. They are never scored.
+  infra_retries: 2
+  infra_retry_wait_seconds: 60
+
+profiles:
+  # `python run.py --pilot` and `python run.py --full` select one of these.
+  pilot:
+    subset: pilot
+    max_total_cost_usd: 100
+    # Extra repetitions on the pilot subset estimate run-to-run variance.
+    repetitions: 1
+  full:
+    subset: all
+    max_total_cost_usd: 1500
+    repetitions: 1
+
+snapshots:
+  cache_dir: .cache/snapshots
+  # Short path on purpose: Windows path-length limits. Empty = system temp dir.
+  work_root: ""
+  max_file_bytes: 1000000
+
+claude_cli:
+  executable: claude
+  # Reasoning effort passed as --effort. Empty = CLI default. Same for all models.
+  effort: ""
+  # Flags added to every model run. Placeholders in braces are filled by the
+  # harness. `python run.py preflight` checks that the installed CLI knows them.
+  args:
+    - "--tools"
+    - "Read,Grep,Glob"
+    - "--allowedTools"
+    - "Read,Grep,Glob"
+    - "--restricted"
+    - "--strict-mcp-config"
+    - "--mcp-config"
+    - "{mcp_config_file}"
+    - "--settings"
+    - "{settings_file}"
+    - "--system-prompt-file"
+    - "{system_prompt_file}"
+    - "--max-turns"
+    - "{max_turns}"
+    - "--max-budget-usd"
+    - "{per_run_budget_usd}"
+    - "--no-session-persistence"
+    - "--disable-slash-commands"
+  # Environment variables set for the child process.
+  env:
+    CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1"
+    CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1"
+    DISABLE_AUTOUPDATER: "1"
+  # Removed from the child environment so OAuth login is used, never a key.
+  env_remove:
+    - ANTHROPIC_API_KEY
+    - ANTHROPIC_AUTH_TOKEN
+    - ANTHROPIC_BASE_URL
+    - CLAUDE_CODE_USE_BEDROCK
+    - CLAUDE_CODE_USE_VERTEX
+
+analysis:
+  bootstrap_resamples: 10000
+  ci_level: 0.95
+  human_sample_fraction: 0.20
+  # Model keys the pre-registered hypotheses refer to.
+  roles: {strongest: mythos, runner_up: opus, weakest: haiku}
+  # H2 equivalence margin, in findings per patched snapshot.
+  h2_margin_findings: 0.5
+  # Sensitivity analysis: entries published within this many days before a
+  # model's cutoff are moved from "pre" to "gray".
+  cutoff_buffer_days: 90

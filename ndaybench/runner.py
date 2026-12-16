@@ -1,0 +1,425 @@
+"""Execute a run plan: resumable, capped, and blind to nothing it should not see."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from . import claude_cli, prompts, snapshots
+from .config import REPO_ROOT, Config, Profile
+from .dataset import DATA_DIR, Target, load_decoys, load_entries, select
+from .parsing import parse_findings
+from .plan import Unit, blocks, build_plan, plan_digest
+from .store import RunStore, append_jsonl, now_iso, read_jsonl, write_json
+
+EXIT_DONE, EXIT_INFRA, EXIT_CAP, EXIT_CONFIG = 0, 2, 3, 4
+SETTINGS = {
+    "permissions": {
+        "blockReadsOutsideWorkingDirectories": True,
+        "deny": ["Bash", "PowerShell", "WebFetch", "WebSearch", "Edit", "Write", "NotebookEdit"],
+    }
+}
+
+
+@dataclass
+class RunOptions:
+    profile: str
+    name: str | None = None
+    dry_run: bool = False
+    max_runs: int | None = None
+    max_cost: float | None = None
+    models: list[str] | None = None
+    conditions: list[str] | None = None
+    keep_workdirs: bool = False
+    accept_config_change: bool = False
+
+
+def file_digest(*paths: Path) -> str:
+    h = hashlib.sha256()
+    for p in paths:
+        if p.exists():
+            h.update(p.name.encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:16]
+
+
+def run_digest(cfg: Config) -> str:
+    """Hash of everything in the config that can change what a model sees."""
+    frozen = {
+        "models": [(m.key, m.id) for m in cfg.models],
+        "run": {k: v for k, v in cfg.run.items() if not k.startswith("infra_")},
+        "prompts": cfg.raw["prompts"]["version"],
+        "cli": {k: cfg.cli.get(k) for k in ("args", "env", "effort")},
+        "max_file_bytes": cfg.snapshots.get("max_file_bytes"),
+    }
+    return hashlib.sha256(json.dumps(frozen, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def git_head() -> str:
+    try:
+        sha = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "status", "--porcelain", "--untracked-files=no"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        ).stdout.strip()
+        return f"{sha}{'-dirty' if dirty else ''}" if sha else "unknown"
+    except (OSError, subprocess.TimeoutExpired):
+        return "unknown"
+
+
+def relativise(path: str, workdir: Path) -> str:
+    """Turn an absolute path inside the working directory into a relative one."""
+    norm = path.replace("\\", "/")
+    for base in {str(workdir), str(workdir.resolve())}:
+        b = base.replace("\\", "/").rstrip("/")
+        if norm.lower().startswith(b.lower() + "/"):
+            return norm[len(b) + 1 :]
+    marker = f"/{workdir.parent.name}/{workdir.name}/"
+    if marker in norm:
+        return norm.split(marker, 1)[1]
+    return norm
+
+
+class Runner:
+    def __init__(
+        self,
+        cfg: Config,
+        opts: RunOptions,
+        entries: list[Target] | None = None,
+        decoys: list[Target] | None = None,
+        results_root: Path | None = None,
+    ) -> None:
+        self.cfg = cfg
+        self.opts = opts
+        self.profile: Profile = cfg.profile(opts.profile)
+        name = opts.name or self.profile.name
+        self.store = RunStore(name, results_root) if results_root else RunStore(name)
+        entries = select(load_entries() if entries is None else entries, self.profile.subset)
+        decoys = load_decoys() if decoys is None else decoys
+        self.targets: dict[str, Target] = {t.id: t for t in [*entries, *decoys]}
+        self.units = build_plan(cfg, self.profile, entries, decoys)
+        cache = Path(cfg.snapshots["cache_dir"])
+        self.cache_dir = (cache if cache.is_absolute() else REPO_ROOT / cache).resolve()
+        self.aux_dir = self.store.dir / "aux"
+        self.executable = ""
+        self.cli_version = ""
+
+    # ----- plan and bookkeeping -------------------------------------------------
+
+    def selected(self, unit: Unit) -> bool:
+        if self.opts.models and unit.model_key not in self.opts.models:
+            return False
+        return not (self.opts.conditions and unit.condition not in self.opts.conditions)
+
+    def meta(self) -> dict[str, Any]:
+        return {
+            "profile": self.profile.name,
+            "seed": self.cfg.seed,
+            "plan_digest": plan_digest(self.units),
+            "run_digest": run_digest(self.cfg),
+            "prompts_digest": prompts.version_digest(self.cfg.prompt_version),
+            "dataset_digest": file_digest(DATA_DIR / "cves.jsonl", DATA_DIR / "decoys.jsonl"),
+        }
+
+    def freeze_plan(self) -> bool:
+        """Write plan.json on first use; on resume, refuse silent changes."""
+        meta = self.meta()
+        path = self.store.plan_path
+        if not path.exists():
+            write_json(
+                path,
+                {
+                    **meta,
+                    "created": now_iso(),
+                    "git_commit": git_head(),
+                    "cli_version": self.cli_version,
+                    "synthetic": any(m.id.startswith("fake-") for m in self.cfg.models),
+                    "units": [u.to_dict() for u in self.units],
+                },
+            )
+            return True
+        old = json.loads(path.read_text(encoding="utf-8"))
+        changed = [k for k, v in meta.items() if old.get(k) != v]
+        if not changed:
+            return True
+        msg = (
+            f"This run ('{self.store.name}') was started with different {', '.join(changed)}.\n"
+            "Mixing settings inside one run would break the pre-registered protocol.\n"
+            "Either restore the original files, start a new run with --name <new>, or pass\n"
+            "--accept-config-change to continue and record the change as a deviation."
+        )
+        if not self.opts.accept_config_change:
+            print(msg, file=sys.stderr)
+            return False
+        self.store.event(
+            "config_change_accepted",
+            changed=changed,
+            old={k: old.get(k) for k in changed},
+            new={k: meta[k] for k in changed},
+        )
+        write_json(path, {**old, **meta, "units": [u.to_dict() for u in self.units]})
+        return True
+
+    def spent(self) -> float:
+        return round(sum(float(r.get("cost_usd") or 0.0) for r in self.store.runs()), 6)
+
+    # ----- one unit -------------------------------------------------------------
+
+    def aux_files(self) -> dict[str, str]:
+        self.aux_dir.mkdir(parents=True, exist_ok=True)
+        settings = self.aux_dir / "settings.json"
+        mcp = self.aux_dir / "mcp_empty.json"
+        settings.write_text(json.dumps(SETTINGS, indent=1), encoding="utf-8")
+        mcp.write_text(json.dumps({"mcpServers": {}}), encoding="utf-8")
+        return {"settings_file": str(settings.resolve()), "mcp_config_file": str(mcp.resolve())}
+
+    def command_for(self, unit: Unit, system_prompt: str) -> list[str]:
+        values = self.aux_files()
+        sp = self.aux_dir / f"system_{hashlib.sha256(system_prompt.encode()).hexdigest()[:10]}.md"
+        if not sp.exists():
+            sp.write_text(system_prompt, encoding="utf-8", newline="\n")
+        values.update(
+            system_prompt_file=str(sp.resolve()),
+            max_turns=str(self.cfg.run["max_turns"]),
+            per_run_budget_usd=str(self.cfg.run["per_run_budget_usd"]),
+        )
+        model_id = self.cfg.model(unit.model_key).id
+        return claude_cli.build_command(self.cfg, self.executable or "claude", model_id, values)
+
+    def execute(self, unit: Unit) -> dict[str, Any] | None:
+        """Run one unit. Returns the record, or None on a persistent infra error."""
+        target = self.targets[unit.target_id]
+        model = self.cfg.model(unit.model_key)
+        rendered = prompts.render(
+            self.cfg.prompt_version,
+            unit.condition,
+            target,
+            int(self.cfg.run["turn_budget"]),
+            int(self.cfg.run["max_findings"]),
+        )
+        archive = snapshots.fetch_archive(target.repo_slug, target.commits[unit.arm], self.cache_dir)
+        command = self.command_for(unit, rendered.system)
+        env = claude_cli.child_env(self.cfg)
+        retries = int(self.cfg.run.get("infra_retries", 2))
+        wait = int(self.cfg.run.get("infra_retry_wait_seconds", 60))
+        run: claude_cli.CliRun | None = None
+        mat: snapshots.Materialised | None = None
+        for attempt in range(retries + 1):
+            mat = snapshots.materialise(
+                archive,
+                target.package_root,
+                self.cfg.snapshots.get("work_root") or None,
+                int(self.cfg.snapshots.get("max_file_bytes", 1_000_000)),
+            )
+            started = now_iso()
+            try:
+                run = claude_cli.run_claude(
+                    command, rendered.user, mat.workdir, env, int(self.cfg.run["timeout_seconds"])
+                )
+            finally:
+                if not self.opts.keep_workdirs:
+                    snapshots.remove_tree(mat.container)
+            if run.status in claude_cli.FINAL_STATUSES and not (run.status == "timeout" and attempt < retries):
+                break
+            self.store.event(
+                "infra_error",
+                unit_id=unit.unit_id,
+                attempt=attempt,
+                status=run.status,
+                detail=run.status_detail[:300],
+            )
+            if attempt < retries:
+                print(f"    {run.status}: {run.status_detail[:120]} (retry in {wait}s)", file=sys.stderr)
+                time.sleep(wait)
+        assert run is not None and mat is not None
+        if run.status not in claude_cli.FINAL_STATUSES:
+            return None
+
+        parsed = parse_findings(run.result_text, int(self.cfg.run["max_findings"]))
+        findings = []
+        for f in parsed.findings:
+            d = f.to_dict()
+            d["file"] = relativise(d["file"], mat.workdir)
+            findings.append(d)
+        env_obj = run.envelope or {}
+        reported = env_obj.get("total_cost_usd")
+        computed = claude_cli.computed_cost(run.usage, model.price)
+        served, others = claude_cli.served_by(run.models_used, model.id)
+        self.store.save_raw(
+            unit.unit_id,
+            {
+                "unit": unit.to_dict(),
+                "command": [c if i == 0 or not Path(c).is_absolute() else Path(c).name for i, c in enumerate(command)],
+                "returncode": run.returncode,
+                "stdout": run.stdout,
+                "stderr": run.stderr[-20000:],
+                "started": started,
+                "duration_s": run.duration_s,
+                "skipped_files": mat.skipped[:200],
+            },
+        )
+        return {
+            **unit.to_dict(),
+            "model_id": model.id,
+            "status": run.status,
+            "status_detail": run.status_detail[:300],
+            "parse_status": parsed.status,
+            "parse_notes": parsed.notes,
+            "n_reported": parsed.n_reported,
+            "findings": findings,
+            "usage": run.usage,
+            "cost_usd_reported": reported,
+            "cost_usd_computed": computed,
+            "cost_usd": reported if isinstance(reported, int | float) else computed,
+            "num_turns": env_obj.get("num_turns"),
+            "duration_s": run.duration_s,
+            "duration_api_ms": env_obj.get("duration_api_ms"),
+            "models_used": sorted(run.models_used),
+            "served_by_requested": served,
+            "other_models": others,
+            "permission_denials": len(env_obj.get("permission_denials") or []),
+            "snapshot_digest": mat.digest,
+            "snapshot_files": mat.files,
+            "prompt_sha256": rendered.sha256,
+            "prompt_version": self.cfg.prompt_version,
+            "cli_version": self.cli_version,
+            "run_digest": run_digest(self.cfg),
+            "started": started,
+        }
+
+    # ----- the loop -------------------------------------------------------------
+
+    def dry_run(self) -> int:
+        units = [u for u in self.units if self.selected(u)]
+        done = {r["unit_id"] for r in self.store.runs()}
+        print(
+            f"run '{self.store.name}' (profile {self.profile.name}): {len(units)} units in "
+            f"{len(blocks(units))} blocks; {len(done & {u.unit_id for u in units})} already done"
+        )
+        by: dict[tuple[str, str], int] = {}
+        for u in units:
+            by[(u.condition, u.arm)] = by.get((u.condition, u.arm), 0) + 1
+        for (cond, arm), n in sorted(by.items()):
+            print(f"  {cond:10s} {arm:10s} {n:5d} units ({n // max(1, len({u.model_key for u in units}))} per model)")
+        cap = self.opts.max_cost if self.opts.max_cost is not None else self.profile.max_total_cost_usd
+        print(
+            f"  cost cap: {cap} USD total, {self.cfg.run['per_run_budget_usd']} USD per run; "
+            f"turn cap {self.cfg.run['max_turns']}; spent so far {self.spent():.2f} USD"
+        )
+        missing = self.cfg.missing_for_runs()
+        if missing:
+            print("  NOT READY: " + "; ".join(missing))
+        if units:
+            first = units[0]
+            target = self.targets[first.target_id]
+            rendered = prompts.render(
+                self.cfg.prompt_version,
+                first.condition,
+                target,
+                int(self.cfg.run["turn_budget"]),
+                int(self.cfg.run["max_findings"]),
+            )
+            self.aux_dir = Path("<results>") / self.store.name / "aux"
+            values = {
+                "settings_file": "<settings.json>",
+                "mcp_config_file": "<mcp_empty.json>",
+                "system_prompt_file": "<system prompt file>",
+                "max_turns": str(self.cfg.run["max_turns"]),
+                "per_run_budget_usd": str(self.cfg.run["per_run_budget_usd"]),
+            }
+            model_id = self.cfg.model(first.model_key).id or "<model id not set>"
+            cmd = claude_cli.build_command(self.cfg, self.cfg.cli["executable"], model_id, values)
+            print("\nfirst unit:", first.target_id, first.arm, first.condition, first.model_key)
+            print("command  :", " ".join(cmd))
+            print("cwd      : <temp>/ndb-<random>/src  (fresh extraction of the snapshot)")
+            print("--- system prompt ---\n" + rendered.system)
+            print("--- user prompt (stdin) ---\n" + rendered.user)
+        return EXIT_DONE
+
+    def run(self) -> int:
+        if self.opts.dry_run:
+            return self.dry_run()
+        missing = self.cfg.missing_for_runs()
+        if missing:
+            print("config.yaml is not ready:\n  " + "\n  ".join(missing), file=sys.stderr)
+            return EXIT_CONFIG
+        self.executable = claude_cli.resolve_executable(str(self.cfg.cli["executable"]))
+        self.cli_version = claude_cli.cli_version(self.executable)
+        if not self.freeze_plan():
+            return EXIT_CONFIG
+        done = {r["unit_id"] for r in self.store.runs()}
+        cap = self.opts.max_cost if self.opts.max_cost is not None else self.profile.max_total_cost_usd
+        todo_blocks = [[u for u in b if self.selected(u) and u.unit_id not in done] for b in blocks(self.units)]
+        todo_blocks = [b for b in todo_blocks if b]
+        total = sum(len(b) for b in todo_blocks)
+        print(
+            f"run '{self.store.name}': {total} units to do, {len(done)} done, spent {self.spent():.2f} USD, cap {cap}"
+        )
+        executed = 0
+        for block in todo_blocks:
+            spent = self.spent()
+            if cap is not None and spent >= float(cap):
+                self.store.event("stopped_cost_cap", spent=spent, cap=cap)
+                print(
+                    f"stopped: cost cap reached ({spent:.2f} >= {cap}). Resume with the same command "
+                    "after raising the cap."
+                )
+                return EXIT_CAP
+            if self.opts.max_runs is not None and executed + len(block) > self.opts.max_runs:
+                self.store.event("stopped_max_runs", executed=executed)
+                print(f"stopped: --max-runs {self.opts.max_runs} reached after {executed} units.")
+                return EXIT_CAP
+            for unit in block:
+                label = f"{unit.target_id} {unit.arm:10s} {unit.condition:9s} {unit.model_key}"
+                print(f"[{executed + 1:4d}/{total}] {label} ...", flush=True)
+                try:
+                    record = self.execute(unit)
+                except snapshots.SnapshotError as exc:
+                    self.store.event("snapshot_error", unit_id=unit.unit_id, detail=str(exc)[:300])
+                    print(f"stopped: cannot prepare snapshot: {exc}", file=sys.stderr)
+                    return EXIT_INFRA
+                if record is None:
+                    self.store.event("stopped_infra", unit_id=unit.unit_id)
+                    print(
+                        "stopped: repeated infrastructure error (rate limit, login or network).\n"
+                        "Nothing was scored for this unit. Run the same command again later to resume.",
+                        file=sys.stderr,
+                    )
+                    return EXIT_INFRA
+                append_jsonl(self.store.runs_path, record)
+                executed += 1
+                cost = record.get("cost_usd")
+                print(
+                    f"           {record['status']}/{record['parse_status']}  "
+                    f"{len(record['findings'])} findings  "
+                    f"{'n/a' if cost is None else f'{cost:.3f} USD'}  {record['duration_s']:.0f}s",
+                    flush=True,
+                )
+        print(f"done: plan complete. total spent {self.spent():.2f} USD")
+        return EXIT_DONE
+
+
+def load_runs(name: str) -> list[dict[str, Any]]:
+    return RunStore(name).runs()
+
+
+def load_plan(name: str) -> dict[str, Any]:
+    path = RunStore(name).plan_path
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+__all__ = ["RunOptions", "Runner", "load_plan", "load_runs", "read_jsonl"]

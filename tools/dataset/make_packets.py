@@ -37,31 +37,30 @@ def packet(cand: dict[str, Any], scr: dict[str, Any], cache: RepoCache) -> tuple
     truncated = len(diff_lines) > MAX_DIFF_LINES
     pkgs = ", ".join(f"{p['ecosystem']}:{p['name']} (fixed {p['fixed']})" for p in cand["packages"])
     files = "\n".join(
-        f"  [{c['kind']:8s}] {c['status']} {c['path']} (+{c['added']}/-{c['deleted']})"
-        for c in fix["changes"]
+        f"  [{c['kind']:8s}] {c['status']} {c['path']} (+{c['added']}/-{c['deleted']})" for c in fix["changes"]
     )
-    text = f"""# {cand['ghsa']} ({cand.get('cve')})
-bin: {scr['bin']}  rank: {scr['rank']}  repo: {repo}
+    text = f"""# {cand["ghsa"]} ({cand.get("cve")})
+bin: {scr["bin"]}  rank: {scr["rank"]}  repo: {repo}
 packages: {pkgs}
-severity: {cand['severity']}  cwe: {cand['cwe']}  published: {cand['published']}
-package_root (auto): '{scr['package_root']}'  source files in root: {scr['snapshot_source_files']}
+severity: {cand["severity"]}  cwe: {cand["cwe"]}  published: {cand["published"]}
+package_root (auto): '{scr["package_root"]}'  source files in root: {scr["snapshot_source_files"]}
 
 ## Advisory summary
-{cand['summary']}
+{cand["summary"]}
 
 ## Advisory details (truncated)
-{cand['details'][:3000]}
+{cand["details"][:3000]}
 
 ## Fix commit {sha}
-subject: {fix['subject']}
-committed: {fix['committed']}
+subject: {fix["subject"]}
+committed: {fix["committed"]}
 files:
 {files}
 
 ## Auto-extracted enclosing functions (pre-fix side, heuristic)
 {json.dumps(funcs, indent=1)}
 
-## Source diff (tests/docs omitted{', TRUNCATED' if truncated else ''})
+## Source diff (tests/docs omitted{", TRUNCATED" if truncated else ""})
 ```diff
 {chr(10).join(diff_lines[:MAX_DIFF_LINES])}
 ```

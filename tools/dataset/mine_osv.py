@@ -25,9 +25,7 @@ from typing import Any
 import yaml
 
 OSV_BULK = "https://storage.googleapis.com/osv-vulnerabilities/{eco}/all.zip"
-COMMIT_RE = re.compile(
-    r"github\.com/([\w.-]+)/([\w.-]+)/(?:pull/\d+/)?commits?/([0-9a-f]{7,40})", re.I
-)
+COMMIT_RE = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)/(?:pull/\d+/)?commits?/([0-9a-f]{7,40})", re.I)
 PULL_RE = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)", re.I)
 REPO_RE = re.compile(r"github\.com/([\w.-]+)/([\w.-]+)", re.I)
 SEVERITY_ORDER = {"LOW": 1, "MODERATE": 2, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
@@ -67,7 +65,7 @@ def download(osv_dir: Path, ecosystems: list[str]) -> None:
         if dest.exists():
             continue
         print(f"downloading {eco} ...", file=sys.stderr)
-        urllib.request.urlretrieve(OSV_BULK.format(eco=eco), dest)  # noqa: S310 - fixed https URL
+        urllib.request.urlretrieve(OSV_BULK.format(eco=eco), dest)
 
 
 def iter_records(osv_dir: Path, eco: str) -> Iterator[dict[str, Any]]:
@@ -112,9 +110,7 @@ def extract_fix_refs(rec: dict[str, Any]) -> tuple[list[dict[str, str]], list[di
             for ev in rng.get("events", []):
                 sha = ev.get("fixed")
                 if sha and re.fullmatch(r"[0-9a-f]{40}", sha):
-                    commits.setdefault(
-                        (repo, sha), {"repo": repo, "sha": sha, "ref_type": "GIT_RANGE"}
-                    )
+                    commits.setdefault((repo, sha), {"repo": repo, "sha": sha, "ref_type": "GIT_RANGE"})
     return list(commits.values()), list(pulls.values())
 
 

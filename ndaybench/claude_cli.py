@@ -1,0 +1,248 @@
+"""Wrapper around the ``claude -p`` command line.
+
+The harness never talks to a model API itself and never handles credentials:
+it starts the CLI, which uses the user's OAuth login. API-key variables are
+removed from the child environment so a stray key can never be used.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .config import Config
+
+# Statuses that are final and scored. Anything else is an infrastructure
+# problem: retried, never scored, and the run loop stops if it persists.
+FINAL_STATUSES = ("ok", "max_turns", "budget", "timeout")
+_INFRA_HINTS = re.compile(
+    r"rate.?limit|usage limit|overloaded|quota|too many requests|\b(401|403|429|5\d\d)\b|"
+    r"unauthori[sz]ed|authenticat|log ?in|credit balance|network|ECONN|ETIMEDOUT|ENOTFOUND|"
+    r"socket hang up|fetch failed|invalid api key|oauth",
+    re.I,
+)
+
+
+class CliError(RuntimeError):
+    pass
+
+
+@dataclass
+class CliRun:
+    command: list[str]
+    returncode: int | None
+    stdout: str
+    stderr: str
+    duration_s: float
+    timed_out: bool
+    envelope: dict[str, Any] | None = None
+    status: str = "infra_error"
+    status_detail: str = ""
+    usage: dict[str, int] = field(default_factory=dict)
+    models_used: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def result_text(self) -> str:
+        if not self.envelope:
+            return ""
+        value = self.envelope.get("result")
+        return value if isinstance(value, str) else ""
+
+
+def resolve_executable(name: str) -> str:
+    path = shutil.which(name)
+    if path is None:
+        raise CliError(f"'{name}' not found on PATH. Install Claude Code and run `claude` once to log in.")
+    return path
+
+
+def cli_version(executable: str) -> str:
+    try:
+        proc = subprocess.run([executable, "--version"], capture_output=True, text=True, timeout=60, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise CliError(f"cannot run {executable} --version: {exc}") from exc
+    return proc.stdout.strip() or proc.stderr.strip()
+
+
+def cli_help(executable: str) -> str:
+    proc = subprocess.run(
+        [executable, "--help"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+    )
+    return proc.stdout + proc.stderr
+
+
+def child_env(cfg: Config) -> dict[str, str]:
+    env = dict(os.environ)
+    for name in cfg.cli.get("env_remove", []):
+        env.pop(name, None)
+    env.update({k: str(v) for k, v in cfg.cli.get("env", {}).items()})
+    return env
+
+
+def build_command(
+    cfg: Config,
+    executable: str,
+    model_id: str,
+    values: dict[str, str],
+    extra_args: list[str] | None = None,
+) -> list[str]:
+    """Assemble the argv. ``values`` fills ``{placeholders}`` in config args."""
+    cmd = [executable, "-p", "--model", model_id, "--output-format", "json"]
+    for arg in extra_args if extra_args is not None else cfg.cli.get("args", []):
+        text = str(arg)
+        for key, val in values.items():
+            text = text.replace("{" + key + "}", val)
+        if re.search(r"\{[a-z_]+\}", text):
+            raise CliError(f"unfilled placeholder in claude_cli.args: {arg}")
+        cmd.append(text)
+    effort = str(cfg.cli.get("effort") or "").strip()
+    if effort:
+        cmd += ["--effort", effort]
+    return cmd
+
+
+def parse_envelope(stdout: str) -> dict[str, Any] | None:
+    """Extract the result object from ``--output-format json`` output."""
+    text = stdout.strip()
+    if not text:
+        return None
+    candidates: list[Any] = []
+    try:
+        candidates.append(json.loads(text))
+    except ValueError:
+        for line in reversed(text.splitlines()):
+            line = line.strip()
+            if line.startswith(("{", "[")):
+                try:
+                    candidates.append(json.loads(line))
+                    break
+                except ValueError:
+                    continue
+    for value in candidates:
+        if isinstance(value, list):
+            results = [v for v in value if isinstance(v, dict) and v.get("type") == "result"]
+            if results:
+                return results[-1]
+        elif isinstance(value, dict) and ("result" in value or "subtype" in value):
+            return value
+    return None
+
+
+def _int(value: Any) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def extract_usage(envelope: dict[str, Any]) -> dict[str, int]:
+    usage = envelope.get("usage") or {}
+    return {
+        "input_tokens": _int(usage.get("input_tokens")),
+        "output_tokens": _int(usage.get("output_tokens")),
+        "cache_creation_input_tokens": _int(usage.get("cache_creation_input_tokens")),
+        "cache_read_input_tokens": _int(usage.get("cache_read_input_tokens")),
+    }
+
+
+def classify(run: CliRun) -> tuple[str, str]:
+    """Map a finished CLI process to (status, detail)."""
+    env = run.envelope
+    if run.timed_out:
+        return "timeout", "harness timeout"
+    if env is None:
+        return "infra_error", (run.stderr.strip() or run.stdout.strip())[-300:] or "no output"
+    subtype = str(env.get("subtype") or "")
+    if subtype == "error_max_turns":
+        return "max_turns", subtype
+    if subtype == "error_max_budget_usd":
+        return "budget", subtype
+    is_error = bool(env.get("is_error"))
+    if subtype == "success" and not is_error:
+        return "ok", ""
+    blob = " ".join(str(x) for x in (env.get("result"), env.get("errors"), env.get("api_error_status"), run.stderr))
+    detail = (subtype or "error") + ": " + blob.strip()[:300]
+    if is_error or subtype.startswith("error") or _INFRA_HINTS.search(blob):
+        return "infra_error", detail
+    return "ok", ""
+
+
+def run_claude(command: list[str], prompt: str, cwd: Path, env: dict[str, str], timeout: int) -> CliRun:
+    started = time.monotonic()
+    timed_out = False
+    try:
+        proc = subprocess.run(
+            command,
+            input=prompt,
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+        rc: int | None = proc.returncode
+        out, err = proc.stdout or "", proc.stderr or ""
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        rc = None
+        out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+    run = CliRun(
+        command=command,
+        returncode=rc,
+        stdout=out,
+        stderr=err,
+        duration_s=round(time.monotonic() - started, 2),
+        timed_out=timed_out,
+    )
+    run.envelope = parse_envelope(out)
+    run.status, run.status_detail = classify(run)
+    if run.envelope:
+        run.usage = extract_usage(run.envelope)
+        mu = run.envelope.get("modelUsage") or run.envelope.get("model_usage") or {}
+        run.models_used = mu if isinstance(mu, dict) else {}
+    return run
+
+
+def served_by(models_used: dict[str, Any], requested_id: str) -> tuple[bool | None, list[str]]:
+    """Was the requested model among those that served the run?
+
+    Returns (None, []) when the CLI gave no per-model breakdown.
+    """
+    if not models_used:
+        return None, []
+    req = requested_id.lower()
+    keys = [str(k) for k in models_used]
+    hit = any(k.lower() == req or k.lower().startswith(req) or req.startswith(k.lower()) for k in keys)
+    others = [k for k in keys if not (k.lower() == req or k.lower().startswith(req) or req.startswith(k.lower()))]
+    return hit, others
+
+
+def computed_cost(usage: dict[str, int], price: dict[str, float | None]) -> float | None:
+    """Cost from token counts and configured prices (USD per million tokens)."""
+    needed = ("input", "output", "cache_write", "cache_read")
+    if any(price.get(k) is None for k in needed):
+        return None
+    total = (
+        usage.get("input_tokens", 0) * float(price["input"])  # type: ignore[arg-type]
+        + usage.get("output_tokens", 0) * float(price["output"])  # type: ignore[arg-type]
+        + usage.get("cache_creation_input_tokens", 0) * float(price["cache_write"])  # type: ignore[arg-type]
+        + usage.get("cache_read_input_tokens", 0) * float(price["cache_read"])  # type: ignore[arg-type]
+    )
+    return round(total / 1_000_000, 6)
