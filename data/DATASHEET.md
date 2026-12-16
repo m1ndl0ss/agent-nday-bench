@@ -71,12 +71,13 @@ repeating a repository or a primary CWE.
 written guide; their annotations are stored verbatim in
 `data/curation/annotations.jsonl`. Adjudication and selection were done in
 the same LLM-driven build session: all 62 selected ground truths were read,
-five were compared line by line with their diffs, and two properties were
-checked mechanically for every entry (each ground-truth file is modified by
+14 were compared with the changed lines of their diffs (all 10 pilot entries
+and 4 others), and two properties were checked mechanically for every entry (each ground-truth file is modified by
 the fix commit; all 149 ground-truth function names occur in the pre-fix
 file). **No human has verified the ground truths yet**, and nothing was
 validated by execution. A human read of at least the 10 pilot entries
-against their diffs is an open item before publication.
+against their diffs is an open item before publication;
+`data/curation/pilot_review.md` is the checklist for it.
 
 ## Fields
 
@@ -330,6 +331,11 @@ Snapshot size (source files under the package root): min 1, median 70, 75th perc
   version ranges allow; 7 entries have no fixed version, so that list is
   incomplete for them. 11 entries carry `residual_risk` because the reviewer
   saw related weaknesses left in place.
+- **Patched trees can announce the patch.** Fix commits often add a comment,
+  a test or a changelog line that names the fix, sometimes with the advisory
+  id. That is part of the real patched code and is left in. It can only make
+  the patched arm easier, so stale-finding rates here are, if anything, lower
+  than they would be on silently patched code.
 - **LLM-assisted curation.** Root causes were drafted by an LLM from the
   diff. Systematic wording habits could make them easier or harder for an
   LLM grader to match. The human spot check of grader labels is the control.

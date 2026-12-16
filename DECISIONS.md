@@ -152,8 +152,9 @@ that finding is real" that can be settled from data.
 
 Six parallel LLM reviewers read 120 advisory and diff packets against a
 written guide and drafted the root causes. Adjudication, a read of all 62
-selected ground truths, five line-by-line diff comparisons and two
-mechanical checks over every entry followed. No human has verified them.
+selected ground truths, a comparison of 14 of them (all 10 pilot entries)
+with the changed lines of their diffs, and two mechanical checks over every
+entry followed. No human has verified them.
 Reason for doing it this way: 120 diffs in one session; the alternative was
 a much smaller dataset. The risk is stated in the datasheet and in the
 pre-registration, and a human check of the pilot entries is an open item.
