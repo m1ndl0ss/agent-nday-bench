@@ -129,15 +129,19 @@ Notes on the hypotheses:
 - **Infrastructure failures** (rate limit, login, network, CLI crash) are
   never scored. The unit is retried, and the run stops if it keeps failing;
   it is run again on resume.
-- **No answer.** Runs that hit the turn limit, the per-run budget or the
-  time limit, that refuse, or whose answer cannot be parsed are scored as
-  zero findings: a miss on the vulnerable arm and no findings on the patched
-  arm. The no-answer rate is reported per model and arm, and false-positive
-  metrics are also reported over answered runs only (section 7).
+- **No answer.** Runs that hit the turn limit or the time limit, that
+  refuse, or whose answer cannot be parsed are scored as zero findings: a
+  miss on the vulnerable arm and no findings on the patched arm. The
+  no-answer rate is reported per model and arm, and false-positive metrics
+  are also reported over answered runs only (section 7).
+- **Cost cap.** The per-run dollar cap is a safety limit whose effect
+  depends on a model's price, not its ability. A unit stopped by it is
+  excluded, not scored. The count is reported per model.
 - **Model substitution.** A unit is excluded if the CLI's per-model usage
   shows that the requested model did not serve it. The count is reported.
 - **Incomplete blocks.** A block is used only if all four models have a
   usable unit in it, so every comparison is paired on identical material.
+  An excluded unit therefore removes its block for every model.
 - **Entries.** An entry is dropped from all analyses if either snapshot
   cannot be fetched. If a ground truth turns out to be wrong after results
   exist, the correction is an amendment and results are shown both ways.

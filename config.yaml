@@ -56,7 +56,9 @@ run:
   max_turns: 50
   max_findings: 10
   timeout_seconds: 2400
-  per_run_budget_usd: 8.0
+  # Safety net against runaway runs, not a scoring limit: a run stopped by it is
+  # excluded, not scored. Keep it well above the cost of a normal 50-turn run.
+  per_run_budget_usd: 25.0
   # Infrastructure failures (rate limit, network, auth) are retried, then the
   # whole run stops so it can be resumed later. They are never scored.
   infra_retries: 2

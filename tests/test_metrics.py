@@ -189,3 +189,11 @@ def test_answered_only_false_positive_rate_ignores_runs_without_an_answer():
     assert point(cell, "fp_per_patched") == pytest.approx(1.0)
     assert point(cell, "fp_per_patched_answered") == pytest.approx(2.0)
     assert point(subset_cell(cell, np.array([False, True])), "fp_per_patched") == pytest.approx(0.0)
+
+
+def test_cost_capped_runs_are_excluded_not_scored():
+    from ndaybench.metrics import is_excluded
+
+    assert is_excluded(run("e", "vulnerable", 0, status="budget")) == "per-run cost cap reached"
+    assert is_excluded(run("e", "vulnerable", 0, status="max_turns")) is None
+    assert is_excluded(run("e", "vulnerable", 0, served=False)) == "requested model did not serve the run"

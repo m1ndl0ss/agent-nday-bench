@@ -208,7 +208,8 @@ Nothing has been measured yet, so this section gives counts, not dollars.
 | Pilot | 248 (10 entries x 2 arms x 3 conditions x 4 models, plus 8 decoy runs) | 240 |
 | Full | 1,496 (62 entries, same structure) | 1,488 |
 
-- Every run is capped at 50 turns and `run.per_run_budget_usd` (8 USD). Each
+- Every run is capped at 50 turns and `run.per_run_budget_usd` (25 USD, a
+  safety net; a run stopped by it is excluded, not scored). Each
   profile has a total cap (`profiles.pilot.max_total_cost_usd`, 100 USD;
   full, 1,500 USD). The run stops at a block boundary when the cap is hit.
 - The dollar figure is the CLI's own estimate at API prices. Under a

@@ -206,6 +206,10 @@ the code, so it judges identity only, which is all the rubric asks.
 - Pilot units may be reused in the full run only under identical digests.
 - A unit served by a different model than requested is excluded. Reason: the
   CLI can fall back to another model on overload or refusal.
+- A unit stopped by the per-run dollar cap is excluded, not scored, and the
+  cap is set high (25 USD). Reason: a dollar cap bites the most expensive
+  model first, so scoring it as a miss would be unfair by construction; the
+  turn cap is the limit that is equal for all models.
 - Snapshot content digests are logged per run and compared across models.
 
 ## D16. Decoys

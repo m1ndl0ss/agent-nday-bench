@@ -44,7 +44,7 @@ def test_build_command_matches_the_spec_and_fills_placeholders(synth):
     cfg = synth["cfg"]
     values = {
         "settings_file": "S", "mcp_config_file": "M", "system_prompt_file": "P",
-        "max_turns": "50", "per_run_budget_usd": "8.0",
+        "max_turns": "50", "per_run_budget_usd": "25.0",
     }  # fmt: skip
     cmd = claude_cli.build_command(cfg, "claude", "some-model", values)
     assert cmd[:6] == ["claude", "-p", "--model", "some-model", "--output-format", "json"]

@@ -111,6 +111,11 @@ def is_excluded(run: dict[str, Any]) -> str | None:
     """Pre-registered exclusion rules for a finished unit. None = keep."""
     if run.get("served_by_requested") is False:
         return "requested model did not serve the run"
+    if run.get("status") == "budget":
+        # The dollar cap is a safety limit whose bite depends on a model's price,
+        # so a run stopped by it says nothing about the model. Its whole block is
+        # dropped for every model by the complete-block rule.
+        return "per-run cost cap reached"
     return None
 
 
