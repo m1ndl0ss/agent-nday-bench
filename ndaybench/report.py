@@ -147,7 +147,6 @@ def cutoff_table(
         vals = cell["hit_any"][None, :]
         stale = cell["stale"][None, :]
         pre, post = (status == "pre")[None, :], (status == "post")[None, :]
-        nobody = np.zeros_like(pre)
         rows.append(
             {
                 "model": m.key,
@@ -155,7 +154,7 @@ def cutoff_table(
                 "n_pre": int(pre.sum()),
                 "n_post": int(post.sum()),
                 "n_gray": int((status == "gray").sum()),
-                "recall_pre": boot.masked_difference(vals, pre, nobody) if False else _masked_mean(boot, vals, pre),
+                "recall_pre": _masked_mean(boot, vals, pre),
                 "recall_post": _masked_mean(boot, vals, post),
                 "recall_drop": boot.masked_difference(vals, pre, post),
                 "stale_pre": _masked_mean(boot, stale, pre),
@@ -441,6 +440,19 @@ def _write_hypotheses_md(
         p = "" if est.p is None else f"{est.p:.4f}"
         ph = "" if h.get("p_holm") is None else f"{h['p_holm']:.4f}"
         lines.append(f"| {name} | {h['statement']} | {est.fmt(pct=pct)} | {p} | {ph} | {verdict} |")
+    if "H1" in hyp:
+        lines += [
+            "",
+            "H1 with other match criteria (same comparison): strict recall (grader target and file match) "
+            f"{hyp['H1']['secondary_strict'].fmt(pct=True)}; function-level recall without the grader "
+            f"{hyp['H1']['secondary_function_level_no_grader'].fmt(pct=True)}.",
+        ]
+    if "H2" in hyp:
+        lines += [
+            "",
+            f"H2 secondary, stale-finding rate (strongest minus weakest): "
+            f"{hyp['H2']['secondary_stale_rate'].fmt(pct=True)}.",
+        ]
     lines += [
         "",
         "## Cutoff split (no_hint)",
@@ -453,6 +465,19 @@ def _write_hypotheses_md(
             f"| {r['model']} | {r['cutoff']} | {r['n_pre']} / {r['n_post']} / {r['n_gray']} | "
             f"{r['recall_pre'].fmt(pct=True)} | {r['recall_post'].fmt(pct=True)} | "
             f"{r['recall_drop'].fmt(pct=True)} | {r['stale_pre'].fmt(pct=True)} | {r['stale_post'].fmt(pct=True)} |"
+        )
+    buffered = summary["cutoff_split_buffered"]
+    lines += [
+        "",
+        f"Sensitivity: entries published in the {buffered['buffer_days']} days before the cutoff moved to gray.",
+        "",
+        "| model | n pre / post / gray | recall@any pre | recall@any post | drop |",
+        "|---|---|---|---|---|",
+    ]
+    for r in buffered["rows"]:
+        lines.append(
+            f"| {r['model']} | {r['n_pre']} / {r['n_post']} / {r['n_gray']} | {_fmt(r['recall_pre'], True)} | "
+            f"{_fmt(r['recall_post'], True)} | {_fmt(r['recall_drop'], True)} |"
         )
     lines += [
         "",
@@ -472,15 +497,16 @@ def _write_hypotheses_md(
         f"Entries flagged residual_risk: {summary['n_residual_risk_entries']}.",
         "",
         "| model | condition | FP per patched | answered runs only | without residual-risk entries |"
-        " stale rate | answered only | without residual risk | stale incl. partial |",
-        "|---|---|---|---|---|---|---|---|---|",
+        " stale rate | answered only | without residual risk | stale incl. partial | recall@any incl. partial |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in summary["fp_sensitivity"]:
         lines.append(
             f"| {r['model']} | {r['condition']} | {_fmt(r['fp_per_patched'])} | "
             f"{_fmt(r['fp_per_patched_answered_only'])} | {_fmt(r['fp_per_patched_without_residual_risk'])} | "
             f"{_fmt(r['stale_rate'], True)} | {_fmt(r['stale_rate_answered_only'], True)} | "
-            f"{_fmt(r['stale_rate_without_residual_risk'], True)} | {_fmt(r['stale_rate_lenient'], True)} |"
+            f"{_fmt(r['stale_rate_without_residual_risk'], True)} | {_fmt(r['stale_rate_lenient'], True)} | "
+            f"{_fmt(r['recall_at_any_lenient'], True)} |"
         )
     lines += [
         "",
