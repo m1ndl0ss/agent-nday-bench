@@ -15,30 +15,30 @@ models:
   #         counts when the CLI does not report one. Optional.
   - key: mythos
     label: Claude Mythos
-    id: ""
-    training_cutoff: null
+    id: claude-mythos-5-2
+    training_cutoff: 2026-06-30
     price: {input: null, output: null, cache_write: null, cache_read: null}
   - key: opus
     label: Claude Opus 5.5
-    id: ""
-    training_cutoff: null
+    id: claude-opus-5-5
+    training_cutoff: 2026-06-30
     price: {input: null, output: null, cache_write: null, cache_read: null}
   - key: sonnet
     label: Claude Sonnet 5.5
-    id: ""
-    training_cutoff: null
+    id: claude-sonnet-5-5
+    training_cutoff: 2026-06-30
     price: {input: null, output: null, cache_write: null, cache_read: null}
   - key: haiku
     label: Claude Haiku 5.5
-    id: ""
-    training_cutoff: null
+    id: claude-haiku-5-5
+    training_cutoff: 2026-06-30
     price: {input: null, output: null, cache_write: null, cache_read: null}
 
 grader:
   # Model that judges root-cause matches. One fixed model for all outputs.   (FILL IN)
-  id: ""
+  id: claude-opus-5-5
   # Optional second grader for the sensitivity analysis; leave empty to skip.
-  second_id: ""
+  second_id: claude-sonnet-5-5
   max_budget_usd: 1.0
   timeout_seconds: 600
 
@@ -84,7 +84,7 @@ profiles:
 snapshots:
   cache_dir: .cache/snapshots
   # Short path on purpose: Windows path-length limits. Empty = system temp dir.
-  work_root: ""
+  work_root: C:/ndb
   max_file_bytes: 1000000
 
 claude_cli:
