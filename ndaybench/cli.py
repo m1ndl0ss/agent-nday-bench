@@ -12,7 +12,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from . import claude_cli, prereg, prompts, snapshots
+from . import claude_cli, health, prereg, prompts, snapshots
 from .config import REPO_ROOT, Config, ConfigError, load_config
 from .dataset import DatasetError, load_decoys, load_entries, select
 from .runner import Runner, RunOptions
@@ -221,6 +221,29 @@ def cmd_status(cfg: Config, args: argparse.Namespace) -> int:
         print(f"  status {st}/{ps}: {n}")
     if done and done < total:
         print(f"  projected total at the current average: {spent / done * total:.2f} USD")
+    if not runs:
+        return 0
+
+    rows = health.health_rows(cfg, runs)
+    print("\nper model and condition (turns = agent turns reported by the CLI):")
+    for text in health.format_health(rows):
+        print(text)
+    notes = health.health_warnings(cfg, rows, runs)
+    if notes:
+        print("\ncheck:")
+        for note in notes:
+            print(f"  - {note}")
+
+    full = Runner(cfg, RunOptions(profile="full"))
+    usd, units, missing = health.projection(rows, full.units)
+    print(f"\nfull run at this run's mean cost per model and condition ({len(full.units)} units):")
+    for cond in cfg.run["conditions"]:
+        if cond in units:
+            print(f"  {cond:10s} {units[cond]:5d} units  about {usd.get(cond, 0.0):8.2f} USD")
+    print(f"  total      {len(full.units):5d} units  about {sum(usd.values()):8.2f} USD")
+    if missing:
+        print(f"  no data yet for: {', '.join(missing)} (not included above)")
+    print("  These are the CLI's API-price estimates. Units already run can be reused with --reuse-from.")
     return 0
 
 

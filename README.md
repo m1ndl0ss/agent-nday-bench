@@ -239,7 +239,9 @@ Nothing has been measured yet, so this section gives counts, not dollars.
   subscription login you are not billed per call; the binding limit is your
   plan's usage allowance, and the run pauses and resumes around it.
 - After the smoke test and again after the pilot, `python run.py status`
-  prints cost per unit per model and a projection for the rest. Use the
+  prints, per model and condition, turns, duration, cost per unit, findings,
+  denied tool calls and exclusions, flags anything that looks wrong, and
+  projects the cost of the full run by condition. Use the
   pilot numbers to decide whether to run all three conditions in the full
   run or `no_hint` first. The phases run in that order anyway.
 - Grader calls are single-turn and text-only, a small fraction of the cost.
