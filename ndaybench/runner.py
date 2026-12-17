@@ -271,6 +271,13 @@ class Runner:
                     snapshots.remove_tree(mat.container)
             if run.status in claude_cli.FINAL_STATUSES and not (run.status == "timeout" and attempt < retries):
                 break
+            if run.status == "cli_error":
+                self.store.event("cli_error", unit_id=unit.unit_id, detail=run.status_detail[:300])
+                raise claude_cli.CliError(
+                    f"the claude CLI rejected the command line: {run.status_detail.strip()[:200]}\n"
+                    "Nothing was run or scored. Run `python run.py preflight`; if it names an unknown flag, "
+                    "update Claude Code (`claude update`) and try again."
+                )
             self.store.event(
                 "infra_error",
                 unit_id=unit.unit_id,
@@ -304,7 +311,7 @@ class Runner:
             unit.unit_id,
             {
                 "unit": unit.to_dict(),
-                "command": [c if i == 0 or not Path(c).is_absolute() else Path(c).name for i, c in enumerate(command)],
+                "command": [Path(c).name if Path(c).is_absolute() else c for c in command],
                 "returncode": run.returncode,
                 "stdout": run.stdout,
                 "stderr": run.stderr[-20000:],

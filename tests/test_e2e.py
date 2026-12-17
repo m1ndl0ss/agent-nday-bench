@@ -228,3 +228,34 @@ def test_tests_needing_an_unfinished_condition_are_not_run(synth, tmp_path):
     assert result["deltas"] == []
     text = (tmp_path / "out" / "hypotheses.md").read_text()
     assert "not run: condition file_hint is not run" in text
+
+
+def test_a_flag_the_cli_rejects_stops_at_once_without_retries(synth):
+    import copy
+    import time
+
+    import pytest
+
+    from ndaybench.claude_cli import CliError
+    from tests.conftest import load_config_from_raw
+
+    raw = copy.deepcopy(synth["cfg"].raw)
+    raw["models"][0]["id"] = "fake-oldcli"
+    raw["run"]["infra_retries"] = 2
+    raw["run"]["infra_retry_wait_seconds"] = 30  # would take a minute if the error were retried
+    old = dict(synth, cfg=load_config_from_raw(raw, synth["cfg"].path))
+    started = time.monotonic()
+    with pytest.raises(CliError, match="rejected the command line"):
+        runner(old, models=["mythos"]).run()
+    assert time.monotonic() - started < 20
+    store = RunStore("pilot", synth["results"])
+    assert store.runs() == [] and any(e["event"] == "cli_error" for e in read_jsonl(store.events_path))
+
+
+def test_raw_records_do_not_contain_local_paths(synth):
+    import json
+
+    assert runner(synth, max_runs=4).run() == EXIT_CAP
+    store = RunStore("pilot", synth["results"])
+    raw = json.loads(next(store.raw_dir.glob("*.json")).read_text())
+    assert not any("/" in c or "\\" in c for c in raw["command"]), raw["command"]

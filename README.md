@@ -136,7 +136,8 @@ python run.py preflight
 ```
 
 It checks the dataset, the prompts, the `claude` version and its flags, and
-the configuration. Fix anything marked FAIL.
+the configuration. Fix anything marked FAIL before going on. If it says a
+flag is not known to this CLI version, run `claude update` and repeat.
 
 **6. Download the pilot snapshots**
 

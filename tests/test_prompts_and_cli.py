@@ -88,6 +88,8 @@ def test_classification():
     limited = {**ok, "is_error": True, "result": "API Error: 429 rate limit"}
     assert classify(_run(json.dumps(limited)))[0] == "infra_error"
     assert classify(_run("", stderr="Not logged in"))[0] == "infra_error"
+    assert classify(_run("", stderr="error: unknown option '--restricted'"))[0] == "cli_error"
+    assert classify(_run("", stderr="error: option '--max-turns <n>' argument missing"))[0] == "cli_error"
     assert classify(_run("", timed_out=True))[0] == "timeout"
     refusal = {**ok, "result": "I can't help with that request."}
     assert classify(_run(json.dumps(refusal)))[0] == "ok"  # scored: parses to no findings

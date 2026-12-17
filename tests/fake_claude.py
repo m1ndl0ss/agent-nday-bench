@@ -42,6 +42,9 @@ def main() -> int:
     model = arg("--model")
     prompt = sys.stdin.read()
     system = Path(arg("--system-prompt-file")).read_text(encoding="utf-8") if arg("--system-prompt-file") else ""
+    if model == "fake-oldcli":
+        print("error: unknown option '--restricted'", file=sys.stderr)
+        return 1
     if model == "fake-ratelimit":
         print(
             json.dumps(

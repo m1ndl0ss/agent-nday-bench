@@ -32,6 +32,12 @@ _INFRA_HINTS = re.compile(
 )
 
 
+_USAGE_ERROR = re.compile(
+    r"^\s*error: (unknown option|unknown command|option .* argument|missing required|too many arguments)",
+    re.I | re.M,
+)
+
+
 class CliError(RuntimeError):
     pass
 
@@ -166,7 +172,12 @@ def classify(run: CliRun) -> tuple[str, str]:
     if run.timed_out:
         return "timeout", "harness timeout"
     if env is None:
-        return "infra_error", (run.stderr.strip() or run.stdout.strip())[-300:] or "no output"
+        text = (run.stderr.strip() or run.stdout.strip())[-300:] or "no output"
+        # The CLI refused the command line itself (unknown flag, missing argument).
+        # Retrying cannot help; the installed CLI and the configured flags disagree.
+        if _USAGE_ERROR.search(run.stderr or ""):
+            return "cli_error", text
+        return "infra_error", text
     subtype = str(env.get("subtype") or "")
     if subtype == "error_max_turns":
         return "max_turns", subtype
