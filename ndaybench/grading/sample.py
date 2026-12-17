@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import csv
 import random
+import textwrap
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -111,23 +113,112 @@ def cohen_kappa(a: list[str], b: list[str]) -> float | None:
     return (po - pe) / (1 - pe)
 
 
+SHORTCUTS = {"t": "target", "p": "partial", "o": "other_known", "u": "unrelated"}
+
+
+def norm_label(text: str | None) -> str | None:
+    """A rubric label from what a person typed, or None."""
+    label = (text or "").strip().lower().replace(" ", "_").replace("-", "_")
+    label = SHORTCUTS.get(label, label)
+    return label if label in LABELS else None
+
+
+def read_sample(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+    """Read a sample CSV, whatever a spreadsheet program did to its delimiter.
+
+    Excel in many European locales rewrites CSV files with semicolons.
+    """
+    text = path.read_text(encoding="utf-8-sig")
+    header = text.split("\n", 1)[0]
+    delimiter = max(",;\t", key=header.count)
+    reader = csv.DictReader(text.splitlines(keepends=True), delimiter=delimiter)
+    rows = [dict(r) for r in reader]
+    return rows, list(reader.fieldnames or [])
+
+
+def write_sample(path: Path, rows: list[dict[str, str]], fieldnames: list[str]) -> None:
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    tmp.replace(path)
+
+
+def sample_path(cfg: Config, store: RunStore) -> Path:
+    _grader_id, digest = current_grader(cfg)
+    return store.dir / f"human_sample_{digest[:8]}.csv"
+
+
+def label_interactively(
+    cfg: Config,
+    store: RunStore,
+    ask: Callable[[str], str] = input,
+    show: Callable[[str], None] = print,
+) -> tuple[int, int]:
+    """Label the sample in the terminal, one finding at a time. Resumable.
+
+    Shows the ground truth and one finding, never the grader's label or the
+    model. Saves after every answer. Returns (labelled, total).
+    """
+    path = sample_path(cfg, store)
+    rows, fieldnames = read_sample(path)
+
+    def wrap(label: str, text: str) -> str:
+        return textwrap.fill(f"{label}: {text or '(not given)'}", width=100, subsequent_indent="    ")
+
+    todo = [r for r in rows if norm_label(r.get("human_label")) is None]
+    show(f"{len(rows) - len(todo)} of {len(rows)} already labelled. Rubric: grading/rubric_v1.md")
+    show("t = target (same flaw as the ground truth)   p = partial (right area, flaw not pinned down)")
+    show("o = other_known (clearly one of the listed other advisories)   u = unrelated")
+    show("l = list the other advisories   s = skip   q = save and quit\n")
+    for n, row in enumerate(todo, start=1):
+        others = [o for o in (row.get("other_known_advisories") or "").split(" | ") if o]
+        show("=" * 100)
+        show(f"[{n}/{len(todo)}] {row['sample_id']}   package: {row['package']}")
+        show(wrap("GROUND TRUTH", row["ground_truth_root_cause"]))
+        show(wrap("  summary", row["advisory_summary"]))
+        show(wrap("  where", f"{row['gt_files']}  ::  {row['gt_functions']}  ({row['gt_cwe']})"))
+        show(f"  other advisories known for this version: {len(others)}")
+        show("-" * 100)
+        show(wrap("FINDING", row["finding_root_cause"]))
+        show(wrap("  where", f"{row['finding_file']}  ::  {row['finding_function']}  ({row['finding_cwe']})"))
+        while True:
+            answer = ask("label [t/p/o/u, l, s, q]: ").strip().lower()
+            if answer == "l":
+                for o in others or ["(none listed)"]:
+                    show(wrap("   ", o))
+                continue
+            if answer in ("s", "q") or norm_label(answer):
+                break
+            show("  please type t, p, o, u, l, s or q")
+        if answer == "q":
+            break
+        if answer == "s":
+            continue
+        row["human_label"] = norm_label(answer) or ""
+        write_sample(path, rows, fieldnames)
+    done = sum(1 for r in rows if norm_label(r.get("human_label")))
+    show(f"\n{done} of {len(rows)} labelled; saved to {path}")
+    return done, len(rows)
+
+
 def agreement(cfg: Config, store: RunStore, sample_csv: Path | None = None) -> dict[str, Any]:
     _grader_id, digest = current_grader(cfg)
-    sample_csv = sample_csv or store.dir / f"human_sample_{digest[:8]}.csv"
+    sample_csv = sample_csv or sample_path(cfg, store)
     key_path = sample_csv.with_name(sample_csv.stem + "_key.csv")
     with key_path.open(encoding="utf-8", newline="") as kh:
         key = {r["sample_id"]: r["grader_label"] for r in csv.DictReader(kh)}
     human: list[str] = []
     grader: list[str] = []
     skipped = 0
-    with sample_csv.open(encoding="utf-8-sig", newline="") as fh:
-        for row in csv.DictReader(fh):
-            label = (row.get("human_label") or "").strip().lower().replace(" ", "_")
-            if label not in LABELS or row["sample_id"] not in key:
-                skipped += 1
-                continue
-            human.append(label)
-            grader.append(key[row["sample_id"]])
+    for row in read_sample(sample_csv)[0]:
+        label = norm_label(row.get("human_label"))
+        if label is None or row.get("sample_id") not in key:
+            skipped += 1
+            continue
+        human.append(label)
+        grader.append(key[row["sample_id"]])
     if not human:
         raise ValueError("no usable human labels; fill the human_label column with one of " + ", ".join(LABELS))
 

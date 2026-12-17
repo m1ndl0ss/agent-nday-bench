@@ -62,6 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     status = sub.add_parser("status", help="progress and cost of a run")
     _add_profile(status)
     status.add_argument("--name")
+    status.add_argument("--denials", action="store_true", help="list every denied tool call")
     return ap
 
 
@@ -225,7 +226,8 @@ def cmd_status(cfg: Config, args: argparse.Namespace) -> int:
         return 0
 
     rows = health.health_rows(cfg, runs)
-    print("\nper model and condition (turns = agent turns reported by the CLI):")
+    print("\nper model and condition (steps = num_turns as reported by the CLI; it is not the quantity that")
+    print("--max-turns limits, so it can exceed the turn cap; a run stopped by the cap shows under 'no ans'):")
     for text in health.format_health(rows):
         print(text)
     notes = health.health_warnings(cfg, rows, runs)
@@ -233,6 +235,19 @@ def cmd_status(cfg: Config, args: argparse.Namespace) -> int:
         print("\ncheck:")
         for note in notes:
             print(f"  - {note}")
+
+    if args.denials:
+        details = health.denial_details(runs, store.raw_dir)
+        print(f"\ndenied tool calls ({len(details)}):")
+        for d in details:
+            extra = f"  pattern={d['pattern']}" if d["pattern"] else ""
+            print(
+                f"  {d['model']:7s} {d['condition']:9s} {d['target_id']} {d['arm']:10s} {d['tool']:6s} "
+                f"{d['where']}: {d['target']}{extra}"
+            )
+        inside = sum(1 for d in details if d["where"] == "INSIDE the snapshot")
+        if inside:
+            print(f"  {inside} denied call(s) point INSIDE the snapshot. That should not happen; report it.")
 
     full = Runner(cfg, RunOptions(profile="full"))
     usd, units, missing = health.projection(rows, full.units)

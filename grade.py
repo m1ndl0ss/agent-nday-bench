@@ -2,7 +2,8 @@
 
 python grade.py --pilot              automatic checks + blind LLM grader
 python grade.py --pilot sample       export the 20% human spot-check CSV (results/<run>/human_sample_<rubric>.csv)
-python grade.py --pilot agreement    grader-vs-human agreement from the filled CSV
+python grade.py --pilot label        label that sample in the terminal, one finding at a time (resumable)
+python grade.py --pilot agreement    grader-vs-human agreement from the labelled sample
 python grade.py --pilot --second     run the optional second grader
 """
 
@@ -17,13 +18,13 @@ from ndaybench.claude_cli import CliError
 from ndaybench.config import ConfigError, load_config
 from ndaybench.dataset import DatasetError
 from ndaybench.grading.pipeline import grade_run
-from ndaybench.grading.sample import agreement, export_sample
+from ndaybench.grading.sample import agreement, export_sample, label_interactively
 from ndaybench.store import RunStore
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", nargs="?", default="grade", choices=["grade", "sample", "agreement"])
+    ap.add_argument("action", nargs="?", default="grade", choices=["grade", "sample", "label", "agreement"])
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--pilot", action="store_true")
     g.add_argument("--full", action="store_true")
@@ -35,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--csv", type=Path, help="filled sample CSV for 'agreement'")
     ap.add_argument("--config", type=Path)
     args = ap.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):  # model text may hold characters a Windows console cannot print
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     try:
         cfg = load_config(args.config)
         store = RunStore(args.name or ("full" if args.full else "pilot"))
@@ -43,9 +47,13 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"wrote {n} findings to {path}\nFill the human_label column with one of: "
                 "target, partial, other_known, unrelated (rubric: grading/rubric_v1.md).\n"
+                "Easiest: python grade.py label  (same options), which asks one finding at a time.\n"
                 "Work from the top; any prefix of the file is a random sample.\n"
                 f"Do not open {path.stem}_key.csv until you are done."
             )
+            return 0
+        if args.action == "label":
+            label_interactively(cfg, store)
             return 0
         if args.action == "agreement":
             print(json.dumps(agreement(cfg, store, args.csv), indent=1))

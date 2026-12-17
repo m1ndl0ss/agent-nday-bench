@@ -6,10 +6,14 @@ Read-only. Nothing here affects how units are run or scored.
 
 from __future__ import annotations
 
+import json
+import re
 import statistics
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
+from .claude_cli import parse_envelope
 from .config import Config
 from .metrics import is_excluded
 from .plan import Unit
@@ -60,13 +64,14 @@ def health_warnings(cfg: Config, rows: list[dict[str, Any]], runs: list[dict[str
         who = f"{row['model']}/{row['condition']}"
         if row["turns_median"] is not None and row["turns_median"] <= 2:
             out.append(
-                f"{who}: median of {row['turns_median']:g} turns. The model is answering almost without reading. "
+                f"{who}: median of {row['turns_median']:g} steps. The model is answering almost without reading. "
                 "Open one raw output and check that tool calls happen."
             )
-        if row["turns_max"] is not None and row["turns_max"] >= float(cfg.run["turn_budget"]):
-            out.append(f"{who}: at least one run used {row['turns_max']:g} turns, at or above the stated budget.")
         if row["denials"]:
-            out.append(f"{who}: {row['denials']} tool call(s) were denied. Read-only tools should never be denied.")
+            out.append(
+                f"{who}: {row['denials']} tool call(s) were denied (a read outside the snapshot, or a tool the "
+                "model does not have). Run status with --denials to see what was attempted."
+            )
         if row["no_answer"]:
             out.append(f"{who}: {row['no_answer']} run(s) gave no usable answer (scored as zero findings).")
         if row["excluded"]:
@@ -105,7 +110,7 @@ def format_health(rows: list[dict[str, Any]]) -> list[str]:
         return "n/a" if x is None else format(x, fmt)
 
     head = (
-        f"  {'model':8s} {'condition':10s} {'units':>5s} {'turns med/max':>14s} {'sec med':>8s} "
+        f"  {'model':8s} {'condition':10s} {'units':>5s} {'steps med/max':>14s} {'sec med':>8s} "
         f"{'USD/unit':>9s} {'findings':>9s} {'zero':>5s} {'denied':>6s} {'no ans':>6s} {'excl':>5s}"
     )
     lines = [head]
@@ -118,3 +123,54 @@ def format_health(rows: list[dict[str, Any]]) -> list[str]:
             f"{r['excluded']:5d}"
         )
     return lines
+
+
+_SNAPSHOT_DIR = re.compile(r"ndb-[0-9a-f]{12}[\\/]+src(?:[\\/]|$)", re.I)
+_ABSOLUTE = re.compile(r"^(?:[A-Za-z]:[\\/]|[\\/]|~)")
+
+
+def classify_target(value: str) -> str:
+    """Where a denied path points: inside the snapshot, outside it, or unclear."""
+    if not value:
+        return "no path"
+    if _SNAPSHOT_DIR.search(value):
+        return "INSIDE the snapshot"
+    if _ABSOLUTE.match(value) or ".." in re.split(r"[\\/]", value):
+        return "outside the snapshot"
+    return "relative path"
+
+
+def denial_details(runs: list[dict[str, Any]], raw_dir: Path) -> list[dict[str, str]]:
+    """Every denied tool call of a run, read from the raw CLI output."""
+    out: list[dict[str, str]] = []
+    for r in runs:
+        if not r.get("permission_denials"):
+            continue
+        path = raw_dir / f"{r['unit_id']}.json"
+        if not path.exists():
+            continue
+        envelope = parse_envelope(json.loads(path.read_text(encoding="utf-8")).get("stdout", "")) or {}
+        for d in envelope.get("permission_denials") or []:
+            tool_input = d.get("tool_input") if isinstance(d, dict) else None
+            tool_input = tool_input if isinstance(tool_input, dict) else {}
+            target = next(
+                (
+                    str(tool_input[k])
+                    for k in ("file_path", "path", "notebook_path", "url", "command")
+                    if tool_input.get(k)
+                ),
+                "",
+            )
+            out.append(
+                {
+                    "model": r["model_key"],
+                    "condition": r["condition"],
+                    "target_id": r["target_id"],
+                    "arm": r["arm"],
+                    "tool": str(d.get("tool_name", "?")) if isinstance(d, dict) else "?",
+                    "where": classify_target(target),
+                    "target": target[:160],
+                    "pattern": str(tool_input.get("pattern", ""))[:80],
+                }
+            )
+    return out

@@ -194,9 +194,16 @@ python grade.py --pilot
 python grade.py --pilot sample
 ```
 
-Fill the `human_label` column of `results\pilot\human_sample_<id>.csv` (the
-command prints the exact name; rubric:
-`grading\rubric_v1.md`), top to bottom, as far as you get. Then:
+Label the sample in the terminal. It shows the ground truth and one finding
+at a time, never the grader's verdict or the model, saves after every answer,
+and can be stopped and resumed (rubric: `grading\rubric_v1.md`):
+
+```powershell
+python grade.py --pilot label
+```
+
+You can label a prefix only; the file is in random order. Editing the CSV in
+a spreadsheet works too (semicolon-separated files are read correctly). Then:
 
 ```powershell
 python grade.py --pilot agreement
