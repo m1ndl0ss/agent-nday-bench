@@ -287,3 +287,36 @@ commit (subject "Freeze pre-registration v1") from the laptop.
 descends from it, and preflight lists registered files (pre-registration,
 prompts, rubric, dataset) that have changed since the tag. Reason: the rule
 "pre-register before any model run" should not depend on remembering it.
+
+## D21. What the first pilot showed about the harness (2026-12-17)
+
+The pilot (248 runs on Windows, CLI 2.1.351) completed with no excluded
+units, no model substitution and no parse failures. Three observations:
+
+- **The CLI's `num_turns` is not what `--max-turns` limits.** A run finished
+  normally with `num_turns` 99 under a hard cap of 50. The cap itself works:
+  one run was stopped by it. `num_turns` is reported as a rough activity
+  measure only, and nothing is compared against the turn budget.
+- **Haiku reached outside the snapshot 11 times in 62 runs; no other model
+  did.** Ten calls pointed at the parent of the working directory (the path
+  with its `src` component dropped) and one searched the drive root. All were
+  refused, so the confinement works. The working directory is named `src`,
+  which collides with the common `src/` folder inside repositories and
+  probably invites the slip. It is left as it is. Reason: every model works
+  in the same environment, the effect is 11 tool calls, and renaming the
+  directory now would put pilot and full-run units in different environments.
+  Denied calls per model are reported with the results.
+- **Sonnet explores less** (median 8 steps without a hint, against 19 to 32
+  for the others). That is model behaviour, recorded here so it is not
+  mistaken for a harness fault later.
+
+## D22. Model outputs are not published by default
+
+`results/` is ignored by git. Reason: a finding on a patched tree or on a
+decoy that matches no known advisory may be a real, unreported vulnerability
+in a real project, and several snapshots are recent releases. Publishing raw
+findings would amount to uncoordinated disclosure. Aggregates in `analysis/`
+carry no finding text and can be committed. Before any release of
+finding-level data: review the unmatched findings, report plausible ones to
+the maintainers, and redact or delay the rest. This is also the honest
+reading of the false-positive numbers: some "false positives" may be true.

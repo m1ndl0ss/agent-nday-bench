@@ -311,6 +311,12 @@ payload, and the prompts tell the models not to produce any. Snapshots of
 third-party source are downloaded to a local cache and never committed or
 executed.
 
+Model outputs are different. A finding on a patched tree or a decoy may
+describe a real vulnerability that nobody has reported. `results/` is
+therefore ignored by git. Publish the aggregates in `analysis/`, which contain
+no finding text; review individual findings before releasing them, and report
+plausible new ones to the project's maintainers first.
+
 ## Licence and attribution
 
 Code and original text: MIT. Advisory metadata comes from OSV and the GitHub

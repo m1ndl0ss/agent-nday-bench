@@ -60,6 +60,10 @@ def integrity(runs: list[dict[str, Any]]) -> dict[str, Any]:
         "cli_versions": sorted({str(r.get("cli_version")) for r in runs}),
         "run_digests": sorted({str(r.get("run_digest")) for r in runs}),
         "other_models_seen": sorted({m for r in runs for m in r.get("other_models", [])}),
+        "denied_tool_calls_by_model": {
+            m: sum(int(r.get("permission_denials") or 0) for r in runs if r["model_key"] == m)
+            for m in sorted({r["model_key"] for r in runs})
+        },
     }
 
 
@@ -612,6 +616,7 @@ def _write_hypotheses_md(
         f"- snapshot digest conflicts: {len(integ['snapshot_digest_conflicts'])}",
         f"- prompt conflicts: {len(integ['prompt_conflicts'])}",
         f"- CLI versions: {', '.join(integ['cli_versions'])}",
+        f"- denied tool calls by model (reads outside the snapshot): {integ['denied_tool_calls_by_model']}",
         f"- units excluded, by model and reason: {summary['exclusions_by_model_and_reason'] or 'none'}",
         "- phases: "
         + "; ".join(

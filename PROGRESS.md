@@ -1,12 +1,11 @@
 # Progress
 
-Status on 2026-12-16: M0 to M4 complete. No model has been run.
+Status on 2026-12-17: the pilot has been run and graded on the laptop (248
+runs, 196 graded). Open: hand-check of the 10 pilot ground truths, hand
+labels for the 81-finding sample, agreement, pilot analysis, then the full
+run. Tags `prereg-v1` and `prereg-v1-config` are on GitHub.
 
-**The `prereg-v1` tag is not on GitHub yet.** The build session could push
-the branch but not tags (the git transport and the GitHub API both refused).
-The registered commit is the one whose subject is "Freeze pre-registration
-v1". Tag it and push the tag from the laptop before changing anything
-(README step 3a). `run.py` refuses to call a model until the tag exists.
+`results/` is not committed (DECISIONS.md D22).
 
 ## Done
 

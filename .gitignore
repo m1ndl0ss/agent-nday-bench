@@ -12,6 +12,11 @@ venv/
 .cache/
 # scratch for dataset construction: OSV dumps, git cache, raw advisory text
 data/build/
+# Model outputs. Findings on patched trees and decoys can describe real,
+# unpatched vulnerabilities in real projects. They stay local until they have
+# been reviewed and, where warranted, reported to the maintainers. Aggregates
+# in analysis/ contain no finding text and are safe to commit.
+results/
 # local-only overrides
 config.local.yaml
 .env
