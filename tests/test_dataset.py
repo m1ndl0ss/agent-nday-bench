@@ -100,3 +100,28 @@ def test_semantic_checks_catch_bad_rows(entries):
         check_entry_semantics({**row, "functions_changed": ["not/in/files.py::f"]})
     with pytest.raises(DatasetError):
         check_entry_semantics({**row, "files_changed": ["../escape.py"]})
+
+
+def test_every_ground_truth_has_a_second_review_that_matches_what_is_shipped(entries):
+    records = {r["ghsa"]: r for r in rows_of("curation/verification.jsonl")}
+    assert {e.id for e in entries} <= set(records)
+    for e in entries:
+        rec = records[e.id]
+        assert rec["outcome"] in ("unchanged", "corrected") and rec["verdict"] in ("ok", "minor", "wrong")
+        # the reviewed text plus the recorded corrections is exactly what ships
+        shipped = {**rec["reviewed"], **rec["after_review"]}
+        for field in ("ground_truth_root_cause", "files_changed", "functions_changed", "residual_risk"):
+            assert shipped[field] == e.row[field], (e.id, field)
+        assert rec["q1_diff_fixes_advisory"]["answer"] == "yes"
+        assert rec["q4_flaw_gone_by_default"]["answer"] == "yes" or rec.get("resolution")
+        assert rec["verdict"] == "ok" or rec.get("resolution")
+        assert rec["mechanical"]["quoted_lines_found"] >= 1
+        assert rec["mechanical"]["quoted_lines_not_in_diff"] == []
+    removed = [r for g, r in records.items() if g not in {e.id for e in entries}]
+    assert all(r["outcome"] == "removed" and r["removed_reason"] for r in removed)
+
+
+def test_public_verification_record_carries_no_reviewer_free_text():
+    for rec in rows_of("curation/verification.jsonl"):
+        assert "problems" not in rec and not any(k.startswith("suggested_") for k in rec)
+        assert all(set(rec[q]) == {"answer"} for q in rec if q.startswith("q") and q[1:2].isdigit())

@@ -251,4 +251,88 @@ only those values and cost caps.
 
 ## 10. Amendments
 
-None.
+Sections 1 to 9 above are the registered text and are not edited. The
+harness compares them with the tagged version before every model run and
+refuses to start if they differ, or if a registered file has changed and no
+amendment is recorded here.
+
+### Amendment 1 (2026-12-18): ground truths corrected after a second review
+
+**Timing.** Made after the pilot runs and their first grading (248 units,
+2026-12-17), and before any analysis of the pilot, any human label and any
+unit of the full run. The changes were made in the build session, which has
+no access to model outputs. It had seen the run log (per unit: status, cost,
+number of findings), tool-call statistics and the tail of the grading log
+(unit ids with their labels), and no finding text. No change below was
+derived from those: each follows from a reviewer's reading of the fix
+commit and is recorded per entry in `data/curation/verification.md`.
+
+**What was done.** Every ground truth was checked again by an independent
+reviewer: an LLM instance that was given the ground truth as a claim to
+falsify, together with the advisory, the fix diff and read access to the
+code. Verdicts for the 62 registered entries: 47 ok, 13 minor, 2 wrong.
+
+**Changes to the dataset.**
+
+1. *One entry replaced.* GHSA-rvqx-wpfh-mfx7 is removed under the existing
+   exclusion `patched_tree_still_vulnerable`: its fix has no effect in the
+   default configuration, so its patched tree is not a valid control. It
+   was not a pilot entry and had not been run. The next accepted candidate
+   in the seeded order of the same period bin, GHSA-frq9-3hp2-xvxg, takes
+   its place and was reviewed in the same way. The dataset keeps 62
+   entries; quotas, caps and the pilot subset are unchanged. So 61 entries
+   are as selected before any model run, and one was selected after the
+   pilot by the registered procedure.
+2. *Twelve root-cause texts corrected*, four of them in the pilot subset
+   (GHSA-w832-v3c6-m6rg, GHSA-g5pg-73fc-hjwq, GHSA-7c85-87cp-mr6g,
+   GHSA-4jx9-2fwj-pg4j). Eleven are narrowed to the flaw the patch removes,
+   which is the definition of ground truth in this benchmark: the old
+   texts also covered weaknesses that the patch leaves in place, so a
+   correct finding about the unpatched part could have been scored as the
+   target. One is extended by a part of the flaw that the patch also
+   removes.
+3. *Three location lists corrected* (one function removed, two added), none
+   in the pilot subset. One of them changes a prompt: the file hint of
+   GHSA-7gfq-f96f-g85j now names one file instead of two. That entry had
+   not been run.
+4. *Six `residual_risk` flags added*, three of them in the pilot subset; 17
+   of 62 entries now carry the flag. Sensitivity analysis 2 uses the flags
+   as they are now.
+
+Nothing else changes: prompts, rubric, snapshots, models, outcomes,
+hypotheses, tests and exclusion rules are as registered. Sensitivity
+analysis 6 still covers 21 of 62 entries.
+
+**Consequences under the registered rules.**
+
+- *Regrading, and results both ways (section 5).* Units of an entry whose
+  ground truth changed are graded again, and a grade made against an
+  earlier ground truth is not used in the main analysis. The pilot's first
+  grades were made before the corrections, so the pilot report is produced
+  twice: with the current grades, and with each unit's first grade
+  (`analyze.py --pilot --first-grades`). Units outside the pilot subset
+  are graded once, against the corrected ground truth.
+- *Human sample (section 6).* The sample is drawn after regrading. No label
+  had been given before.
+
+**One registered rule is relaxed.** Section 2 says that pilot units count
+towards the full run only if no amendment is made between pilot and full
+run and the dataset digest is identical. This amendment changes the dataset
+file, so by that rule all 248 pilot units would be run again. Instead, a
+pilot unit is taken over if and only if, for that unit, the prompt that
+would be sent now hashes to the prompt that was sent, the snapshot that
+would be extracted now has the content digest that was recorded, and run
+settings and prompt files are unchanged. The harness checks this per unit.
+
+Reason: the rule exists so that the pilot cannot inform a change from which
+the reused units then benefit. Here nothing that any pilot unit was given
+has changed (commits, package roots and hints of the pilot entries are
+untouched), and running them again would cost about a sixth of the budget.
+Because this deviation was chosen after pilot results existed, two
+safeguards apply:
+
+- Every table and test of the full run is also reported on the 52 entries
+  outside the pilot subset, where no unit was taken over
+  (`analyze.py --full --without-pilot`).
+- `python go.py full --no-reuse` follows the registered rule to the letter
+  and remains available.

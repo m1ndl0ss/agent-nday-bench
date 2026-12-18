@@ -15,14 +15,18 @@ does it report one anyway?
 - **Static and safe**: models get Read, Grep and Glob only. Nothing is
   executed and no exploit is written, by the harness or by the models.
 - **Pre-registered**: see `PREREGISTRATION.md`, tag `prereg-v1`. The harness
-  refuses to call a model until that tag exists.
+  refuses to call a model until that tag exists, and refuses if the
+  registered text was edited instead of amended. One dated amendment so far:
+  ground-truth corrections after an independent second review of every entry.
 
-No model has been run yet. There are no results in this repository.
+Status: the pilot (10 entries) has been run. The full run has not. There are
+no results in this repository yet.
 
 | Read this | For |
 |---|---|
 | `PREREGISTRATION.md` | hypotheses, metrics, exclusions, analysis plan |
 | `data/DATASHEET.md` | how the dataset was built, counts, known biases |
+| `data/curation/verification.md` | second review of every ground truth: answers, corrections, quoted diff lines |
 | `DECISIONS.md` | design decisions and what a reviewer would attack |
 | `RELATED_WORK.md` | how this differs from CyberGym, CVE-Bench, eyeballvul and others |
 | `PROGRESS.md` | status and open questions |
@@ -63,6 +67,11 @@ python go.py full
 They stop only when they need you: to label at least 30 findings of the
 blind sample in the terminal, or when a usage limit interrupts the runs.
 The individual steps they chain are described below.
+
+Two extra reports are written when they apply (`PREREGISTRATION.md`,
+Amendment 1): `analysis/<run>-first-grades/` if units were graded again
+after a ground-truth correction, and `analysis/full-without-pilot/` if the
+full run took over units from the pilot.
 
 ## Run it on Windows, step by step
 
@@ -233,16 +242,21 @@ python analyze.py --pilot
 
 **11. The full run**
 
-If nothing was changed after the pilot, its units can be reused:
+Pilot units can be taken over instead of being run again:
 
 ```powershell
 python run.py --full --reuse-from pilot
 ```
 
-Otherwise record the change as an amendment in `PREREGISTRATION.md` and run
-`python run.py --full`. Then `python grade.py --full`,
-`python grade.py --full sample`, `python grade.py --full agreement` and
-`python analyze.py --full`.
+A unit is taken over only if the prompt and the snapshot it would get now
+are exactly what it got in the pilot, and run settings and prompt files are
+unchanged; everything else is run. Any change after the pilot needs an
+amendment in `PREREGISTRATION.md` (Amendment 1 explains this rule and why
+the full-run report is then also produced without the pilot entries).
+Leave `--reuse-from` out to run everything again. Then
+`python grade.py --full`, `python grade.py --full sample`,
+`python grade.py --full agreement`, `python analyze.py --full` and
+`python analyze.py --full --without-pilot`.
 
 Useful options: `--max-runs N`, `--max-cost USD`, `--models mythos,opus`,
 `--conditions no_hint`, `--name <run name>`.
@@ -317,6 +331,7 @@ reported separately.
 | `grading/` | rubric and grader prompts |
 | `ndaybench/` | harness, grader, metrics, charts |
 | `run.py`, `grade.py`, `analyze.py` | entry points |
+| `go.py` | one command per stage: chains the entry points and resumes |
 | `tools/dataset/` | dataset construction (OSV mining, screening, packets, build) |
 | `tests/` | tests, including an end-to-end run against a scripted stand-in CLI |
 | `results/`, `analysis/` | written by the entry points |
@@ -334,6 +349,13 @@ describe a real vulnerability that nobody has reported. `results/` is
 therefore ignored by git. Publish the aggregates in `analysis/`, which contain
 no finding text; review individual findings before releasing them, and report
 plausible new ones to the project's maintainers first.
+
+The same care applies to narrow patches. Some fixes leave related code
+unchanged (17 entries are flagged `residual_risk`). The dataset says what
+each ground truth covers, not where a patched tree is still weak, and the
+second reviewers' free text is not in this repository for that reason
+(`DECISIONS.md`, D24). Before publishing more detail about such an entry,
+check the project's current release and tell its maintainers first.
 
 ## Licence and attribution
 

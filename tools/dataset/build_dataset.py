@@ -239,7 +239,9 @@ def build_entry(
         "functions_changed": functions,
         "fix_source_files": sorted(c["path"] for c in fix["changes"] if c["kind"] == "source"),
         "advisory_summary": a["advisory_summary"],
-        "ground_truth_root_cause": edit.get("root_cause", a["root_cause"]),
+        "ground_truth_root_cause": " ".join(
+            t for t in (edit.get("root_cause", a["root_cause"]), edit.get("root_cause_append")) if t
+        ),
         "fix_summary": a["fix_summary"],
         "snapshot_source": {
             "type": "github_commit",

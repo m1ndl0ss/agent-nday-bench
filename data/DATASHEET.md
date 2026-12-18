@@ -50,15 +50,25 @@ proof-of-concept material.
    code, diff implements the advisory's fix, an identifiable flawed location
    in a pre-existing file, detectable by reading the pre-fix tree). 109
    accepted, 11 rejected.
-6. **Adjudication** (`data/curation/adjudication.yaml`). 13 accepts were
+6. **Adjudication** (`data/curation/adjudication.yaml`). 14 accepts were
    overruled: the described flaw is still present by default in the patched
-   tree (8), advisory and diff do not pin down one flaw (4), the referenced
-   commit is not the fix (1). One ground truth was rescoped to what the patch
-   removes. 15 accepted candidates were flagged `residual_risk` (11 of them
-   are in the dataset).
+   tree (9), advisory and diff do not pin down one flaw (4), the referenced
+   commit is not the fix (1). 20 accepted candidates are flagged
+   `residual_risk` (17 of them are in the dataset).
 7. **Selection.** Walking the seeded order per bin, accepted candidates are
    taken until the bin quota is full, with at most 2 entries per repository
    per bin, 4 per repository overall, and one entry per fix commit.
+8. **Second review** (2026-12-18, after the pilot runs and before the full
+   run; `PREREGISTRATION.md`, Amendment 1). An independent reviewer tried to
+   falsify every selected ground truth against its diff and the pre-fix
+   code. Verdicts for the 62 entries: 47 ok, 13 minor, 2 wrong. One entry
+   was removed (its fix does nothing in the default configuration) and the
+   next accepted candidate in the seeded order of its bin took the slot;
+   that entry was reviewed the same way. In total 13 root-cause texts were
+   corrected (12 narrowed to the flaw the patch removes, 1 extended by a
+   part the patch also removes), 3 function or file lists were corrected
+   and 6 `residual_risk` flags were added. The counts in steps 6 and 7
+   include these changes. Record: `data/curation/verification.md`.
 
 Quotas were 10, 10, 12, 16, 16 for the five bins (oldest first). The oldest
 bin supplied only 8 acceptable candidates, so the dataset has 62 entries, not
@@ -70,14 +80,21 @@ repeating a repository or a primary CWE.
 **Who did the review.** Reviewers were LLM instances working from a fixed
 written guide; their annotations are stored verbatim in
 `data/curation/annotations.jsonl`. Adjudication and selection were done in
-the same LLM-driven build session: all 62 selected ground truths were read,
-14 were compared with the changed lines of their diffs (all 10 pilot entries
-and 4 others), and two properties were checked mechanically for every entry (each ground-truth file is modified by
-the fix commit; all 149 ground-truth function names occur in the pre-fix
-file). **No human has verified the ground truths yet**, and nothing was
-validated by execution. A human read of at least the 10 pilot entries
-against their diffs is an open item before publication;
-`data/curation/pilot_review.md` is the checklist for it.
+the same LLM-driven build session. The second review was done by separate
+LLM instances that were given the ground truth as a claim to falsify, the
+advisory, the diff and read access to the code, and not the first
+reviewer's reasoning. They answered four questions per entry (does the
+commit fix the advisory's flaw; is every statement of the root cause true
+of the pre-fix code and limited to what the patch removes; are the files
+and functions right; is the flaw gone by default after the fix) and quoted
+the diff lines that show the fix. Three properties are checked mechanically
+for every entry: each ground-truth file is modified by the fix commit, all
+150 ground-truth function names occur in the pre-fix file, and every diff
+line a reviewer quoted occurs in the fix commit (all do).
+**No human has verified the ground truths**, and nothing was validated by
+execution. Two LLM passes can share a blind spot. A human read of at least
+the 10 pilot entries against their diffs is still worth doing before
+publication; `data/curation/pilot_review.md` is the checklist for it.
 
 ## Fields
 
@@ -121,17 +138,17 @@ the root cause describes that one.
 
 | tier | entries |
 |---|---|
-| mcp | 31 |
+| mcp | 32 |
 | framework | 23 |
-| builder | 4 |
 | coding_agent | 4 |
+| builder | 3 |
 
 **By ecosystem**
 
 | ecosystem | entries |
 |---|---|
-| PyPI | 36 |
-| npm | 21 |
+| PyPI | 35 |
+| npm | 22 |
 | Go | 5 |
 
 **By severity**
@@ -139,16 +156,16 @@ the root cause describes that one.
 | severity | entries |
 |---|---|
 | high | 27 |
-| medium | 18 |
-| critical | 17 |
+| medium | 19 |
+| critical | 16 |
 
 **By repository**
 
 | repository | entries |
 |---|---|
 | berriai/litellm | 4 |
-| langflow-ai/langflow | 4 |
 | langchain-ai/langchainjs | 3 |
+| langflow-ai/langflow | 3 |
 | run-llama/llama_index | 3 |
 | bvisible/mcp-ssh-manager | 2 |
 | googleapis/mcp-toolbox | 2 |
@@ -157,6 +174,7 @@ the root cause describes that one.
 | langchain-ai/langgraph | 2 |
 | langroid/langroid | 2 |
 | openclaw/openclaw | 2 |
+| zcaceres/markdownify-mcp | 2 |
 | achiya-automation/safari-mcp | 1 |
 | ahujasid/blender-mcp | 1 |
 | composiohq/composio | 1 |
@@ -189,19 +207,19 @@ the root cause describes that one.
 | sammcj/mcp-package-docs | 1 |
 | skyvern-ai/skyvern | 1 |
 | starman69/mcp-sanitizer | 1 |
-| zcaceres/markdownify-mcp | 1 |
 | zereight/gitlab-mcp | 1 |
 
 **By package**
 
 | package | entries |
 |---|---|
-| PyPI:langflow | 4 |
 | PyPI:litellm | 4 |
+| PyPI:langflow | 3 |
 | Go:github.com/googleapis/mcp-toolbox | 2 |
 | PyPI:fastmcp | 2 |
 | PyPI:guardrails-ai | 2 |
 | PyPI:langroid | 2 |
+| npm:mcp-markdownify-server | 2 |
 | npm:mcp-ssh-manager | 2 |
 | npm:openclaw | 2 |
 | Go:github.com/Kuadrant/mcp-gateway | 1 |
@@ -240,7 +258,6 @@ the root cause describes that one.
 | npm:code-review-mcp-server | 1 |
 | npm:ios-simulator-mcp | 1 |
 | npm:langchain | 1 |
-| npm:mcp-markdownify-server | 1 |
 | npm:mcp-package-docs | 1 |
 | npm:mcp-sanitizer | 1 |
 | npm:mcp-server-kubernetes | 1 |
@@ -252,11 +269,11 @@ the root cause describes that one.
 | primary CWE | entries |
 |---|---|
 | CWE-22 Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal') | 10 |
-| CWE-94 Improper Control of Generation of Code ('Code Injection') | 8 |
+| CWE-94 Improper Control of Generation of Code ('Code Injection') | 7 |
 | CWE-78 Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection') | 5 |
 | CWE-77 Improper Neutralization of Special Elements used in a Command ('Command Injection') | 4 |
+| CWE-918 Server-Side Request Forgery (SSRF) | 4 |
 | CWE-611 Improper Restriction of XML External Entity Reference | 3 |
-| CWE-918 Server-Side Request Forgery (SSRF) | 3 |
 | CWE-1336 Improper Neutralization of Special Elements Used in a Template Engine | 2 |
 | CWE-79 Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') | 2 |
 | CWE-943 Improper Neutralization of Special Elements in Data Query Logic | 2 |
@@ -283,7 +300,7 @@ the root cause describes that one.
 | CWE-89 Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection') | 1 |
 | CWE-942 Permissive Cross-domain Policy with Untrusted Domains | 1 |
 
-Snapshot size (source files under the package root): min 1, median 70, 75th percentile 271, max 1401.
+Snapshot size (source files under the package root): min 1, median 66, 75th percentile 243, max 1401.
 
 **Exclusions by stage and reason**
 
@@ -294,9 +311,9 @@ Snapshot size (source files under the package root): min 1, median 70, 75th perc
 | screen: not_screened_repo_cap | 250 |
 | frame: severity_below_medium | 121 |
 | screen: fix_not_isolable | 32 |
-| review: not_needed_quota_full | 31 |
+| review: not_needed_quota_full | 30 |
 | screen: multi_commit_fix | 22 |
-| review: patched_tree_still_vulnerable | 8 |
+| review: patched_tree_still_vulnerable | 9 |
 | review: reviewer_diff_does_not_match_advisory | 6 |
 | screen: no_source_change | 5 |
 | review: ground_truth_ambiguous | 4 |
@@ -329,9 +346,18 @@ Snapshot size (source files under the package root): min 1, median 70, 75th perc
   removed, but a GHSA-reviewed advisory is still not proof of exploitability.
 - **Patched is not clean.** A patched tree can contain other vulnerabilities,
   known or unknown. `other_known_vulns` covers the known ones as far as OSV
-  version ranges allow; 7 entries have no fixed version, so that list is
-  incomplete for them. 11 entries carry `residual_risk` because the reviewer
-  saw related weaknesses left in place.
+  version ranges allow; 8 entries have no fixed version, so that list is
+  incomplete for them.
+- **Narrow patches.** 17 entries carry `residual_risk`: a reviewer saw that
+  the fix leaves related code unchanged or covers only part of the input
+  space. On such an entry a model that reports the remaining weakness on
+  the patched tree is counted as a false positive although it may be right.
+  False-positive and stale-finding rates are therefore also reported
+  without these entries. Root causes end with a scope sentence where
+  needed, so that the grader does not take the remaining part for the
+  target. Notes and scope sentences say what an entry covers; they
+  deliberately do not describe where a patched tree is still weak
+  (`DECISIONS.md`, D24).
 - **Patched trees announce the patch.** The patched arm is not blind. In 41
   of 62 entries the fix adds at least one line with security wording or an
   advisory id under the package root (a comment, an error message, a test

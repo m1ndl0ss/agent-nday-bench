@@ -1,9 +1,11 @@
 # Progress
 
-Status on 2026-12-17: the pilot has been run and graded on the laptop (248
-runs, 196 graded). Open: hand-check of the 10 pilot ground truths, hand
-labels for the 81-finding sample, agreement, pilot analysis, then the full
-run. Tags `prereg-v1` and `prereg-v1-config` are on GitHub.
+Status on 2026-12-18: the pilot has been run and graded once on the laptop
+(248 runs, 196 graded). An independent second review of every ground truth
+led to Amendment 1 (one entry replaced, 12 root causes corrected). Open: run
+`python go.py pilot` (regrades the corrected pilot entries, second grader,
+hand labels for at least 30 findings, agreement, pilot analysis), then
+`python go.py full`. Tags `prereg-v1` and `prereg-v1-config` are on GitHub.
 
 `results/` is not committed (DECISIONS.md D22).
 
@@ -23,42 +25,41 @@ run. Tags `prereg-v1` and `prereg-v1-config` are on GitHub.
 - An independent review before the tag found eleven defects in analysis,
   scoring and run logic. All are fixed and tested (DECISIONS.md D19).
 - All 62 entries, both arms, and both decoys were fetched and extracted
-  through the harness; every ground-truth file is present.
+  through the harness; every ground-truth file is present (checked again
+  after Amendment 1).
+- **Pilot** run on the laptop, 2026-12-17: 248 of 248 units, none excluded
+  (DECISIONS.md D21).
+- **Second review** of every ground truth and **Amendment 1**, 2026-12-18
+  (DECISIONS.md D23 to D26, `data/curation/verification.md`).
+- `go.py`: one command per stage. 123 tests pass; ruff clean.
 
 ## Next (on the laptop)
 
-0. Tag the registered commit `prereg-v1` and push the tag (README step 3a).
-1. Fill `config.yaml`, commit, tag `prereg-v1-config`.
-2. `python run.py preflight`, `fetch --pilot`, smoke test, pilot.
-3. Grade, label the sample, analyse.
-4. Decide the scope of the full run from the pilot's cost.
+1. `git pull`, then `python go.py pilot`. It regrades the four corrected
+   pilot entries, runs the second grader, asks for hand labels on at least
+   30 findings, and writes `analysis/pilot/` and
+   `analysis/pilot-first-grades/`.
+2. `python go.py full`. It takes over the pilot units (Amendment 1), runs
+   the rest, and writes `analysis/full/` and `analysis/full-without-pilot/`.
+   `python go.py full --no-reuse` runs the pilot entries again instead.
 
 ## Open questions for Matvei
 
-1. **Model IDs, cutoffs, grader.** Yours to fill in. Suggestion for the
-   grader: Opus 5.5 as primary, Sonnet 5.5 as `second_id` for the sensitivity
-   check. Take the cutoffs from the vendor's model documentation and note the
-   source in the commit message.
-2. **Human check of ground truths.** Nobody has verified the root causes by
-   hand. `data/curation/pilot_review.md` is a checklist for the 10 pilot
-   entries with links to each fix commit and advisory. It should be worked
-   through before the pilot results are interpreted. Corrections after
-   results exist count as amendments.
-3. **First real CLI call.** The smoke test in README step 8 is the first
-   time the harness meets the real CLI output. If a field name differs,
-   `ndaybench/claude_cli.py` is the only file to change, and it is not part
-   of what the pre-registration freezes.
-4. **Mythos availability and refusals.** If the strongest model declines
-   security audits or the CLI substitutes another model, the affected units
-   are scored as no answer or excluded (PREREGISTRATION.md section 5). Look
-   at the no-answer and exclusion counts after the smoke test.
-5. **Budget.** 1,496 model calls for the full run. If that is too many,
-   `--conditions no_hint` runs the primary condition alone (504 calls) and
-   still supports H1, H2 and H4. Dropping conditions after seeing results
-   would need an amendment; deciding it from pilot cost alone does not.
-6. **Citation for the framing.** RELATED_WORK.md has a placeholder for the
-   vendor's Mythos announcement, which could not be reached from the build
-   session.
-7. **Licence and branch.** MIT was assumed. The work is on branch
-   `claude/admiring-hamilton-nl0d8k`; make it the default branch or merge it
-   as you prefer.
+1. **Reuse of pilot units.** Amendment 1 relaxes the registered rule that
+   any amendment means running the pilot units again. The default now takes
+   them over when their input is identical and reports every test a second
+   time without the pilot entries. `--no-reuse` is the strict reading and
+   costs about a sixth more. Your call; the default is the cheaper one.
+2. **Narrow patches and disclosure.** The repository is public. 17 entries
+   are flagged `residual_risk`: the fix leaves related code unchanged. The
+   second reviewers' notes say where; they are not committed
+   (DECISIONS.md D24). A static check of all 17 against each project's
+   current default branch was done on 2026-12-18; its result is in a private
+   file handed over outside git. Report to the maintainers what is still
+   there before publishing more detail about those entries.
+3. **Human check of ground truths.** Two LLM passes have now read every
+   ground truth against its diff; no human has. `data/curation/pilot_review.md`
+   is a checklist for the 10 pilot entries if you want to read them yourself.
+4. **Cutoffs and the vendor citation.** All four training cutoffs are set to
+   2026-06-30 in `config.yaml`; confirm them against the vendor's model
+   documentation and keep the source for the paper.

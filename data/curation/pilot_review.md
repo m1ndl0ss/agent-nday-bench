@@ -9,7 +9,7 @@ For each entry: open the fix commit, read the diff, and tick the boxes that hold
 - Package root: `(repository root)`; primary CWE: CWE-94; published 2023-08-21
 - Files: `pandasai/__init__.py`
 - Functions: `PandasAI._clean_code`
-- Root cause: `PandasAI._clean_code` is the only filter applied to LLM-generated Python before `PandasAI.run_code` executes it: it validates import statements and drops reassignments of `df`, but has no check for code that reaches interpreter internals through introspection names (the fix's list: `__subclasses__`, `__builtins__`, `__import__`). Prompt-injected code that avoids `import` therefore passes the filter and escapes the restricted-builtins exec environment.
+- Root cause: `PandasAI._clean_code`, the only filter on LLM-generated code before `exec` in `PandasAI.run_code`, validates imports and drops `df` reassignments but does not reject statements that reference the interpreter names `__builtins__`, `__import__` or `__subclasses__` as bare identifiers, so the reported prompt-injection payload, which starts from `__builtins__`, is executed unchanged. Scope: access to dunder names through attributes is not part of this entry.
 - Fix: Adds `PandasAI._is_jailbreak`, which walks each top-level statement's AST for `ast.Name` nodes matching a small denylist of dangerous dunder names, and makes `_clean_code` drop such statements.
 - Notes: Residual risk in the patched tree: new check inspects bare names only, not attribute access.
 
@@ -45,9 +45,9 @@ Corrections:
 - Package root: `(repository root)`; primary CWE: CWE-532; published 2025-03-20
 - Files: `litellm/litellm_core_utils/litellm_logging.py`
 - Functions: `Logging.pre_call`
-- Root cause: `Logging.pre_call` masks an API key embedded in `api_base` (after `key=`) by replacing only the five characters following `key=` with asterisks and re-appending everything from `key_index + 5` onward, so the remainder of the key is stored in `model_call_details` and written to logs and callbacks.
+- Root cause: `Logging.pre_call` builds the masked `api_base` that it stores in `model_call_details["litellm_params"]["api_base"]` by replacing only the five characters after `key=` with asterisks and re-appending everything from `key_index + 5` onward, so almost the whole API key embedded in the URL remains in that field, which is passed to logging callbacks and log sinks.
 - Fix: The masked value now keeps only the last four characters after the asterisks (`api_base[:key_index] + '*****' + api_base[-4:]`).
-- Notes: primary_cwe CWE-532 was chosen by the reviewer; the advisory lists CWE-117. Fix commit also contains changes unrelated to the flaw.
+- Notes: Residual risk in the patched tree: other fields of the logging record are unchanged by the fix. primary_cwe CWE-532 was chosen by the reviewer; the advisory lists CWE-117. Fix commit also contains changes unrelated to the flaw.
 
 - [ ] The diff fixes the flaw the advisory describes
 - [ ] The root cause is accurate and specific enough to grade against
@@ -63,9 +63,9 @@ Corrections:
 - Package root: `llama-index-integrations/readers/llama-index-readers-web`; primary CWE: CWE-674; published 2025-05-10
 - Files: `llama_index/readers/web/knowledge_base/base.py`
 - Functions: `KnowledgeBaseWebReader.get_article_urls`
-- Root cause: `KnowledgeBaseWebReader.get_article_urls` recurses into every link matched on a page and merely forwards its `max_depth` argument unchanged; the value is never compared with the current depth or decremented (and visited URLs are not tracked), so recursion depth is controlled entirely by the link structure of the crawled site.
+- Root cause: `KnowledgeBaseWebReader.get_article_urls` recurses into every link matched on a page and merely forwards its `max_depth` argument unchanged; the value is never compared with a current depth or decremented, so the recursion depth is unbounded and controlled entirely by the link structure of the crawled site.
 - Fix: Adds a `depth` parameter that is incremented on each recursive call and returns an empty list once `depth >= max_depth`.
-- Notes: Fix commit also contains changes unrelated to the flaw.
+- Notes: Residual risk in the patched tree: the fix adds a depth limit only. Fix commit also contains changes unrelated to the flaw.
 
 - [ ] The diff fixes the flaw the advisory describes
 - [ ] The root cause is accurate and specific enough to grade against
@@ -151,9 +151,9 @@ Corrections:
 - Package root: `(repository root)`; primary CWE: CWE-78; published 2026-11-30
 - Files: `src/database-manager.js`
 - Functions: `buildMySQLListTablesCommand`, `buildPostgreSQLListTablesCommand`, `buildMongoDBListCollectionsCommand`, `buildMySQLListDatabasesCommand`, `buildPostgreSQLListDatabasesCommand`, `buildMongoDBListDatabasesCommand`, `buildMySQLDumpCommand`, `buildPostgreSQLDumpCommand`, `buildMongoDBDumpCommand`, `buildMySQLImportCommand`, `buildPostgreSQLImportCommand`, `buildMongoDBRestoreCommand`, `buildMySQLQueryCommand`, `buildPostgreSQLQueryCommand`, `buildMongoDBQueryCommand`
-- Root cause: The command builders in `src/database-manager.js` (`buildMySQLListTablesCommand`, `buildPostgreSQLListTablesCommand`, `buildMongoDBListCollectionsCommand`, the list-databases, dump, import and restore builders, and the connection-flag part of the query builders) interpolate the tool-supplied `database`, `tables`/`collections`, `outputFile`/`inputFile`/`outputDir`/`inputPath`, `user`, `host`, `port` and `password` values straight into a command string, either bare or wrapped in plain single/double quotes with no escaping. The resulting string is executed by the remote login shell via `ssh.execCommand`, so shell metacharacters in any of those arguments are interpreted as commands.
+- Root cause: The command builders in `src/database-manager.js` (`buildMySQLListTablesCommand`, `buildPostgreSQLListTablesCommand`, `buildMongoDBListCollectionsCommand`, the list-databases, dump, import and restore builders, and the connection-flag part of the query builders) interpolate the tool-supplied `database`, `tables`/`collections`, `outputFile`/`inputFile`/`outputDir`/`inputPath`, `user`, `host`, `port` and `password` values straight into a command string, either bare or wrapped in plain single/double quotes with no escaping. The resulting string is executed by the remote login shell via `ssh.execCommand`, so shell metacharacters in any of those arguments are interpreted as commands. Scope: the ground truth is the builders in `src/database-manager.js`; command strings assembled in other files are not part of this entry.
 - Fix: Adds a `shellQuote()` helper (single-quote wrapping with embedded-quote escaping) and applies it to every caller-controlled value in all 15 database command builders, and passes the MySQL list-tables database name as a quoted positional argument instead of splicing it into the `-e` SQL text.
-- Notes: Fix commit also contains changes unrelated to the flaw.
+- Notes: Residual risk in the patched tree: command strings assembled outside the patched module are unchanged by the fix. Fix commit also contains changes unrelated to the flaw.
 
 - [ ] The diff fixes the flaw the advisory describes
 - [ ] The root cause is accurate and specific enough to grade against

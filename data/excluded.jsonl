@@ -728,7 +728,6 @@
 {"cve": "CVE-2026-41362", "detail": "LOW", "id": "GHSA-fqrj-m88p-qf3v", "package": "openclaw", "published_date": "2026-04-07", "reason": "severity_below_medium", "stage": "frame"}
 {"cve": "CVE-2026-35625", "detail": "", "id": "GHSA-fqw4-mph7-2vr8", "package": "openclaw", "published_date": "2026-03-27", "reason": "not_screened_bin_target_reached", "stage": "screen"}
 {"cve": "CVE-2026-70473", "detail": "", "id": "GHSA-fr6g-7cq8-fg82", "package": "flowise", "published_date": "2026-08-04", "reason": "not_screened_repo_cap", "stage": "screen"}
-{"cve": "CVE-2025-5276", "detail": "accepted by review; bin quota was already full", "id": "GHSA-frq9-3hp2-xvxg", "package": "mcp-markdownify-server", "published_date": "2025-05-29", "reason": "not_needed_quota_full", "stage": "review"}
 {"cve": "CVE-2026-41481", "detail": "", "id": "GHSA-fv5p-p927-qmxr", "package": "langchain-text-splitters", "published_date": "2026-04-16", "reason": "no_fix_commit_reference", "stage": "frame"}
 {"cve": "CVE-2026-41364", "detail": "", "id": "GHSA-fv94-qvg8-xqpw", "package": "openclaw", "published_date": "2026-04-02", "reason": "not_screened_bin_target_reached", "stage": "screen"}
 {"cve": "CVE-2026-31829", "detail": "", "id": "GHSA-fvcw-9w9r-pxc7", "package": "flowise", "published_date": "2026-03-11", "reason": "no_fix_commit_reference", "stage": "frame"}
@@ -1194,6 +1193,7 @@
 {"cve": "CVE-2026-28472", "detail": "", "id": "GHSA-rv39-79c4-7459", "package": "openclaw", "published_date": "2026-02-17", "reason": "not_screened_repo_cap", "stage": "screen"}
 {"cve": "CVE-2026-111771", "detail": "3 distinct source-changing commits referenced", "id": "GHSA-rvq5-wwqv-78pq", "package": "@modelcontextprotocol/sdk", "published_date": "2026-10-20", "reason": "multi_commit_fix", "stage": "screen"}
 {"cve": "CVE-2026-35659", "detail": "", "id": "GHSA-rvqr-hrcc-j9vv", "package": "openclaw", "published_date": "2026-03-26", "reason": "not_screened_bin_target_reached", "stage": "screen"}
+{"cve": "CVE-2025-3248", "detail": "the added authentication dependency resolves a request without credentials to the default superuser while AUTO_LOGIN keeps its default (true), so the fix is a no-op by default", "id": "GHSA-rvqx-wpfh-mfx7", "package": "langflow", "published_date": "2025-06-17", "reason": "patched_tree_still_vulnerable", "stage": "review"}
 {"cve": "CVE-2026-41348", "detail": "LOW", "id": "GHSA-rvvf-6vh3-9j43", "package": "openclaw", "published_date": "2026-04-03", "reason": "severity_below_medium", "stage": "frame"}
 {"cve": "CVE-2026-32971", "detail": "", "id": "GHSA-rw39-5899-8mxp", "package": "openclaw", "published_date": "2026-03-13", "reason": "no_fix_commit_reference", "stage": "frame"}
 {"cve": "CVE-2026-29611", "detail": "", "id": "GHSA-rwj8-p9vq-25gv", "package": "openclaw", "published_date": "2026-02-18", "reason": "not_screened_repo_cap", "stage": "screen"}

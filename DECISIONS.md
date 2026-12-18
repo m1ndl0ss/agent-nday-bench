@@ -320,3 +320,114 @@ carry no finding text and can be committed. Before any release of
 finding-level data: review the unmatched findings, report plausible ones to
 the maintainers, and redact or delay the rest. This is also the honest
 reading of the false-positive numbers: some "false positives" may be true.
+
+## D23. Second review of every ground truth (2026-12-18)
+
+After the pilot and before the full run, every ground truth was given to an
+independent LLM reviewer as a claim to falsify against the fix diff and the
+pre-fix code. Four questions per entry: does the commit fix the advisory's
+flaw; is every statement of the root cause true of the pre-fix code and
+limited to what the patch removes; are files and functions right; is the
+flaw gone by default after the fix. Reviewers quote the diff lines that show
+the fix, and a script checks that each quoted line occurs in the fix commit
+(all do). Result for the 62 registered entries: 47 ok, 13 minor, 2 wrong.
+What changed is in `PREREGISTRATION.md`, Amendment 1, and per entry in
+`data/curation/verification.md`.
+
+Rules followed, so that the corrections cannot be bent towards a result:
+
+- **The second review corrects errors of fact and of scope. It does not
+  reopen judgement calls made on the same facts before registration.** One
+  entry was removed because the reviewer found something the first pass had
+  missed: the fix does nothing under default settings. One pilot entry
+  whose patch stops only the reported form of the attack stays, because
+  that was known and recorded as `residual_risk` when it was accepted; only
+  its text was narrowed.
+- **The replacement comes from the seeded walk**, not from a choice: the
+  next accepted candidate of the same bin. Its patch is narrow too, and it
+  enters with the flag its first review gave it.
+- **The reviewer's wording is used** for corrected root causes, shortened
+  only where D24 applies.
+- **Scope goes into the root cause text.** The grader sees root cause,
+  files and functions, and not `notes` or `residual_risk`. Where a patch
+  leaves related code unchanged, the root cause ends with a sentence that
+  says what the entry covers.
+
+The corrections were made without access to model outputs. The most common
+defect by far was scope: a root cause that also described something the
+patch leaves in place, which would have turned a correct finding on the
+patched tree into a "stale" one. This is still a second LLM pass, not a
+human review.
+
+## D24. Public files say what a ground truth covers, not where a patched tree is weak
+
+The repository is public. The second reviewers' notes often say where a
+patched tree is still weak after its fix: an unchanged sibling function, an
+input form the new check does not cover. For an old release that is history.
+For a current one it can be an unreported weakness in a live project, and
+publishing it here would be uncoordinated disclosure (the same concern as
+D22, from the curation side).
+
+Therefore: scope sentences and `residual_risk` notes added from now on name
+what is in scope ("command strings assembled in other files are not part of
+this entry") and do not describe the remaining weakness. The public
+verification record holds the reviewed text, the four answers, the
+corrections and the quoted diff lines, and leaves out the reviewers' free
+text. The full record is kept outside git.
+
+Cost: a reader cannot audit the reviewers' reasoning from the public record
+alone. It can be shared with the maintainers concerned and released once the
+`residual_risk` entries have been checked against each project's current
+release. Notes written before this decision are left as they are. That
+check, and reports to maintainers where a weakness is still there, are open
+before the paper.
+
+## D25. Corrections under a started run: what is reused, what is regraded
+
+Three mechanisms changed with Amendment 1.
+
+- **Input identity is checked per unit, not per dataset file.** The plan of
+  a run stores the digest of the dataset file. A corrected root cause
+  changes that digest and no model input. A started run now continues, and
+  pilot units are taken over by the full run, only for units whose rendered
+  prompt hashes to the recorded one and whose snapshot has the recorded
+  content digest. Anything else is refused or run again. This replaces the
+  registered rule "any amendment means the pilot units are run again"; the
+  amendment says why, and the full-run report is also produced without the
+  pilot entries (`analyze.py --full --without-pilot`).
+- **A grade made against an earlier ground truth is never used.** The
+  analysis treats such a unit as ungraded until `grade.py` has graded it
+  again. First grades stay in `grades.jsonl`, and `analyze.py
+  --first-grades` produces the report with them, which is how "results both
+  ways" is delivered for the pilot.
+- **The registered text is checked, not trusted.** Before a model run the
+  harness compares everything above "## 10. Amendments" with the tagged
+  version, and refuses if it differs or if a registered file changed
+  without an amendment on record.
+
+## D26. Review of the amendment code before it was pushed (2026-12-18)
+
+As before the tag (D19), the new code was given to an independent reviewer
+with the instruction to find ways in which wrong data could enter results or
+the real workflow could be blocked. Nine findings, all fixed with tests:
+
+- The report without the pilot entries still counted units taken over from
+  the pilot: all decoy runs, and pilot-entry units in the no-answer and
+  exclusion counts. It now drops every reused unit and every unit of a pilot
+  entry before anything is counted; decoys show as not available there.
+- A failing extra report was followed by "DONE".
+- The human sample recognised a corrected ground truth by its root-cause
+  text only. It now stores the digest of everything the grader is shown, so
+  a corrected function list also makes a row stale. Stale rows are not
+  offered for labelling and do not count towards the minimum.
+- The amendment gate refused a pre-registration file saved with a byte-order
+  mark, and passed silently when the comparison could not be made. The
+  first is ignored now and the second is a refusal.
+- The sample was drawn again on every call until a first label existed,
+  which would have lost notes. It is drawn again only if grades are newer.
+- An empty subset crashed the analysis; a snapshot that could not be
+  re-extracted was reported as a changed dataset; a run whose plan file was
+  missing was continued without any check.
+- Two tests passed for the wrong reason (the dataset file never changed in
+  the reuse test; the without-pilot test had no reused units). Both were
+  rewritten and checked by breaking the code on purpose.
