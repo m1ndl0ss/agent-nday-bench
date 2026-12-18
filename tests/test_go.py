@@ -15,7 +15,19 @@ from tests.conftest import load_config_from_raw
 class Stage:
     """Scripted stand-ins for run.py, grade.py and analyze.py."""
 
-    def __init__(self, monkeypatch, tmp_path, run_code=EXIT_DONE, labelled=40, kappa=0.8, blockers=()):
+    def __init__(
+        self,
+        monkeypatch,
+        tmp_path,
+        run_code=EXIT_DONE,
+        labelled=40,
+        kappa=0.8,
+        blockers=(),
+        regraded=(),
+        reused=0,
+        analyze_codes=None,
+        outdated=False,
+    ):
         self.calls: list[list[str]] = []
         self.labelled = labelled
         self.dir = tmp_path
@@ -32,7 +44,7 @@ class Stage:
 
         def analyze_main(argv):
             self.calls.append(["analyze.py", *argv])
-            return 0
+            return (analyze_codes or {}).get(" ".join(argv[1:]), 0)
 
         class FakeRunner:
             def __init__(self, *_a, **_k):
@@ -45,14 +57,21 @@ class Stage:
             def __init__(self, _name):
                 self.dir = tmp_path
 
+            grades_path = tmp_path / "grades.jsonl"
+
+            def runs(self):
+                return [{"unit_id": f"u{i}", "reused_from": "pilot"} for i in range(reused)] + [{"unit_id": "new"}]
+
         monkeypatch.setattr(go.cli, "main", cli_main)
         monkeypatch.setattr(go.grade, "main", grade_main)
         monkeypatch.setattr(go.analyze, "main", analyze_main)
         monkeypatch.setattr(go, "Runner", FakeRunner)
         monkeypatch.setattr(go, "RunStore", FakeStore)
         monkeypatch.setattr(go, "load_grades", lambda *_a, **_k: {"u": []})
+        monkeypatch.setattr(go, "regraded_units", lambda *_a, **_k: set(regraded))
         monkeypatch.setattr(go, "sample_path", lambda *_a: tmp_path / "human_sample_abcd1234.csv")
         monkeypatch.setattr(go, "labelled_count", lambda *_a: (self.labelled, 81))
+        monkeypatch.setattr(go, "sample_is_outdated", lambda *_a: outdated)
         (tmp_path / "human_sample_abcd1234.csv").write_text("sample_id\n")
 
     def names(self):
@@ -106,13 +125,80 @@ def test_low_agreement_blocks_the_analysis(monkeypatch, tmp_path, capsys):
 
 
 def test_changed_settings_refuse_silent_rerun_of_the_pilot(monkeypatch, tmp_path, capsys):
-    st = Stage(monkeypatch, tmp_path, blockers=("dataset_digest",))
+    st = Stage(monkeypatch, tmp_path, blockers=("prompts_digest",))
     assert go.main(["full"]) == 4
     assert not any(c.startswith("run.py run") for c in st.names())
-    assert "dataset_digest" in capsys.readouterr().out
-    st = Stage(monkeypatch, tmp_path, blockers=("dataset_digest",))
+    assert "prompts_digest" in capsys.readouterr().out
+    # running everything again is the way out, and then nothing is taken over
+    st = Stage(monkeypatch, tmp_path, blockers=("prompts_digest",))
     assert go.main(["full", "--no-reuse"]) == 0
     assert "run.py run --full" in st.names()
+
+
+def test_a_ground_truth_correction_gives_both_reports(monkeypatch, tmp_path):
+    st = Stage(monkeypatch, tmp_path, regraded=("unit-1",))
+    assert go.main(["pilot"]) == 0
+    assert st.names()[-2:] == ["analyze.py --pilot", "analyze.py --pilot --first-grades"]
+
+
+def test_reused_pilot_units_give_a_report_without_the_pilot_entries(monkeypatch, tmp_path):
+    st = Stage(monkeypatch, tmp_path, reused=3)
+    assert go.main(["full"]) == 0
+    assert st.names()[-2:] == ["analyze.py --full", "analyze.py --full --without-pilot"]
+    st = Stage(monkeypatch, tmp_path, reused=3)
+    assert go.main(["pilot"]) == 0  # the pilot stage itself never reuses
+    assert st.names()[-1] == "analyze.py --pilot"
+
+
+@pytest.mark.parametrize(
+    ("stage", "kwargs", "failing"),
+    [("pilot", {"regraded": ("u",)}, "--first-grades"), ("full", {"reused": 2}, "--without-pilot")],
+)
+def test_a_failing_extra_report_is_not_reported_as_done(monkeypatch, tmp_path, capsys, stage, kwargs, failing):
+    Stage(monkeypatch, tmp_path, analyze_codes={failing: 4}, **kwargs)
+    assert go.main([stage]) == 4
+    assert "DONE" not in capsys.readouterr().out
+
+
+def test_the_sample_is_drawn_once_and_then_left_alone(monkeypatch, tmp_path):
+    monkeypatch.setattr(go.sys.stdin, "isatty", lambda: False, raising=False)
+    # nothing labelled, grades newer than the sample: it is drawn
+    st = Stage(monkeypatch, tmp_path, labelled=0, outdated=True)
+    assert go.main(["pilot"]) == 5
+    assert "grade.py --pilot sample --force" in st.names()
+    # nothing labelled yet, but the sample is current: notes typed into it must survive
+    st = Stage(monkeypatch, tmp_path, labelled=0, outdated=False)
+    assert go.main(["pilot"]) == 5
+    assert not any("sample" in c for c in st.names())
+    # labels exist: never redrawn, whatever happened to the grades
+    st = Stage(monkeypatch, tmp_path, labelled=12, outdated=True)
+    assert go.main(["pilot"]) == 5
+    assert not any("sample" in c for c in st.names())
+
+
+def test_a_locked_sample_file_gives_a_message_not_a_traceback(monkeypatch, tmp_path, capsys):
+    Stage(monkeypatch, tmp_path)
+
+    def locked(*_a):
+        raise PermissionError("human_sample.csv is used by another process")
+
+    monkeypatch.setattr(go, "labelled_count", locked)
+    assert go.main(["pilot"]) == 4
+    assert "close it" in capsys.readouterr().out
+
+
+def test_sample_is_outdated_compares_file_times(tmp_path):
+    import os
+
+    sample, grades = tmp_path / "sample.csv", tmp_path / "grades.jsonl"
+    assert go.sample_is_outdated(sample, grades)  # no sample yet
+    sample.write_text("x")
+    assert not go.sample_is_outdated(sample, grades)  # nothing graded since
+    grades.write_text("y")
+    os.utime(sample, (1_000_000, 1_000_000))
+    assert go.sample_is_outdated(sample, grades)
+    os.utime(grades, (999_999, 999_999))
+    assert not go.sample_is_outdated(sample, grades)
 
 
 def test_grader_to_grader_agreement(synth):

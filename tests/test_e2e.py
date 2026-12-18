@@ -64,7 +64,7 @@ def test_run_resume_grade_analyse(synth, tmp_path, monkeypatch, capsys):
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    agr = agreement(cfg, store)
+    agr = agreement(cfg, store, targets=targets)
     # hand labels are never overwritten by a second export
     import pytest
 
@@ -229,6 +229,21 @@ def test_tests_needing_an_unfinished_condition_are_not_run(synth, tmp_path):
     text = (tmp_path / "out" / "hypotheses.md").read_text()
     assert "not run: condition file_hint is not run" in text
 
+    # the same analysis on the entries outside the pilot subset only
+    import copy
+
+    from tests.conftest import to_target
+
+    mixed = []
+    for i, e in enumerate(synth["entries"]):
+        row = copy.deepcopy(e.row)
+        row["pilot"] = i < 4
+        mixed.append(to_target(row))
+    rest = analyse(cfg, store, tmp_path / "rest", "non_pilot", mixed)
+    assert rest["summary"]["subset"] == "non_pilot" and rest["summary"]["n_entries"] == len(mixed) - 4
+    assert {r["n_entries"] for r in rest["table"] if r["condition"] == "no_hint"} == {len(mixed) - 4}
+    assert "estimate" in rest["hypotheses"]["H1"]
+
 
 def test_a_flag_the_cli_rejects_stops_at_once_without_retries(synth):
     import copy
@@ -259,3 +274,165 @@ def test_raw_records_do_not_contain_local_paths(synth):
     store = RunStore("pilot", synth["results"])
     raw = json.loads(next(store.raw_dir.glob("*.json")).read_text())
     assert not any("/" in c or "\\" in c for c in raw["command"]), raw["command"]
+
+
+def test_reuse_follows_what_the_model_saw_not_the_dataset_file(synth, monkeypatch):
+    """A grader-only correction keeps runs; a changed hint or snapshot discards exactly the affected units."""
+    import copy
+
+    from ndaybench import runner as runner_mod
+    from tests.conftest import to_target, write_archive
+
+    data = synth["results"].parent / "data"
+    data.mkdir()
+    (data / "cves.jsonl").write_text("as it was for the pilot\n", encoding="utf-8")
+    monkeypatch.setattr(runner_mod, "DATA_DIR", data)
+    assert runner(synth, max_runs=10_000).run() == EXIT_DONE
+    n_units = len(RunStore("pilot", synth["results"]).runs())
+    victim = synth["entries"][0]
+    # from here on the dataset file is a different one: reuse must not depend on its digest
+    (data / "cves.jsonl").write_text("corrected after the pilot\n", encoding="utf-8")
+    pilot_plan = json.loads(RunStore("pilot", synth["results"]).plan_path.read_text(encoding="utf-8"))
+    assert runner(synth, name="probe").meta()["dataset_digest"] != pilot_plan["dataset_digest"]
+
+    # 1. a correction to the root-cause text: nothing a model sees changes, everything is reused
+    row = copy.deepcopy(victim.row)
+    row["ground_truth_root_cause"] += " Corrected wording after a second review."
+    edited = dict(synth, entries=[to_target(row), *synth["entries"][1:]])
+    assert runner(edited, name="a", reuse_from="pilot", max_runs=0).run() == EXIT_DONE
+    assert len(RunStore("a", synth["results"]).runs()) == n_units
+
+    # 2. a changed ground-truth file changes the file hint: only that entry's file_hint units are run again
+    row = copy.deepcopy(victim.row)
+    row["files_changed"] = ["pkg/other0.py"]
+    row["functions_changed"] = ["pkg/other0.py::helper0"]
+    hinted = dict(synth, entries=[to_target(row), *synth["entries"][1:]])
+    assert runner(hinted, name="b", reuse_from="pilot", max_runs=0).run() == EXIT_CAP
+    kept = RunStore("b", synth["results"]).runs()
+    n_models = len(synth["cfg"].models)
+    assert len(kept) == n_units - 2 * n_models
+    assert not any(r["target_id"] == victim.id and r["condition"] == "file_hint" for r in kept)
+
+    # 3. different snapshot content for one arm: every unit of that arm is run again
+    write_archive(
+        synth["cfg"].snapshots["cache_dir"] and __import__("pathlib").Path(synth["cfg"].snapshots["cache_dir"]),
+        victim.repo_slug,
+        victim.commits["fixed"],
+        victim.id + "-changed",
+        False,
+    )
+    assert runner(synth, name="c", reuse_from="pilot", max_runs=0).run() == EXIT_CAP
+    kept = RunStore("c", synth["results"]).runs()
+    assert len(kept) == n_units - 3 * n_models
+    assert not any(r["target_id"] == victim.id and r["arm"] == "fixed" for r in kept)
+
+
+def test_a_run_continues_after_a_grader_only_dataset_correction(synth, tmp_path, monkeypatch, capsys):
+    """The dataset file may change under a started run only if no finished unit saw anything different."""
+    import copy
+    from pathlib import Path
+
+    from ndaybench import runner as runner_mod
+    from tests.conftest import to_target, write_archive
+
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "cves.jsonl").write_text("as registered\n", encoding="utf-8")
+    (data / "decoys.jsonl").write_text("decoys\n", encoding="utf-8")
+    monkeypatch.setattr(runner_mod, "DATA_DIR", data)
+    assert runner(synth, max_runs=8).run() == EXIT_CAP
+    store = RunStore("pilot", synth["results"])
+    finished = store.runs()
+    first_digest = json.loads(store.plan_path.read_text(encoding="utf-8"))["dataset_digest"]
+
+    # 1. corrected root cause: the file digest changes, nothing a model was given does
+    (data / "cves.jsonl").write_text("root cause corrected\n", encoding="utf-8")
+    victim = next(e for e in synth["entries"] if e.id == finished[0]["target_id"])
+    row = copy.deepcopy(victim.row)
+    row["ground_truth_root_cause"] += " Corrected wording after a second review."
+    edited = dict(synth, entries=[to_target(row) if e.id == victim.id else e for e in synth["entries"]])
+    assert runner(edited, max_runs=0).run() == EXIT_CAP  # went on to the cap check: not refused
+    plan = json.loads(store.plan_path.read_text(encoding="utf-8"))
+    assert plan["dataset_digest"] != first_digest and plan["dataset_digest_history"] == [first_digest]
+    assert len(plan["units"]) == len(runner(synth).units)
+    events = [e["event"] for e in read_jsonl(store.events_path)]
+    assert "dataset_changed_inputs_identical" in events
+    assert "finished units were given exactly the prompt and snapshot" in capsys.readouterr().out
+    assert len(store.runs()) == len(finished)
+
+    # 2. a change that a finished unit would have seen is refused
+    (data / "cves.jsonl").write_text("snapshot changed\n", encoding="utf-8")
+    arm = finished[0]["arm"]
+    write_archive(
+        Path(synth["cfg"].snapshots["cache_dir"]), victim.repo_slug, victim.commits[arm], "other content", False
+    )
+    assert runner(edited, max_runs=0).run() == EXIT_CONFIG
+    assert "dataset_changed_inputs_differ" in [e["event"] for e in read_jsonl(store.events_path)]
+    assert "snapshot changed" in capsys.readouterr().err
+
+    # 3. a snapshot that cannot be rebuilt right now is a reason to try again, not a changed dataset
+    def broken(*_a, **_k):
+        raise snap.SnapshotError("network down")
+
+    import ndaybench.snapshots as snap
+
+    monkeypatch.setattr(snap, "fetch_archive", broken)
+    n_events = len(read_jsonl(store.events_path))
+    assert runner(edited, max_runs=0).run() == EXIT_INFRA
+    err = capsys.readouterr().err
+    assert "Run the same command again" in err and "--accept-config-change" not in err
+    assert len(read_jsonl(store.events_path)) == n_events  # nothing recorded, nothing changed
+    monkeypatch.undo()
+
+    # 4. finished units without the plan they were made under are not adopted
+    store.plan_path.unlink()
+    assert runner(synth, max_runs=0).run() == EXIT_CONFIG
+    assert "is missing although this run has finished units" in capsys.readouterr().err
+
+
+def test_report_without_the_pilot_holds_no_unit_taken_over(synth, tmp_path):
+    """Full run that takes over the pilot: the second report must not contain one reused unit."""
+    import copy
+
+    import pytest
+
+    from tests.conftest import to_target
+
+    cfg = synth["cfg"]
+    mixed = []
+    for i, e in enumerate(synth["entries"]):
+        row = copy.deepcopy(e.row)
+        row["pilot"] = i < 4
+        mixed.append(to_target(row))
+    world = dict(synth, entries=mixed)
+    targets = {t.id: t for t in mixed}
+
+    def make(profile, **opts):
+        opts = RunOptions(profile=profile, conditions=["no_hint"], **opts)
+        return Runner(cfg, opts, mixed, synth["decoys"], synth["results"])
+
+    assert make("pilot").run() == EXIT_DONE
+    assert make("full", reuse_from="pilot").run() == EXIT_DONE
+    store = RunStore("full", world["results"])
+    runs = store.runs()
+    n_models = len(cfg.models)
+    reused = [r for r in runs if r.get("reused_from")]
+    assert len(reused) == (4 * 2 + 1) * n_models  # four pilot entries on two arms, and the decoy
+    assert any(r["kind"] == "decoy" for r in reused)
+    assert grade_run(cfg, store, targets=targets) == 0
+
+    whole = analyse(cfg, store, tmp_path / "whole", "all", mixed)
+    rest = analyse(cfg, store, tmp_path / "rest", "non_pilot", mixed)
+    assert whole["summary"]["units_total"] == len(runs)
+    assert rest["summary"]["units_total"] == len(runs) - len(reused)
+    assert rest["summary"]["n_entries"] == 8 and rest["summary"]["units_reused_from_another_run"] == len(reused)
+    for row in rest["table"]:
+        assert row["n_entries"] == 8
+        assert row["findings_per_decoy"] is None and row["decoy_runs"] == 0  # the decoy runs were taken over
+    assert all(r["decoy_runs"] == 1 for r in whole["table"])
+    counts = rest["tables"].counts
+    assert sum(c["units"] for c in counts.values()) == len(runs) - len(reused)
+
+    # a subset without entries is an error with a message, not a crash
+    with pytest.raises(ValueError, match="no entries in subset"):
+        analyse(cfg, store, tmp_path / "none", "non_pilot", [t for t in mixed if t.row["pilot"]])

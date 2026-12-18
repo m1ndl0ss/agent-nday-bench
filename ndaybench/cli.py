@@ -94,12 +94,18 @@ def cmd_run(cfg: Config, args: argparse.Namespace) -> int:
             return 4
         if tag.state == "no_git":
             print(f"warning: cannot verify the '{prereg.TAG}' tag (no git repository here)", file=sys.stderr)
-        elif tag.changed:
-            print(
-                f"note: changed since {prereg.TAG}: {', '.join(tag.changed)}. "
-                "Each change needs a dated amendment in PREREGISTRATION.md.",
-                file=sys.stderr,
-            )
+        else:
+            amend = prereg.amendment_state()
+            refusal = prereg.gate_message(tag, amend)
+            if refusal:
+                print(refusal, file=sys.stderr)
+                return 4
+            if tag.changed:
+                print(
+                    f"note: changed since {prereg.TAG}: {', '.join(tag.changed)}. "
+                    f"Amendments on record: {'; '.join(amend.titles) or 'none'}.",
+                    file=sys.stderr,
+                )
     return Runner(cfg, opts).run()
 
 
@@ -150,8 +156,18 @@ def cmd_preflight(cfg: Config, _args: argparse.Namespace) -> int:
     tag = prereg.tag_state()
     if tag.state == "ok":
         line(True, f"pre-registration tag {prereg.TAG} present ({tag.commit[:10]})")
-        if tag.changed:
-            line(None, f"changed since {prereg.TAG}: {', '.join(tag.changed)} (needs a dated amendment)")
+        amend = prereg.amendment_state()
+        refusal = prereg.gate_message(tag, amend)
+        if refusal:
+            line(False, refusal.replace("\n", " "))
+        elif amend.state == "ok":
+            line(True, f"registered text of PREREGISTRATION.md unchanged; amendments: {len(amend.titles)}")
+        if tag.changed and not refusal:
+            line(
+                None,
+                f"changed since {prereg.TAG}: {', '.join(tag.changed)} "
+                f"(covered by: {'; '.join(amend.titles) or 'check the amendments'})",
+            )
     elif tag.state == "no_git":
         line(None, f"cannot verify the {prereg.TAG} tag: not a git checkout")
     else:

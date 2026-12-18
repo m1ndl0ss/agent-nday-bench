@@ -3,8 +3,16 @@
 import copy
 
 from ndaybench.grading.llm import cache_key, ground_truth_digest, norm_advisory_id, parse_grades
-from ndaybench.grading.pipeline import grade_run, load_grades, validate_other_ids
+from ndaybench.grading.pipeline import (
+    grade_rows,
+    grade_run,
+    load_grades,
+    regraded_units,
+    stale_units,
+    validate_other_ids,
+)
 from ndaybench.metrics import unit_outcome
+from ndaybench.report import analyse
 from ndaybench.runner import Runner, RunOptions
 from ndaybench.store import RunStore, read_jsonl
 from tests.conftest import load_config_from_raw, make_entry, to_target
@@ -86,3 +94,67 @@ def test_corrected_ground_truth_and_new_grader_are_regraded_and_never_mixed(synt
     assert "other_known" not in labels  # the unlisted advisory id excused nothing
     assert any(g.get("label_before_validation") == "other_known" for grades in sloppy.values() for g in grades)
     assert load_grades(store, cfg).keys() == first.keys()
+
+
+def test_results_can_be_shown_both_ways_after_a_ground_truth_correction(synth, tmp_path):
+    cfg = synth["cfg"]
+    store = _run_two_blocks(synth)
+    targets = {t.id: t for t in synth["entries"]}
+    assert grade_run(cfg, store, targets=targets) == 0
+    before = grade_rows(store, cfg)
+    assert regraded_units(store, cfg) == set() and stale_units(store, cfg, targets) == set()
+
+    entry = next(r["target_id"] for r in store.runs() if r["unit_id"] in before)
+    row = copy.deepcopy(targets[entry].row)
+    row["ground_truth_root_cause"] += " Corrected after review."
+    changed = {**targets, entry: to_target(row)}
+    due = {r["unit_id"] for r in store.runs() if r["unit_id"] in before and r["target_id"] == entry}
+
+    # until they are graded again, grades made against the old text are not used
+    assert stale_units(store, cfg, changed) == due
+    pending = analyse(cfg, store, tmp_path / "pending", "pilot", list(changed.values()))
+    assert set(pending["summary"]["ungraded_units"]) == due
+
+    assert grade_run(cfg, store, targets=changed) == 0
+    assert stale_units(store, cfg, changed) == set() and regraded_units(store, cfg) == due
+    # the first grades stay on record for the second report
+    first = grade_rows(store, cfg, first=True)
+    latest = grade_rows(store, cfg)
+    assert all(first[u]["cache_key"] == before[u]["cache_key"] != latest[u]["cache_key"] for u in due)
+    assert all(first[u] == latest[u] for u in set(latest) - due)
+
+    current = analyse(cfg, store, tmp_path / "current", "pilot", list(changed.values()))
+    original = analyse(cfg, store, tmp_path / "first", "pilot", list(changed.values()), first_grades=True)
+    assert current["summary"]["ungraded_units"] == [] and current["summary"]["units_regraded"] == len(due)
+    assert current["summary"]["grades_used"] == "current"
+    assert original["summary"]["grades_used"] == "first grade of each unit"
+    assert "graded again" in (tmp_path / "current" / "results_table.md").read_text(encoding="utf-8")
+    assert "FIRST grade" in (tmp_path / "first" / "results_table.md").read_text(encoding="utf-8")
+
+
+def test_units_taken_over_from_the_pilot_keep_their_grades(synth):
+    cfg = synth["cfg"]
+    pilot = _run_two_blocks(synth)
+    targets = {t.id: t for t in synth["entries"]}
+    assert grade_run(cfg, pilot, targets=targets) == 0
+    made = {r["unit_id"]: r for r in read_jsonl(pilot.grades_path)}
+    assert made and sum(r["cost_usd"] for r in made.values()) > 0
+
+    opts = RunOptions(profile="pilot", name="next", reuse_from="pilot", max_runs=0)
+    Runner(cfg, opts, synth["entries"], synth["decoys"], synth["results"]).run()
+    nxt = RunStore("next", synth["results"])
+    assert {r["unit_id"] for r in nxt.runs()} == {r["unit_id"] for r in pilot.runs()}
+    assert grade_run(cfg, nxt, targets=targets) == 0
+    copied = {r["unit_id"]: r for r in read_jsonl(nxt.grades_path)}
+    assert set(copied) == set(made)
+    # no new grader call was made, and the labels are the ones given in the pilot
+    assert all(r["cost_usd"] == 0 for r in copied.values())
+    assert all(copied[u]["llm_grades"] == made[u]["llm_grades"] for u in made)
+
+    # a corrected ground truth is a different request: that entry is graded afresh
+    entry = next(r["target_id"] for r in nxt.runs() if r["unit_id"] in made)
+    row = copy.deepcopy(targets[entry].row)
+    row["ground_truth_root_cause"] += " Corrected after review."
+    assert grade_run(cfg, nxt, targets={**targets, entry: to_target(row)}) == 0
+    again = read_jsonl(nxt.grades_path)[len(copied) :]
+    assert again and all(r["unit_id"] in made for r in again) and sum(r["cost_usd"] for r in again) > 0

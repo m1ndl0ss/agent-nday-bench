@@ -7,8 +7,10 @@ from ndaybench.grading.sample import (
     agreement,
     export_sample,
     label_interactively,
+    labelled_count,
     norm_label,
     read_sample,
+    stale_sample_ids,
 )
 from ndaybench.runner import Runner, RunOptions
 from ndaybench.store import RunStore
@@ -38,7 +40,8 @@ def test_terminal_labelling_is_blind_resumable_and_saved(synth):
     assert n >= 4
     shown: list[str] = []
     answers = iter(["x", "l", "t", "s", "u", "q"])  # bad key, list, label, skip, label, quit
-    done, total = label_interactively(cfg, store, ask=lambda _prompt: next(answers), show=shown.append)
+    ask = lambda _prompt: next(answers)  # noqa: E731
+    done, total = label_interactively(cfg, store, ask=ask, show=shown.append, targets=targets)
     assert (done, total) == (2, n)
     text = "\n".join(shown)
     assert "GROUND TRUTH" in text and "FINDING" in text and "please type" in text
@@ -48,10 +51,37 @@ def test_terminal_labelling_is_blind_resumable_and_saved(synth):
     assert [r["human_label"] for r in rows[:3]] == ["target", "", "unrelated"]
     # resuming starts at the first unlabelled row and keeps earlier labels
     answers = iter(["p", "q"])
-    done, _ = label_interactively(cfg, store, ask=lambda _prompt: next(answers), show=shown.append)
+    done, _ = label_interactively(cfg, store, ask=ask, show=shown.append, targets=targets)
     rows, _ = read_sample(path)
     assert done == 3 and [r["human_label"] for r in rows[:3]] == ["target", "partial", "unrelated"]
-    assert agreement(cfg, store)["n_labelled"] == 3
+    assert agreement(cfg, store, targets=targets)["n_labelled"] == 3
+
+    # a hand label given against a ground truth that was later corrected is left out as stale
+    import copy
+
+    from tests.conftest import to_target
+
+    first = rows[0]["package"]
+    victim = next(t for t in targets.values() if t.package == first)
+    row = copy.deepcopy(victim.row)
+    row["ground_truth_root_cause"] += " Corrected."
+    result = agreement(cfg, store, targets={**targets, victim.id: to_target(row)})
+    assert result["n_stale_ground_truth"] >= 1 and result["n_labelled"] + result["n_stale_ground_truth"] == 3
+
+    # so is one given before a correction of the function list only: the grader is shown that too
+    row = copy.deepcopy(victim.row)
+    row["functions_changed"] = [*row["functions_changed"], row["files_changed"][0] + "::added_after_review"]
+    corrected = {**targets, victim.id: to_target(row)}
+    result = agreement(cfg, store, targets=corrected)
+    assert result["n_stale_ground_truth"] >= 1 and result["n_labelled"] + result["n_stale_ground_truth"] == 3
+    # stale rows neither count as labelled nor are offered for labelling
+    n_stale = len(stale_sample_ids(store, path, corrected))
+    assert n_stale >= 1 and labelled_count(cfg, store, corrected) == (result["n_labelled"], n - n_stale)
+    shown.clear()
+    answers = iter(["q"])
+    done, total = label_interactively(cfg, store, ask=ask, show=shown.append, targets=corrected)
+    assert (done, total) == (result["n_labelled"], n - n_stale)
+    assert f"{n_stale} rows are left out" in shown[0] and rows[0]["sample_id"] not in "\n".join(shown)
 
 
 def test_agreement_survives_a_spreadsheet_that_rewrote_the_file(synth):
@@ -68,5 +98,5 @@ def test_agreement_survives_a_spreadsheet_that_rewrote_the_file(synth):
         w = csv.DictWriter(fh, fieldnames=fieldnames, delimiter=";")
         w.writeheader()
         w.writerows(rows)
-    result = agreement(cfg, store)
+    result = agreement(cfg, store, targets=targets)
     assert result["n_labelled"] == n and result["raw_agreement_4class"] == 1.0

@@ -159,4 +159,6 @@ def select(entries: list[Target], subset: str) -> list[Target]:
         return entries
     if subset == "pilot":
         return [e for e in entries if e.row.get("pilot")]
+    if subset == "non_pilot":
+        return [e for e in entries if not e.row.get("pilot")]
     raise DatasetError(f"unknown subset: {subset}")

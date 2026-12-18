@@ -95,6 +95,9 @@ def relativise(path: str, workdir: Path) -> str:
     return norm
 
 
+UNAVAILABLE = "snapshot could not be rebuilt"
+
+
 class Runner:
     def __init__(
         self,
@@ -116,6 +119,7 @@ class Runner:
         cache = Path(cfg.snapshots["cache_dir"])
         self.cache_dir = (cache if cache.is_absolute() else REPO_ROOT / cache).resolve()
         self.aux_dir = self.store.dir / "aux"
+        self.retry_later = False  # set when a check failed for a transient reason
         self.executable = ""
         self.cli_version = ""
 
@@ -140,6 +144,13 @@ class Runner:
         """Write plan.json on first use; on resume, refuse silent changes."""
         meta = self.meta()
         path = self.store.plan_path
+        if not path.exists() and self.store.runs():
+            print(
+                f"{path} is missing although this run has finished units, so it cannot be shown that they were "
+                "made under the current settings.\nRestore the file, or start a new run with --name <new>.",
+                file=sys.stderr,
+            )
+            return False
         if not path.exists():
             write_json(
                 path,
@@ -159,6 +170,11 @@ class Runner:
         changed = [k for k, v in meta.items() if old.get(k) != v]
         if not changed:
             return True
+        if changed == ["dataset_digest"]:
+            if self.dataset_change_is_invisible(old, meta):
+                return True
+            if self.retry_later:
+                return False
         msg = (
             f"This run ('{self.store.name}') was started with different {', '.join(changed)}.\n"
             "Mixing settings inside one run would break the pre-registered protocol.\n"
@@ -177,46 +193,152 @@ class Runner:
         write_json(path, {**old, **meta, "units": [u.to_dict() for u in self.units]})
         return True
 
+    def dataset_change_is_invisible(self, old: dict[str, Any], meta: dict[str, Any]) -> bool:
+        """The dataset file changed, the plan did not: continue if no finished unit saw anything different.
+
+        A correction of grader-only fields (root cause text, function lists) or of an
+        entry outside this run changes the file's digest but not what any model was
+        given. That is checked per finished unit, on the rendered prompt and on the
+        content of the snapshot; the change is recorded either way.
+        """
+        digests: dict[tuple[str, str], str | None] = {}
+        by_id = {u.unit_id: u for u in self.units}
+        finished = [r for r in self.store.runs() if r["unit_id"] in by_id]
+        differing: dict[str, int] = {}
+        for rec in finished:
+            reason = self.input_difference(rec, by_id[rec["unit_id"]], digests)
+            if reason:
+                differing[reason] = differing.get(reason, 0) + 1
+        change = {"old": old.get("dataset_digest"), "new": meta["dataset_digest"], "finished_units": len(finished)}
+        if set(differing) == {UNAVAILABLE}:
+            self.retry_later = True
+            print(
+                "The dataset file changed since this run started. Before continuing, every finished unit is "
+                f"checked against the snapshot it would get now, and {differing[UNAVAILABLE]} of them could not "
+                "be checked because a snapshot could not be downloaded or extracted (network or disk).\n"
+                "Nothing was changed. Run the same command again.",
+                file=sys.stderr,
+            )
+            return False
+        if differing:
+            self.store.event("dataset_changed_inputs_differ", **change, differing=differing)
+            print(
+                "The dataset changed since this run started, and finished units saw something else than they "
+                f"would now: {differing}.",
+                file=sys.stderr,
+            )
+            return False
+        self.store.event("dataset_changed_inputs_identical", **change)
+        history = [*old.get("dataset_digest_history", []), old.get("dataset_digest")]
+        write_json(
+            self.store.plan_path, {**old, "dataset_digest": meta["dataset_digest"], "dataset_digest_history": history}
+        )
+        print(
+            f"note: the dataset file changed since run '{self.store.name}' started. All {len(finished)} finished "
+            "units were given exactly the prompt and snapshot they would be given now, so the run continues."
+        )
+        return True
+
+    def input_difference(
+        self, rec: dict[str, Any], unit: Unit, digests: dict[tuple[str, str], str | None]
+    ) -> str | None:
+        """Why a finished unit did not see what it would see now, or None if it saw exactly that."""
+        target = self.targets[unit.target_id]
+        rendered = prompts.render(
+            self.cfg.prompt_version,
+            unit.condition,
+            target,
+            int(self.cfg.run["turn_budget"]),
+            int(self.cfg.run["max_findings"]),
+        )
+        if rendered.sha256 != rec.get("prompt_sha256"):
+            return "prompt or hint changed"
+        key = (unit.target_id, unit.arm)
+        if key not in digests:
+            digests[key] = self.current_snapshot_digest(target, unit.arm)
+        if digests[key] is None:
+            return UNAVAILABLE
+        if digests[key] != rec.get("snapshot_digest"):
+            return "snapshot changed"
+        return None
+
+    REUSE_SETTINGS = ("run_digest", "prompts_digest")
+
     def reuse_blockers(self, other_name: str) -> list[str]:
-        """Settings that differ between this run and another one (empty = reuse is allowed)."""
+        """Run-wide settings that differ from another run (empty = its units may be reused).
+
+        The dataset file is deliberately not compared here: whether a unit saw
+        the same material is decided per unit, from the snapshot content and
+        the rendered prompt (see ``reuse``).
+        """
         other = RunStore(other_name, self.store.root)
         if not other.plan_path.exists():
             return ["no such run"]
         theirs = json.loads(other.plan_path.read_text(encoding="utf-8"))
         mine = self.meta()
-        return [k for k in ("run_digest", "prompts_digest", "dataset_digest") if theirs.get(k) != mine[k]]
+        return [k for k in self.REUSE_SETTINGS if theirs.get(k) != mine[k]]
+
+    def current_snapshot_digest(self, target: Target, arm: str) -> str | None:
+        """Content digest of the tree a model would be given now, or None if it cannot be built."""
+        try:
+            archive = snapshots.fetch_archive(target.repo_slug, target.commits[arm], self.cache_dir)
+            mat = snapshots.materialise(
+                archive,
+                target.package_root,
+                self.cfg.snapshots.get("work_root") or None,
+                int(self.cfg.snapshots.get("max_file_bytes", 1_000_000)),
+            )
+        except (snapshots.SnapshotError, OSError, KeyError):
+            return None
+        snapshots.remove_tree(mat.container)
+        return mat.digest
 
     def reuse(self, other_name: str) -> int:
-        """Copy finished units from another run made under identical settings.
+        """Copy finished units from another run whose models saw exactly the same input.
 
-        Allowed only when prompts, dataset and run settings are unchanged, so
-        a pilot can count towards the full run if nothing was amended between.
+        A unit is reused only if all of these hold for that unit:
+          - run settings and prompt files are unchanged (digests stored with the record)
+          - the prompt that would be sent now, hints included, hashes to the one that was sent
+          - the snapshot that would be extracted now has the same content digest
+        So a correction to grader-only fields (root cause text, function lists) or to another
+        entry does not discard runs, while any change to what a model sees does.
         """
         other = RunStore(other_name, self.store.root)
-        if not other.plan_path.exists():
+        blockers = self.reuse_blockers(other_name)
+        if blockers == ["no such run"]:
             print(f"--reuse-from {other_name}: no such run; nothing reused", file=sys.stderr)
             return 0
-        theirs = json.loads(other.plan_path.read_text(encoding="utf-8"))
-        mine = self.meta()
-        changed = [k for k in ("run_digest", "prompts_digest", "dataset_digest") if theirs.get(k) != mine[k]]
-        if changed:
-            print(f"--reuse-from {other_name}: settings differ ({', '.join(changed)}); nothing reused", file=sys.stderr)
+        if blockers:
+            print(
+                f"--reuse-from {other_name}: settings differ ({', '.join(blockers)}); nothing reused", file=sys.stderr
+            )
             return 0
+        mine = self.meta()
         by_id = {u.unit_id: u for u in self.units}
         done = {r["unit_id"] for r in self.store.runs()}
+        digests: dict[tuple[str, str], str | None] = {}
+        skipped: dict[str, int] = {}
         n = 0
         for rec in other.runs():
             unit = by_id.get(rec["unit_id"])
+            if unit is None or rec["unit_id"] in done:
+                continue
             # Each record must itself have been made under the current settings: a run
             # whose settings were changed midway holds records of both kinds.
-            same = all(rec.get(k) == mine[k] for k in ("run_digest", "prompts_digest", "dataset_digest"))
-            if unit is None or rec["unit_id"] in done or not same:
+            if any(rec.get(k) != mine[k] for k in self.REUSE_SETTINGS):
+                skipped["settings changed"] = skipped.get("settings changed", 0) + 1
+                continue
+            reason = self.input_difference(rec, unit, digests)
+            if reason:
+                skipped[reason] = skipped.get(reason, 0) + 1
                 continue
             append_jsonl(self.store.runs_path, {**rec, **unit.to_dict(), "reused_from": other_name})
             n += 1
-        if n:
-            self.store.event("reused_units", source=other_name, units=n)
+        if n or skipped:
+            self.store.event("reused_units", source=other_name, units=n, skipped=skipped)
         print(f"reused {n} finished units from run '{other_name}'")
+        for reason, count in sorted(skipped.items()):
+            print(f"  not reused, {reason}: {count} (these will be run again)")
         return n
 
     def spent(self) -> float:
@@ -420,7 +542,7 @@ class Runner:
         self.executable = claude_cli.resolve_executable(str(self.cfg.cli["executable"]))
         self.cli_version = claude_cli.cli_version(self.executable)
         if not self.freeze_plan():
-            return EXIT_CONFIG
+            return EXIT_INFRA if self.retry_later else EXIT_CONFIG
         if self.opts.reuse_from:
             self.reuse(self.opts.reuse_from)
         done = {r["unit_id"] for r in self.store.runs()}

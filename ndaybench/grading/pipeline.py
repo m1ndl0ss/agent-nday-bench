@@ -22,24 +22,56 @@ def current_grader(cfg: Config, tag: str = "primary") -> tuple[str, str]:
     return grader_id, grader_digest(cfg.grader_prompt_version)
 
 
-def load_grades(
-    store: RunStore, cfg: Config, tag: str = "primary", digest: str | None = None
-) -> dict[str, list[dict[str, Any]]]:
-    """unit_id -> grades in rank order, from one grader and one rubric version only.
+def grade_rows(
+    store: RunStore, cfg: Config, tag: str = "primary", digest: str | None = None, first: bool = False
+) -> dict[str, dict[str, Any]]:
+    """unit_id -> grade record, from one grader and one rubric version only.
 
     Grades made with another grader model or another version of the rubric
     are never mixed in. ``digest`` selects an older rubric version for a
-    side-by-side report; the default is the current one.
+    side-by-side report; the default is the current one. A unit is graded
+    again when its ground truth is corrected: the latest record is returned,
+    or with ``first`` the earliest, which is the grade as it was made before
+    any correction.
     """
     grader_id, current = current_grader(cfg, tag)
     wanted = digest or current
-    out: dict[str, list[dict[str, Any]]] = {}
+    out: dict[str, dict[str, Any]] = {}
     for row in read_jsonl(store.grades_path):
         if row.get("grader_tag", "primary") != tag or row.get("grader_digest") != wanted:
             continue
         if digest is None and row.get("grader_id") != grader_id:
             continue
-        out[row["unit_id"]] = row["grades"]
+        if first and row["unit_id"] in out:
+            continue
+        out[row["unit_id"]] = row
+    return out
+
+
+def load_grades(
+    store: RunStore, cfg: Config, tag: str = "primary", digest: str | None = None, first: bool = False
+) -> dict[str, list[dict[str, Any]]]:
+    """unit_id -> grades in rank order (see ``grade_rows``)."""
+    return {unit: row["grades"] for unit, row in grade_rows(store, cfg, tag, digest, first).items()}
+
+
+def regraded_units(store: RunStore, cfg: Config, tag: str = "primary") -> set[str]:
+    """Units graded more than once by the current grader and rubric: their ground truth was corrected."""
+    latest = grade_rows(store, cfg, tag)
+    first = grade_rows(store, cfg, tag, first=True)
+    return {unit for unit, row in latest.items() if first[unit].get("cache_key") != row.get("cache_key")}
+
+
+def stale_units(store: RunStore, cfg: Config, targets: dict[str, Target], tag: str = "primary") -> set[str]:
+    """Units whose latest grade was made against a ground truth that has changed since."""
+    grader_id, digest = current_grader(cfg, tag)
+    rows = grade_rows(store, cfg, tag)
+    out = set()
+    for run in store.runs():
+        row = rows.get(run["unit_id"])
+        target = targets.get(run["target_id"])
+        if row and target and row.get("cache_key") != cache_key(target, run["findings"], grader_id, digest):
+            out.add(run["unit_id"])
     return out
 
 
@@ -79,6 +111,17 @@ def grade_run(
         ):
             done[row["unit_id"]] = row
             by_cache[row["cache_key"]] = row["llm_grades"] if "llm_grades" in row else row["grades"]
+    # Units taken over from another run keep the grades made there: the same findings against the same
+    # ground truth, grader and rubric are one grading request, wherever the unit is stored.
+    for source in sorted({r["reused_from"] for r in store.runs() if r.get("reused_from")}):
+        for row in read_jsonl(RunStore(source, store.root).grades_path):
+            if (
+                row.get("grader_tag", "primary") == tag
+                and row.get("grader_digest") == digest
+                and row.get("grader_id") == grader_id
+                and "llm_grades" in row
+            ):
+                by_cache.setdefault(row["cache_key"], row["llm_grades"])
     # A unit is done only if it was graded against the ground truth as it is now.
     keys = {r["unit_id"]: cache_key(targets[r["target_id"]], r["findings"], grader_id, digest) for r in runs}
     todo = [r for r in runs if done.get(r["unit_id"], {}).get("cache_key") != keys[r["unit_id"]]]

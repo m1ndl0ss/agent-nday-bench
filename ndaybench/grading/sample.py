@@ -13,7 +13,7 @@ from typing import Any
 from ..config import Config
 from ..dataset import Target
 from ..store import RunStore, write_json
-from .llm import LABELS
+from .llm import LABELS, ground_truth_digest
 from .pipeline import current_grader, load_grades, targets_by_id
 
 SAMPLE_COLUMNS = [
@@ -70,7 +70,7 @@ def export_sample(
         w = csv.DictWriter(fh, fieldnames=SAMPLE_COLUMNS)
         k = csv.writer(kh)
         w.writeheader()
-        k.writerow(["sample_id", "unit_id", "finding_index", "grader_label"])
+        k.writerow(["sample_id", "unit_id", "finding_index", "grader_label", "gt_digest"])
         for i, (unit_id, idx) in enumerate(chosen, start=1):
             run = runs[unit_id]
             row = targets[run["target_id"]].row
@@ -96,7 +96,9 @@ def export_sample(
                     "human_notes": "",
                 }
             )
-            k.writerow([sid, unit_id, idx, grades[unit_id][idx]["label"]])
+            k.writerow(
+                [sid, unit_id, idx, grades[unit_id][idx]["label"], ground_truth_digest(targets[run["target_id"]])]
+            )
     return sample_path, n
 
 
@@ -150,19 +152,62 @@ def sample_path(cfg: Config, store: RunStore) -> Path:
     return store.dir / f"human_sample_{digest[:8]}.csv"
 
 
+def read_key(sample_csv: Path) -> dict[str, dict[str, str]]:
+    key_path = sample_csv.with_name(sample_csv.stem + "_key.csv")
+    with key_path.open(encoding="utf-8", newline="") as kh:
+        return {r["sample_id"]: r for r in csv.DictReader(kh)}
+
+
+def stale_sample_ids(store: RunStore, sample_csv: Path, targets: dict[str, Target] | None = None) -> set[str]:
+    """Sample rows that show a ground truth which is no longer the current one.
+
+    A label given on such a row answers a different question than the grader's
+    current label, so the row is neither offered for labelling nor compared.
+    The key file records a digest of everything the grader is shown about the
+    entry; samples exported before that column existed fall back to the
+    root-cause text in the row.
+    """
+    key = read_key(sample_csv)
+    targets = targets or targets_by_id()
+    target_of = {r["unit_id"]: r["target_id"] for r in store.runs()}
+    stale: set[str] = set()
+    for row in read_sample(sample_csv)[0]:
+        sid = row.get("sample_id") or ""
+        ref = key.get(sid)
+        if ref is None:
+            continue
+        target = targets.get(target_of.get(ref["unit_id"], ""))
+        if target is None:
+            stale.add(sid)
+        elif ref.get("gt_digest"):
+            if ref["gt_digest"] != ground_truth_digest(target):
+                stale.add(sid)
+        elif " ".join((row.get("ground_truth_root_cause") or "").split()) != " ".join(
+            target.row["ground_truth_root_cause"].split()
+        ):
+            stale.add(sid)
+    return stale
+
+
 def label_interactively(
     cfg: Config,
     store: RunStore,
     ask: Callable[[str], str] = input,
     show: Callable[[str], None] = print,
+    targets: dict[str, Target] | None = None,
 ) -> tuple[int, int]:
     """Label the sample in the terminal, one finding at a time. Resumable.
 
     Shows the ground truth and one finding, never the grader's label or the
-    model. Saves after every answer. Returns (labelled, total).
+    model. Saves after every answer. Rows whose ground truth was corrected
+    after the sample was drawn are left out. Returns (labelled, rows that count).
     """
     path = sample_path(cfg, store)
-    rows, fieldnames = read_sample(path)
+    all_rows, fieldnames = read_sample(path)
+    stale = stale_sample_ids(store, path, targets)
+    rows = [r for r in all_rows if r.get("sample_id") not in stale]
+    if stale:
+        show(f"{len(stale)} rows are left out: their ground truth was corrected after the sample was drawn.")
 
     def wrap(label: str, text: str) -> str:
         return textwrap.fill(f"{label}: {text or '(not given)'}", width=100, subsequent_indent="    ")
@@ -197,46 +242,50 @@ def label_interactively(
         if answer == "s":
             continue
         row["human_label"] = norm_label(answer) or ""
-        write_sample(path, rows, fieldnames)
+        write_sample(path, all_rows, fieldnames)
     done = sum(1 for r in rows if norm_label(r.get("human_label")))
     show(f"\n{done} of {len(rows)} labelled; saved to {path}")
     return done, len(rows)
 
 
-def agreement(cfg: Config, store: RunStore, sample_csv: Path | None = None) -> dict[str, Any]:
+def agreement(
+    cfg: Config, store: RunStore, sample_csv: Path | None = None, targets: dict[str, Target] | None = None
+) -> dict[str, Any]:
+    """Agreement between hand labels and the grader's *current* labels.
+
+    The grader label is looked up in the current grades, not taken from the
+    key file, so a regrade after a ground-truth correction is reflected. A
+    hand label given against a ground truth that has since changed is not
+    comparable and is left out (counted as stale).
+    """
     _grader_id, digest = current_grader(cfg)
     sample_csv = sample_csv or sample_path(cfg, store)
-    key_path = sample_csv.with_name(sample_csv.stem + "_key.csv")
-    with key_path.open(encoding="utf-8", newline="") as kh:
-        key = {r["sample_id"]: r["grader_label"] for r in csv.DictReader(kh)}
+    key = read_key(sample_csv)
+    grades = load_grades(store, cfg)
+    stale_ids = stale_sample_ids(store, sample_csv, targets)
     human: list[str] = []
     grader: list[str] = []
-    skipped = 0
+    skipped = stale = 0
     for row in read_sample(sample_csv)[0]:
         label = norm_label(row.get("human_label"))
-        if label is None or row.get("sample_id") not in key:
+        ref = key.get(row.get("sample_id") or "")
+        if label is None or ref is None:
             skipped += 1
             continue
+        current = grades.get(ref["unit_id"], [])
+        idx = int(ref["finding_index"])
+        if row["sample_id"] in stale_ids or idx >= len(current):
+            stale += 1
+            continue
         human.append(label)
-        grader.append(key[row["sample_id"]])
+        grader.append(current[idx]["label"])
     if not human:
-        raise ValueError("no usable human labels; fill the human_label column with one of " + ", ".join(LABELS))
-
-    def binary(labels: list[str]) -> list[str]:
-        return ["target" if x == "target" else "other" for x in labels]
-
-    confusion: dict[str, dict[str, int]] = {h: dict.fromkeys(LABELS, 0) for h in LABELS}
-    for h, g in zip(human, grader, strict=True):
-        confusion[h][g] += 1
+        raise ValueError("no usable human labels; label the sample first (python grade.py label)")
     result = {
         "n_labelled": len(human),
         "n_skipped": skipped,
-        "raw_agreement_4class": sum(h == g for h, g in zip(human, grader, strict=True)) / len(human),
-        "kappa_4class": cohen_kappa(human, grader),
-        "raw_agreement_target_vs_rest": sum(h == g for h, g in zip(binary(human), binary(grader), strict=True))
-        / len(human),
-        "kappa_target_vs_rest": cohen_kappa(binary(human), binary(grader)),
-        "confusion_rows_human_cols_grader": confusion,
+        "n_stale_ground_truth": stale,
+        **{k: v for k, v in _agreement_stats(human, grader, "human", "grader").items() if k != "n"},
     }
     result["grader_digest"] = digest
     result["sample_file"] = sample_csv.name
@@ -244,12 +293,16 @@ def agreement(cfg: Config, store: RunStore, sample_csv: Path | None = None) -> d
     return result
 
 
-def labelled_count(cfg: Config, store: RunStore) -> tuple[int, int]:
-    """(rows with a usable human label, rows in the sample). (0, 0) if no sample exists."""
+def labelled_count(cfg: Config, store: RunStore, targets: dict[str, Target] | None = None) -> tuple[int, int]:
+    """(rows with a usable human label, rows that count). (0, 0) if no sample exists.
+
+    Rows whose ground truth was corrected after the sample was drawn do not count.
+    """
     path = sample_path(cfg, store)
     if not path.exists():
         return 0, 0
-    rows, _ = read_sample(path)
+    stale = stale_sample_ids(store, path, targets)
+    rows = [r for r in read_sample(path)[0] if r.get("sample_id") not in stale]
     return sum(1 for r in rows if norm_label(r.get("human_label"))), len(rows)
 
 

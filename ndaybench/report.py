@@ -11,7 +11,7 @@ import numpy as np
 
 from .config import Config
 from .dataset import Target, load_entries, select
-from .grading.pipeline import load_grades
+from .grading.pipeline import load_grades, regraded_units, stale_units
 from .metrics import (
     Tables,
     build_tables,
@@ -243,10 +243,29 @@ def analyse(
     subset: str,
     entries: list[Target] | None = None,
     grader_digest: str | None = None,
+    first_grades: bool = False,
 ) -> dict[str, Any]:
+    """Compute everything for one run.
+
+    ``first_grades`` uses each unit's first grade, made before any correction
+    of its ground truth, instead of the current one: the pre-registration
+    asks for results both ways after such a correction.
+    """
     runs = store.runs()
-    grades = load_grades(store, cfg, digest=grader_digest)
-    entries = sorted(select(load_entries() if entries is None else entries, subset), key=lambda e: e.id)
+    grades = load_grades(store, cfg, digest=grader_digest, first=first_grades)
+    all_entries = load_entries() if entries is None else entries
+    if not first_grades and grader_digest is None:
+        # A grade made against a ground truth that has changed since is not used: the unit is due for regrading.
+        for unit in stale_units(store, cfg, {e.id: e for e in all_entries}):
+            grades.pop(unit, None)
+    entries = sorted(select(all_entries, subset), key=lambda e: e.id)
+    if not entries:
+        raise ValueError(f"no entries in subset '{subset}'")
+    if subset == "non_pilot":
+        # The report without the pilot: nothing taken over from another run and no unit of a pilot entry
+        # may enter any number, counts and decoys included.
+        wanted = {e.id for e in entries}
+        runs = [r for r in runs if not r.get("reused_from") and (r["kind"] != "entry" or r["target_id"] in wanted)]
     all_runs = len(runs)
     usable = {
         r["unit_id"]
@@ -348,7 +367,20 @@ def analyse(
     cutoffs_buffered = cutoff_table(cfg, tables, boot, entries, buffer_days)
 
     _write_table_csv(out_dir / "results_table.csv", table)
-    _write_table_md(out_dir / "results_table.md", table, store.name, len(entries))
+    regraded = len(regraded_units(store, cfg)) if grader_digest is None else 0
+    if first_grades:
+        note = (
+            "Grades: the FIRST grade of each unit, made before any correction of its ground truth. "
+            f"{regraded} units were graded again later; the report with the current grades is the main one."
+        )
+    elif regraded:
+        note = (
+            f"Grades: current. {regraded} units were graded again after their ground truth was corrected; "
+            "`analyze.py --first-grades` gives this report with their first grades."
+        )
+    else:
+        note = ""
+    _write_table_md(out_dir / "results_table.md", table, store.name, len(entries), note)
     _write_per_entry(out_dir / "per_entry.csv", tables, order)
     summary = {
         "run": store.name,
@@ -358,6 +390,10 @@ def analyse(
         "integrity": integrity(runs),
         "excluded_units": tables.excluded_units,
         "ungraded_units": tables.ungraded_units,
+        "grades_used": "first grade of each unit" if first_grades else "current",
+        "subset": subset,
+        "units_reused_from_another_run": sum(1 for r in store.runs() if r.get("reused_from")),
+        "units_regraded": regraded,
         "table": [_jsonable(r) for r in table],
         "condition_deltas": [_jsonable(r) for r in deltas],
         "hypotheses": {k: _jsonable(v) for k, v in hyp.items()},
@@ -458,7 +494,7 @@ def _num(x: float | None) -> str:
     return "" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.4f}"
 
 
-def _write_table_md(path: Path, table: list[dict[str, Any]], name: str, n: int) -> None:
+def _write_table_md(path: Path, table: list[dict[str, Any]], name: str, n: int, note: str = "") -> None:
     head = ["model", "condition", "phase", "entries used", *[t for _m, t, _p in TABLE_METRICS]]
     head += ["no answer, vulnerable arm", "no answer, patched arm", "findings per decoy"]
     lines = [
@@ -467,6 +503,7 @@ def _write_table_md(path: Path, table: list[dict[str, Any]], name: str, n: int) 
         "Point estimate with a 95% bootstrap interval (entries resampled). An entry is used in a",
         "condition only if every model has a usable run on both of its arms. Rows whose phase is",
         "not `complete` describe a condition that was stopped part-way and are not comparable.",
+        *([note] if note else []),
         "",
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),

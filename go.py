@@ -12,12 +12,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 import analyze
 import grade
 from ndaybench import cli
 from ndaybench.config import ConfigError, load_config
-from ndaybench.grading.pipeline import load_grades
+from ndaybench.grading.pipeline import load_grades, regraded_units
 from ndaybench.grading.sample import labelled_count, sample_path
 from ndaybench.runner import EXIT_CAP, EXIT_DONE, EXIT_INFRA, Runner, RunOptions
 from ndaybench.store import RunStore
@@ -28,6 +29,13 @@ KAPPA_FLOOR = 0.6  # PREREGISTRATION.md section 6
 
 def step(n: int, text: str) -> None:
     print(f"\n===== step {n}: {text} =====", flush=True)
+
+
+def sample_is_outdated(sample: Path, grades: Path) -> bool:
+    """True if there is no sample, or grades were written after it was drawn."""
+    if not sample.exists():
+        return True
+    return grades.exists() and grades.stat().st_mtime > sample.stat().st_mtime
 
 
 def stop(message: str, code: int) -> int:
@@ -100,19 +108,32 @@ def main(argv: list[str] | None = None) -> int:
         step(5, "second grader: skipped")
 
     step(6, "human spot check: label a random sample by hand")
-    if not sample_path(cfg, store).exists() and grade.main([flag, "sample"]) != 0:
-        return stop("could not export the sample; see the message above.", 4)
-    done, total = labelled_count(cfg, store)
-    need = min(MIN_LABELS, total)
-    if done < need:
-        print(f"{done} of {total} labelled; at least {need} are needed, more is better.")
-        if sys.stdin.isatty():
-            grade.main([flag, "label"])
+    try:
+        done, total = labelled_count(cfg, store)
+        if done == 0 and sample_is_outdated(sample_path(cfg, store), store.grades_path):
+            # No usable label yet and the grades are newer than the sample (or there is none): draw it.
+            if grade.main([flag, "sample", "--force"]) != 0:
+                return stop("could not export the sample; see the message above.", 4)
             done, total = labelled_count(cfg, store)
+        need = min(MIN_LABELS, total)
         if done < need:
-            return stop(
-                f"{done} of {need} required labels done. Run `python go.py {args.stage}` again to go on labelling.", 5
-            )
+            print(f"{done} of {total} labelled; at least {need} are needed, more is better.")
+            if sys.stdin.isatty():
+                grade.main([flag, "label"])
+                done, total = labelled_count(cfg, store)
+            if done < need:
+                return stop(
+                    f"{done} of {need} required labels done. Run `python go.py {args.stage}` again to go on labelling.",
+                    5,
+                )
+    except OSError as exc:
+        return stop(
+            f"could not read or write the sample file ({exc}).\n"
+            f"If it is open in a spreadsheet program, close it and run `python go.py {args.stage}` again.",
+            4,
+        )
+    if total < MIN_LABELS:
+        print(f"note: only {total} rows of the sample count; the registered minimum is {MIN_LABELS}.")
     print(f"{done} of {total} findings labelled")
 
     step(7, "agreement between your labels and the grader")
@@ -134,6 +155,18 @@ def main(argv: list[str] | None = None) -> int:
     code = analyze.main([flag])
     if code != 0:
         return stop("analysis failed; see the message above.", code)
+    if regraded_units(store, cfg):
+        # Pre-registration, section 5: after a ground-truth correction, results are shown both ways.
+        print("\n----- the same report with each unit's first grade (before ground-truth corrections) -----")
+        code = analyze.main([flag, "--first-grades"])
+        if code != 0:
+            return stop("the report with the first grades failed; see the message above.", code)
+    if args.stage == "full" and any(r.get("reused_from") for r in store.runs()):
+        # Amendment 1: pilot units were taken over, so every test is also reported without the pilot entries.
+        print("\n----- the same report without the pilot entries (no reused units) -----")
+        code = analyze.main([flag, "--without-pilot"])
+        if code != 0:
+            return stop("the report without the pilot entries failed; see the message above.", code)
     print(f"\nDONE: stage '{args.stage}' is complete. Tables and charts are in analysis/{args.stage}/")
     if args.stage == "pilot":
         print("Next: python go.py full")
@@ -141,4 +174,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        print("\ninterrupted. Everything finished so far is saved; run the same command again to continue.")
+        sys.exit(130)
