@@ -46,6 +46,24 @@ there, with the prompt on stdin. All model access goes through your own
 `claude` login. The harness holds no API key and removes `ANTHROPIC_API_KEY`
 from the child process environment.
 
+## The short way
+
+After the one-time setup (steps 1 to 5 below), two commands do everything.
+Each runs every step it can, skips what is already done, and resumes when you
+run it again:
+
+```powershell
+python go.py pilot
+```
+
+```powershell
+python go.py full
+```
+
+They stop only when they need you: to label at least 30 findings of the
+blind sample in the terminal, or when a usage limit interrupts the runs.
+The individual steps they chain are described below.
+
 ## Run it on Windows, step by step
 
 Commands are for PowerShell. They are the same on macOS and Linux apart from

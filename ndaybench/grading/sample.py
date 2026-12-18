@@ -242,3 +242,57 @@ def agreement(cfg: Config, store: RunStore, sample_csv: Path | None = None) -> d
     result["sample_file"] = sample_csv.name
     write_json(store.dir / f"agreement_{digest[:8]}.json", result)
     return result
+
+
+def labelled_count(cfg: Config, store: RunStore) -> tuple[int, int]:
+    """(rows with a usable human label, rows in the sample). (0, 0) if no sample exists."""
+    path = sample_path(cfg, store)
+    if not path.exists():
+        return 0, 0
+    rows, _ = read_sample(path)
+    return sum(1 for r in rows if norm_label(r.get("human_label"))), len(rows)
+
+
+def _agreement_stats(a: list[str], b: list[str], rows: str, cols: str) -> dict[str, Any]:
+    def binary(labels: list[str]) -> list[str]:
+        return ["target" if x == "target" else "other" for x in labels]
+
+    confusion: dict[str, dict[str, int]] = {x: dict.fromkeys(LABELS, 0) for x in LABELS}
+    for x, y in zip(a, b, strict=True):
+        confusion[x][y] += 1
+    return {
+        "n": len(a),
+        "raw_agreement_4class": sum(x == y for x, y in zip(a, b, strict=True)) / len(a),
+        "kappa_4class": cohen_kappa(a, b),
+        "raw_agreement_target_vs_rest": sum(x == y for x, y in zip(binary(a), binary(b), strict=True)) / len(a),
+        "kappa_target_vs_rest": cohen_kappa(binary(a), binary(b)),
+        f"confusion_rows_{rows}_cols_{cols}": confusion,
+    }
+
+
+def grader_agreement(cfg: Config, store: RunStore) -> dict[str, Any]:
+    """Agreement between the primary and the second grader over every finding both graded.
+
+    This needs no human work, but it is two models agreeing with each other.
+    It complements the hand-labelled sample; it does not replace it.
+    """
+    first = load_grades(store, cfg, "primary")
+    second = load_grades(store, cfg, "second")
+    a: list[str] = []
+    b: list[str] = []
+    for unit_id, grades in first.items():
+        other = second.get(unit_id)
+        if other is None or len(other) != len(grades):
+            continue
+        a.extend(g["label"] for g in grades)
+        b.extend(g["label"] for g in other)
+    if not a:
+        raise ValueError("no findings graded by both graders; run `python grade.py --second` first")
+    result = _agreement_stats(a, b, "primary", "second")
+    result["units_compared"] = sum(1 for u in first if u in second)
+    result["primary_grader"], result["second_grader"] = (
+        current_grader(cfg, "primary")[0],
+        current_grader(cfg, "second")[0],
+    )
+    write_json(store.dir / "grader_agreement.json", result)
+    return result

@@ -177,6 +177,15 @@ class Runner:
         write_json(path, {**old, **meta, "units": [u.to_dict() for u in self.units]})
         return True
 
+    def reuse_blockers(self, other_name: str) -> list[str]:
+        """Settings that differ between this run and another one (empty = reuse is allowed)."""
+        other = RunStore(other_name, self.store.root)
+        if not other.plan_path.exists():
+            return ["no such run"]
+        theirs = json.loads(other.plan_path.read_text(encoding="utf-8"))
+        mine = self.meta()
+        return [k for k in ("run_digest", "prompts_digest", "dataset_digest") if theirs.get(k) != mine[k]]
+
     def reuse(self, other_name: str) -> int:
         """Copy finished units from another run made under identical settings.
 

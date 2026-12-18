@@ -5,6 +5,7 @@ python grade.py --pilot sample       export the 20% human spot-check CSV (result
 python grade.py --pilot label        label that sample in the terminal, one finding at a time (resumable)
 python grade.py --pilot agreement    grader-vs-human agreement from the labelled sample
 python grade.py --pilot --second     run the optional second grader
+python grade.py --pilot compare      agreement between the primary and the second grader (no human needed)
 """
 
 from __future__ import annotations
@@ -18,13 +19,13 @@ from ndaybench.claude_cli import CliError
 from ndaybench.config import ConfigError, load_config
 from ndaybench.dataset import DatasetError
 from ndaybench.grading.pipeline import grade_run
-from ndaybench.grading.sample import agreement, export_sample, label_interactively
+from ndaybench.grading.sample import agreement, export_sample, grader_agreement, label_interactively
 from ndaybench.store import RunStore
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", nargs="?", default="grade", choices=["grade", "sample", "label", "agreement"])
+    ap.add_argument("action", nargs="?", default="grade", choices=["grade", "sample", "label", "agreement", "compare"])
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--pilot", action="store_true")
     g.add_argument("--full", action="store_true")
@@ -54,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.action == "label":
             label_interactively(cfg, store)
+            return 0
+        if args.action == "compare":
+            print(json.dumps(grader_agreement(cfg, store), indent=1))
             return 0
         if args.action == "agreement":
             print(json.dumps(agreement(cfg, store, args.csv), indent=1))
