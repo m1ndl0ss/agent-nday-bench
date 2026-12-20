@@ -546,6 +546,10 @@ def results_tex(cfg: Any, run: str, s: dict[str, Any]) -> str:
     return "\n".join(out)
 
 
+def kappa(value: float | None) -> str:
+    return "undefined" if value is None else f"{value:.2f}"
+
+
 def grader_tex(g: dict[str, Any]) -> str:
     parts = []
     human = g["human"]
@@ -555,7 +559,7 @@ def grader_tex(g: dict[str, Any]) -> str:
             f"The author labelled {human['n_labelled']} findings by hand with the same rubric, blind to the "
             f"grader's label and to the model. Agreement with the grader on \\texttt{{target}} against the rest "
             f"was {num(human['raw_agreement_target_vs_rest'])}\\% (Cohen's $\\kappa$ "
-            f"{'undefined' if k is None else f'{k:.2f}'}); over four labels "
+            f"{kappa(k)}); over four labels "
             f"{num(human['raw_agreement_4class'])}\\%."
         )
     else:
@@ -570,9 +574,9 @@ def grader_tex(g: dict[str, Any]) -> str:
         parts.append(
             f"A second grader model graded all {second['n']} findings again. The two graders agreed on "
             f"\\texttt{{target}} against the rest in {num(second['raw_agreement_target_vs_rest'])}\\% of findings "
-            f"($\\kappa$ {'undefined' if k is None else f'{k:.2f}'}) and on all four labels in "
-            f"{num(second['raw_agreement_4class'])}\\% ($\\kappa$ {second['kappa_4class']:.2f}). Both are models "
-            "of one vendor and can share an error."
+            f"($\\kappa$ {kappa(k)}) and on all four labels in "
+            f"{num(second['raw_agreement_4class'])}\\% ($\\kappa$ {kappa(second.get('kappa_4class'))}). "
+            "Both are models of one vendor and can share an error."
         )
     control = g.get("mismatch_control")
     if control:
