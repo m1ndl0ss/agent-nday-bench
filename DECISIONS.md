@@ -431,3 +431,31 @@ the real workflow could be blocked. Nine findings, all fixed with tests:
 - Two tests passed for the wrong reason (the dataset file never changed in
   the reuse test; the without-pilot test had no reused units). Both were
   rewritten and checked by breaking the code on purpose.
+
+## D27. Hand labels become optional (2026-12-20)
+
+The author was not willing to hand-label the sample. Three options: block
+the pipeline until labels exist, let an LLM label "as the human", or make
+the step optional and say so everywhere. The second would be a fabricated
+validation and is not done: the build session is the same kind of model as
+the grader. The first invites careless labels typed only to get past the
+gate, which is worse than none. So the third: `go.py --no-human-check`,
+Amendment 2, and every report states that the grader was not checked by a
+person when fewer than 30 labels exist.
+
+What is done instead, without anyone's time:
+
+- the second grader's agreement (already there);
+- a mismatch control: findings graded against the ground truth of an entry
+  from another repository, where every `target` is a false match with a
+  known answer. It tests specificity only;
+- the grader's label cross-tabulated with the grader-free location match;
+- H1 and H3 also on function-level recall, which involves no grader.
+
+To make labelling less work for anyone who does it: findings are grouped by
+entry inside blocks of 30, so each ground truth is read once, and the
+labeller offers to stop at the registered minimum. The first version showed
+81 findings in random order with the full ground truth each time, which is
+what made the step look unreasonable.
+
+This remains the weakest point of the study and the paper says so.

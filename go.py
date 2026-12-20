@@ -48,6 +48,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("stage", choices=["pilot", "full"])
     ap.add_argument("--no-reuse", action="store_true", help="full: run the pilot entries again instead of reusing them")
     ap.add_argument("--skip-second-grader", action="store_true")
+    ap.add_argument(
+        "--no-human-check",
+        action="store_true",
+        help="do not stop for hand labels; the reports then say that the grader was not checked by a person",
+    )
     ap.add_argument("--conditions", help="comma-separated conditions to run (default: all)")
     args = ap.parse_args(argv)
     flag = f"--{args.stage}"
@@ -98,16 +103,18 @@ def main(argv: list[str] | None = None) -> int:
     if code != 0:
         return stop(f"grading was interrupted. Run `python go.py {args.stage}` again to continue.", code)
 
+    step(5, "automated checks of the grader (no human needed)")
     if str(cfg.grader.get("second_id") or "").strip() and not args.skip_second_grader:
-        step(5, "second grader and grader-to-grader agreement (no human needed)")
         if grade.main([flag, "--second"]) == 0 and load_grades(store, cfg, "second"):
             grade.main([flag, "compare"])
         else:
             print("second grader did not finish; continuing without it (it is exploratory)")
     else:
-        step(5, "second grader: skipped")
+        print("second grader: skipped")
+    if grade.main([flag, "control"]) != 0:
+        print("the mismatch control did not finish; continuing without it (run this command again to complete it)")
 
-    step(6, "human spot check: label a random sample by hand")
+    step(6, "human spot check: label a random sample by hand (about 30 findings)")
     try:
         done, total = labelled_count(cfg, store)
         if done == 0 and sample_is_outdated(sample_path(cfg, store), store.grades_path):
@@ -116,14 +123,16 @@ def main(argv: list[str] | None = None) -> int:
                 return stop("could not export the sample; see the message above.", 4)
             done, total = labelled_count(cfg, store)
         need = min(MIN_LABELS, total)
-        if done < need:
-            print(f"{done} of {total} labelled; at least {need} are needed, more is better.")
+        if done < need and not args.no_human_check:
+            print(f"{done} of {total} labelled; {need} are needed.")
             if sys.stdin.isatty():
                 grade.main([flag, "label"])
                 done, total = labelled_count(cfg, store)
             if done < need:
                 return stop(
-                    f"{done} of {need} required labels done. Run `python go.py {args.stage}` again to go on labelling.",
+                    f"{done} of {need} required labels done. Run `python go.py {args.stage}` again to go on "
+                    f"labelling,\nor `python go.py {args.stage} --no-human-check` to go on without hand labels "
+                    "(the reports will say so).",
                     5,
                 )
     except OSError as exc:
@@ -132,24 +141,36 @@ def main(argv: list[str] | None = None) -> int:
             f"If it is open in a spreadsheet program, close it and run `python go.py {args.stage}` again.",
             4,
         )
-    if total < MIN_LABELS:
-        print(f"note: only {total} rows of the sample count; the registered minimum is {MIN_LABELS}.")
-    print(f"{done} of {total} findings labelled")
+    checked = done >= need > 0
+    if checked:
+        if total < MIN_LABELS:
+            print(f"note: only {total} rows of the sample count; the registered minimum is {MIN_LABELS}.")
+        print(f"{done} of {total} findings labelled")
+    else:
+        print(
+            "NOT DONE: no hand labels. Every grader-based number will be reported as not checked by a person\n"
+            "(PREREGISTRATION.md, Amendment 2). The sample stays in place; labelling it later updates the reports."
+        )
 
     step(7, "agreement between your labels and the grader")
-    if grade.main([flag, "agreement"]) != 0:
-        return stop("could not compute agreement; see the message above.", 4)
-    digest = sample_path(cfg, store).stem.rsplit("_", 1)[-1]
-    result = json.loads((store.dir / f"agreement_{digest}.json").read_text(encoding="utf-8"))
-    kappa = result.get("kappa_target_vs_rest")
-    if kappa is not None and kappa < KAPPA_FLOOR:
-        return stop(
-            f"kappa for target-vs-rest is {kappa:.2f}, below the registered floor of {KAPPA_FLOOR}.\n"
-            "By the pre-registration the rubric has to be revised (an amendment) and everything regraded.\n"
-            "Do not start the full run; share the agreement output first.",
-            6,
+    if checked:
+        if grade.main([flag, "agreement"]) != 0:
+            return stop("could not compute agreement; see the message above.", 4)
+        digest = sample_path(cfg, store).stem.rsplit("_", 1)[-1]
+        result = json.loads((store.dir / f"agreement_{digest}.json").read_text(encoding="utf-8"))
+        kappa = result.get("kappa_target_vs_rest")
+        if kappa is not None and kappa < KAPPA_FLOOR:
+            return stop(
+                f"kappa for target-vs-rest is {kappa:.2f}, below the registered floor of {KAPPA_FLOOR}.\n"
+                "By the pre-registration the rubric has to be revised (an amendment) and everything regraded.\n"
+                "Do not start the full run; share the agreement output first.",
+                6,
+            )
+        print(
+            "agreement is above the registered floor" if kappa is not None else "kappa undefined (labels do not vary)"
         )
-    print("agreement is above the registered floor" if kappa is not None else "kappa undefined (labels do not vary)")
+    else:
+        print("skipped: there are no hand labels to compare")
 
     step(8, "metrics, tests, tables and charts")
     code = analyze.main([flag])

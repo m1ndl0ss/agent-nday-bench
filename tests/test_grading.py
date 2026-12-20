@@ -158,3 +158,52 @@ def test_units_taken_over_from_the_pilot_keep_their_grades(synth):
     assert grade_run(cfg, nxt, targets={**targets, entry: to_target(row)}) == 0
     again = read_jsonl(nxt.grades_path)[len(copied) :]
     assert again and all(r["unit_id"] in made for r in again) and sum(r["cost_usd"] for r in again) > 0
+
+
+def test_mismatch_control_is_separate_resumable_and_counts_false_matches(synth, tmp_path, capsys):
+    from ndaybench.grading.control import control_path, control_summary, plan_control, run_control
+
+    cfg = synth["cfg"]
+    opts = RunOptions(profile="pilot", conditions=["no_hint"])  # one complete condition
+    Runner(cfg, opts, synth["entries"], synth["decoys"], synth["results"]).run()
+    store = RunStore("pilot", synth["results"])
+    targets = {t.id: t for t in synth["entries"]}
+    assert grade_run(cfg, store, targets=targets) == 0
+    n_grades = len(read_jsonl(store.grades_path))
+    assert control_summary(cfg, store) is None
+
+    plan = plan_control(cfg, store, targets, 3)
+    assert len(plan) == 3 and plan == plan_control(cfg, store, targets, 3)  # seeded
+    for run, other in plan:  # always the ground truth of another repository
+        assert other.id != run["target_id"] and other.repo_url != targets[run["target_id"]].repo_url
+
+    assert run_control(cfg, store, 3, targets=targets) == 0
+    rows = read_jsonl(control_path(store))
+    assert [r["unit_id"] for r in rows] == [run["unit_id"] for run, _ in plan]
+    assert all(r["control_target"] != r["true_target"] for r in rows)
+    assert len(read_jsonl(store.grades_path)) == n_grades  # control grades never join the real ones
+    summary = control_summary(cfg, store)
+    n_findings = sum(len(run["findings"]) for run, _ in plan)
+    assert summary["n_units"] == 3 and summary["n_findings"] == n_findings == sum(summary["labels"].values())
+    # the scripted grader ignores the ground truth, so it calls its usual targets: those are the false matches
+    n_target = sum(r["labels"].count("target") for r in rows)
+    assert summary["labels"]["target"] == n_target and summary["false_target_rate"] == n_target / n_findings
+
+    # resumable: a second call grades only what is new
+    capsys.readouterr()
+    assert run_control(cfg, store, 3, targets=targets) == 0
+    assert "0 units to grade, 3 done" in capsys.readouterr().out
+    assert run_control(cfg, store, 5, targets=targets) == 0
+    assert len(read_jsonl(control_path(store))) == min(5, len(plan_control(cfg, store, targets, 5)))
+
+    # the analysis reports it, and says plainly that no person checked the grader
+    result = analyse(cfg, store, tmp_path / "out", "pilot", synth["entries"])
+    checks = result["summary"]["grader_checks"]
+    assert checks["human"] == {"done": False, "n_labelled": 0, "meets_registered_minimum": False}
+    assert checks["mismatch_control"]["n_units"] == len(read_jsonl(control_path(store)))
+    assert checks["second_grader"] is None
+    crosstab = checks["location_crosstab"]
+    assert sum(c["n"] for c in crosstab.values()) == sum(len(g) for g in load_grades(store, cfg).values())
+    assert all(c["function_match"] <= c["file_match"] <= c["n"] for c in crosstab.values())
+    text = (tmp_path / "out" / "grader_checks.md").read_text(encoding="utf-8")
+    assert "NOT checked by a person" in text and "Mismatch control" in text

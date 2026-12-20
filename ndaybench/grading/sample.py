@@ -195,12 +195,19 @@ def label_interactively(
     ask: Callable[[str], str] = input,
     show: Callable[[str], None] = print,
     targets: dict[str, Target] | None = None,
+    block: int = MIN_SAMPLE,
 ) -> tuple[int, int]:
-    """Label the sample in the terminal, one finding at a time. Resumable.
+    """Label the sample in the terminal. Resumable. Returns (labelled, rows that count).
 
     Shows the ground truth and one finding, never the grader's label or the
     model. Saves after every answer. Rows whose ground truth was corrected
-    after the sample was drawn are left out. Returns (labelled, rows that count).
+    after the sample was drawn are left out.
+
+    The file is in random order. Rows are offered in consecutive blocks of
+    ``block`` rows; inside a block, findings that belong to the same entry are
+    shown together, so each ground truth has to be read once. After a
+    complete block the labeller offers to stop: the registered minimum is one
+    block.
     """
     path = sample_path(cfg, store)
     all_rows, fieldnames = read_sample(path)
@@ -212,40 +219,75 @@ def label_interactively(
     def wrap(label: str, text: str) -> str:
         return textwrap.fill(f"{label}: {text or '(not given)'}", width=100, subsequent_indent="    ")
 
-    todo = [r for r in rows if norm_label(r.get("human_label")) is None]
-    show(f"{len(rows) - len(todo)} of {len(rows)} already labelled. Rubric: grading/rubric_v1.md")
+    def n_done() -> int:
+        return sum(1 for r in rows if norm_label(r.get("human_label")))
+
+    def where(row: dict[str, str]) -> str:
+        functions = [f.split("::", 1)[-1] for f in (row.get("gt_functions") or "").split("; ") if f]
+        more = f" and {len(functions) - 4} more" if len(functions) > 4 else ""
+        return f"{row['gt_files']}  ::  {', '.join(functions[:4])}{more}  ({row['gt_cwe']})"
+
+    show(f"{n_done()} of {len(rows)} labelled. {min(block, len(rows))} are needed. Rubric: grading/rubric_v1.md")
     show("t = target (same flaw as the ground truth)   p = partial (right area, flaw not pinned down)")
     show("o = other_known (clearly one of the listed other advisories)   u = unrelated")
-    show("l = list the other advisories   s = skip   q = save and quit\n")
-    for n, row in enumerate(todo, start=1):
-        others = [o for o in (row.get("other_known_advisories") or "").split(" | ") if o]
-        show("=" * 100)
-        show(f"[{n}/{len(todo)}] {row['sample_id']}   package: {row['package']}")
-        show(wrap("GROUND TRUTH", row["ground_truth_root_cause"]))
-        show(wrap("  summary", row["advisory_summary"]))
-        show(wrap("  where", f"{row['gt_files']}  ::  {row['gt_functions']}  ({row['gt_cwe']})"))
-        show(f"  other advisories known for this version: {len(others)}")
-        show("-" * 100)
-        show(wrap("FINDING", row["finding_root_cause"]))
-        show(wrap("  where", f"{row['finding_file']}  ::  {row['finding_function']}  ({row['finding_cwe']})"))
-        while True:
-            answer = ask("label [t/p/o/u, l, s, q]: ").strip().lower()
-            if answer == "l":
-                for o in others or ["(none listed)"]:
-                    show(wrap("   ", o))
-                continue
-            if answer in ("s", "q") or norm_label(answer):
-                break
-            show("  please type t, p, o, u, l, s or q")
-        if answer == "q":
-            break
-        if answer == "s":
+    show("l = list the other advisories   g = show the ground truth again   s = skip   q = save and quit\n")
+    stop = False
+    for start in range(0, len(rows), block):
+        todo = [r for r in rows[start : start + block] if norm_label(r.get("human_label")) is None]
+        if not todo:
             continue
-        row["human_label"] = norm_label(answer) or ""
-        write_sample(path, all_rows, fieldnames)
-    done = sum(1 for r in rows if norm_label(r.get("human_label")))
-    show(f"\n{done} of {len(rows)} labelled; saved to {path}")
-    return done, len(rows)
+        if start and n_done() >= start:
+            more = ask(f"{n_done()} labelled, the minimum is reached. Label another {len(todo)}? [y/N]: ")
+            if more.strip().lower() not in ("y", "yes"):
+                break
+        groups: dict[tuple[str, str], list[dict[str, str]]] = {}
+        for row in todo:
+            groups.setdefault((row["package"], row["ground_truth_root_cause"]), []).append(row)
+        n = 0
+        for items in groups.values():
+            first = items[0]
+            others = [o for o in (first.get("other_known_advisories") or "").split(" | ") if o]
+
+            def ground_truth(first: dict[str, str] = first, others: list[str] = others) -> None:
+                show(wrap("GROUND TRUTH", first["ground_truth_root_cause"]))
+                show(wrap("  summary", first["advisory_summary"]))
+                show(wrap("  where", where(first)))
+                show(f"  other advisories known for this version: {len(others)}")
+
+            show("=" * 100)
+            show(f"package: {first['package']}   ({len(items)} findings to compare with this ground truth)")
+            ground_truth()
+            for row in items:
+                n += 1
+                show("-" * 100)
+                show(f"[{n}/{len(todo)}] {row['sample_id']}")
+                show(wrap("FINDING", row["finding_root_cause"]))
+                show(wrap("  where", f"{row['finding_file']}  ::  {row['finding_function']}  ({row['finding_cwe']})"))
+                while True:
+                    answer = ask("label [t/p/o/u, l, g, s, q]: ").strip().lower()
+                    if answer == "l":
+                        for o in others or ["(none listed)"]:
+                            show(wrap("   ", o))
+                        continue
+                    if answer == "g":
+                        ground_truth()
+                        continue
+                    if answer in ("s", "q") or norm_label(answer):
+                        break
+                    show("  please type t, p, o, u, l, g, s or q")
+                if answer == "q":
+                    stop = True
+                    break
+                if answer == "s":
+                    continue
+                row["human_label"] = norm_label(answer) or ""
+                write_sample(path, all_rows, fieldnames)
+            if stop:
+                break
+        if stop:
+            break
+    show(f"\n{n_done()} of {len(rows)} labelled; saved to {path}")
+    return n_done(), len(rows)
 
 
 def agreement(

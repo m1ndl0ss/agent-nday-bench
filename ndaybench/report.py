@@ -11,7 +11,9 @@ import numpy as np
 
 from .config import Config
 from .dataset import Target, load_entries, select
+from .grading.control import control_summary
 from .grading.pipeline import load_grades, regraded_units, stale_units
+from .grading.sample import MIN_SAMPLE, agreement, grader_agreement
 from .metrics import (
     Tables,
     build_tables,
@@ -143,15 +145,17 @@ def hypotheses(
     if why:
         out["H3"] = {"statement": statements["H3"], "not_run": why}
     else:
+        signs = [
+            (1.0, strong, "no_hint"),
+            (-1.0, weak, "no_hint"),
+            (-1.0, strong, "file_hint"),
+            (1.0, weak, "file_hint"),
+        ]
         out["H3"] = {
             "statement": statements["H3"],
-            "estimate": boot.contrast(
-                [
-                    (1.0, cells[(strong, "no_hint")], "recall_at_any"),
-                    (-1.0, cells[(weak, "no_hint")], "recall_at_any"),
-                    (-1.0, cells[(strong, "file_hint")], "recall_at_any"),
-                    (1.0, cells[(weak, "file_hint")], "recall_at_any"),
-                ]
+            "estimate": boot.contrast([(w, cells[(m, c)], "recall_at_any") for w, m, c in signs]),
+            "secondary_function_level_no_grader": boot.contrast(
+                [(w, cells[(m, c)], "function_recall") for w, m, c in signs]
             ),
         }
 
@@ -234,6 +238,45 @@ def _masked_mean(boot: Bootstrap, values: np.ndarray, mask: np.ndarray) -> Estim
     alpha = (1 - boot.level) / 2
     lo, hi = np.quantile(draws, [alpha, 1 - alpha])
     return Estimate(value, float(lo), float(hi), n=int(ok.sum()))
+
+
+def grader_checks(
+    cfg: Config,
+    store: RunStore,
+    runs: list[dict[str, Any]],
+    grades: dict[str, list[dict[str, Any]]],
+    targets: dict[str, Target],
+) -> dict[str, Any]:
+    """Everything that says how far the LLM grader can be trusted, for the grades in use.
+
+    human              agreement with hand labels, or the plain statement that there are none
+    second_grader      agreement with a second grader model
+    mismatch_control   false-match rate when the ground truth is deliberately the wrong one
+    location_crosstab  grader label against the grader-free file and function match
+    """
+    out: dict[str, Any] = {}
+    try:
+        human = agreement(cfg, store, targets=targets)
+        human["meets_registered_minimum"] = human["n_labelled"] >= MIN_SAMPLE
+        out["human"] = {"done": True, **human}
+    except (ValueError, OSError):
+        out["human"] = {"done": False, "n_labelled": 0, "meets_registered_minimum": False}
+    try:
+        out["second_grader"] = grader_agreement(cfg, store)
+    except ValueError:
+        out["second_grader"] = None
+    out["mismatch_control"] = control_summary(cfg, store)
+    crosstab: dict[str, dict[str, int]] = {}
+    for run in runs:
+        if run["kind"] != "entry":
+            continue
+        for g in grades.get(run["unit_id"], []):
+            cell = crosstab.setdefault(g["label"], {"n": 0, "file_match": 0, "function_match": 0})
+            cell["n"] += 1
+            cell["file_match"] += bool(g.get("file_match"))
+            cell["function_match"] += bool(g.get("function_match"))
+    out["location_crosstab"] = crosstab
+    return out
 
 
 def analyse(
@@ -368,6 +411,7 @@ def analyse(
 
     _write_table_csv(out_dir / "results_table.csv", table)
     regraded = len(regraded_units(store, cfg)) if grader_digest is None else 0
+    checks = grader_checks(cfg, store, runs, grades, {e.id: e for e in all_entries})
     if first_grades:
         note = (
             "Grades: the FIRST grade of each unit, made before any correction of its ground truth. "
@@ -394,6 +438,7 @@ def analyse(
         "subset": subset,
         "units_reused_from_another_run": sum(1 for r in store.runs() if r.get("reused_from")),
         "units_regraded": regraded,
+        "grader_checks": checks,
         "table": [_jsonable(r) for r in table],
         "condition_deltas": [_jsonable(r) for r in deltas],
         "hypotheses": {k: _jsonable(v) for k, v in hyp.items()},
@@ -411,6 +456,7 @@ def analyse(
     }
     write_json(out_dir / "summary.json", summary)
     _write_hypotheses_md(out_dir / "hypotheses.md", hyp, cutoffs, deltas, summary)
+    _write_grader_checks_md(out_dir / "grader_checks.md", checks, store.name)
     return {
         "tables": tables,
         "table": table,
@@ -543,6 +589,61 @@ def _write_per_entry(path: Path, tables: Tables, order: list[tuple[str, str]]) -
                 w.writerow([entry, model, cond, *[_num(float(cell[f][i])) for f in fields]])
 
 
+def _write_grader_checks_md(path: Path, checks: dict[str, Any], name: str) -> None:
+    lines = [f"# How far the grader can be trusted: run `{name}`", ""]
+    human = checks["human"]
+    if human["done"]:
+        kappa = human.get("kappa_target_vs_rest")
+        lines += [
+            f"**Hand labels: {human['n_labelled']} findings.** Agreement with the grader on target against the "
+            f"rest: {human['raw_agreement_target_vs_rest'] * 100:.1f}%, "
+            f"kappa {'undefined' if kappa is None else f'{kappa:.2f}'}.",
+        ]
+        if not human["meets_registered_minimum"]:
+            lines.append(f"This is below the registered minimum of {MIN_SAMPLE} labels.")
+    else:
+        lines += [
+            "**Hand labels: none. The grader was NOT checked by a person.** Every number that depends on the",
+            "grader rests on the automated checks below. File-level and function-level recall do not depend on",
+            "the grader at all.",
+        ]
+    lines.append("")
+    second = checks["second_grader"]
+    if second:
+        k = second.get("kappa_target_vs_rest")
+        lines += [
+            f"**Second grader ({second['second_grader']}):** {second['n']} findings graded by both. Agreement on "
+            f"target against the rest: {second['raw_agreement_target_vs_rest'] * 100:.1f}%, "
+            f"kappa {'undefined' if k is None else f'{k:.2f}'}; four labels: "
+            f"{second['raw_agreement_4class'] * 100:.1f}%. Two models of one vendor can share an error.",
+            "",
+        ]
+    else:
+        lines += ["**Second grader:** not run.", ""]
+    control = checks["mismatch_control"]
+    if control:
+        lines += [
+            f"**Mismatch control:** {control['n_findings']} findings from {control['n_units']} units were graded "
+            "against the ground truth of an entry from another repository. Every `target` is a false match. "
+            f"`target`: {control['labels']['target']} ({control['false_target_rate'] * 100:.1f}%), "
+            f"`partial`: {control['labels']['partial']}, `other_known`: {control['labels']['other_known']}.",
+            "",
+        ]
+    else:
+        lines += ["**Mismatch control:** not run.", ""]
+    lines += [
+        "**Grader label against the grader-free location match** (findings on both arms):",
+        "",
+        "| grader label | findings | names a ground-truth file | names a ground-truth function |",
+        "|---|---|---|---|",
+    ]
+    for label in ("target", "partial", "other_known", "unrelated"):
+        c = checks["location_crosstab"].get(label, {"n": 0, "file_match": 0, "function_match": 0})
+        share = lambda k, c=c: f"{c[k]} ({c[k] / c['n'] * 100:.0f}%)" if c["n"] else "0"  # noqa: E731
+        lines.append(f"| {label} | {c['n']} | {share('file_match')} | {share('function_match')} |")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def _write_hypotheses_md(
     path: Path,
     hyp: dict[str, Any],
@@ -581,6 +682,18 @@ def _write_hypotheses_md(
             "H1 with other match criteria (same comparison): strict recall (grader target and file match) "
             f"{hyp['H1']['secondary_strict'].fmt(pct=True)}; function-level recall without the grader "
             f"{hyp['H1']['secondary_function_level_no_grader'].fmt(pct=True)}.",
+        ]
+    if "estimate" in hyp.get("H3", {}):
+        lines += [
+            "",
+            "H3 with function-level recall, without the grader (same contrast): "
+            f"{hyp['H3']['secondary_function_level_no_grader'].fmt(pct=True)}.",
+        ]
+    if not summary["grader_checks"]["human"]["meets_registered_minimum"]:
+        lines += [
+            "",
+            "**The grader was not checked against hand labels** (PREREGISTRATION.md, Amendment 2). Tests that "
+            "depend on it are H1 to H5 as stated; the function-level versions above do not. See grader_checks.md.",
         ]
     if "estimate" in hyp.get("H2", {}):
         lines += [

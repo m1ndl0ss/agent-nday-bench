@@ -88,6 +88,7 @@ def test_full_stage_runs_every_step_in_order_and_reuses_the_pilot(monkeypatch, t
         "grade.py --full",
         "grade.py --full --second",
         "grade.py --full compare",
+        "grade.py --full control",
         "grade.py --full agreement",
         "analyze.py --full",
     ]
@@ -115,6 +116,26 @@ def test_too_few_labels_stop_before_agreement(monkeypatch, tmp_path, capsys):
     assert go.main(["pilot"]) == 5
     assert "grade.py --pilot agreement" not in st.names()
     assert "12 of 30 required labels" in capsys.readouterr().out
+
+
+def test_going_on_without_hand_labels_is_explicit_and_announced(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(go.sys.stdin, "isatty", lambda: False, raising=False)
+    # without the flag, missing labels stop the stage and name the way out
+    st = Stage(monkeypatch, tmp_path, labelled=0)
+    assert go.main(["pilot"]) == 5
+    assert "--no-human-check" in capsys.readouterr().out
+    # with it, labelling and agreement are skipped, the analysis runs, and the gap is stated
+    st = Stage(monkeypatch, tmp_path, labelled=0)
+    assert go.main(["pilot", "--no-human-check"]) == 0
+    names = st.names()
+    assert "grade.py --pilot label" not in names and "grade.py --pilot agreement" not in names
+    assert names[-1] == "analyze.py --pilot"
+    out = capsys.readouterr().out
+    assert "NOT DONE: no hand labels" in out and "DONE: stage 'pilot' is complete" in out
+    # labels that exist are still used, flag or not, and a low kappa still blocks
+    st = Stage(monkeypatch, tmp_path, labelled=40, kappa=0.41)
+    assert go.main(["pilot", "--no-human-check"]) == 6
+    assert "grade.py --pilot agreement" in st.names()
 
 
 def test_low_agreement_blocks_the_analysis(monkeypatch, tmp_path, capsys):

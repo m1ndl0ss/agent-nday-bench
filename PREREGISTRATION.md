@@ -336,3 +336,58 @@ safeguards apply:
   (`analyze.py --full --without-pilot`).
 - `python go.py full --no-reuse` follows the registered rule to the letter
   and remains available.
+
+### Amendment 2 (2026-12-20): hand labels become optional; automated checks of the grader are added
+
+**Timing.** Made after the pilot runs, their regrading and the second
+grader's pass, and before any analysis of the pilot and any unit of the full
+run. Known at this point: the grading log (labels per unit) and the
+agreement of the two grader models on the pilot (405 findings; kappa 0.96 for
+`target` against the rest, 0.82 for four labels). No hand label had been
+given. One row of the pilot sample was discussed in the build session as a
+worked example of the rubric; if that row is labelled later, its label is
+not independent.
+
+**What changes.** Section 6 made a hand-labelled sample (20% of graded
+findings, at least 30) a condition for the analysis and set a floor of 0.6
+for kappa. The author decided not to commit to hand labelling. The sample is
+therefore no longer a condition:
+
+- If at least 30 findings are labelled, section 6 applies unchanged:
+  agreement and kappa are reported, and a kappa below 0.6 for `target`
+  against the rest stops the analysis until the rubric is revised.
+- If fewer are labelled, the analysis runs, the kappa rule cannot be
+  applied, and every report and the paper state that **the grader was not
+  checked by a person**, wherever grader-based results are presented.
+
+This weakens the study. It is a deviation chosen for lack of time, not for
+a methodological reason, and it was chosen before any result was computed.
+
+**Presentation of the sample.** Rows are offered in consecutive blocks of 30
+in the file's random order; inside a block, findings of the same entry are
+shown together so that each ground truth is read once. The labeller offers
+to stop after each complete block. A labelled set therefore normally
+consists of whole blocks, which are random samples; "any labelled prefix"
+in section 6 is replaced by "any set of whole blocks".
+
+**Automated checks added.** All are reported regardless of outcome, in
+`analysis/<run>/grader_checks.md`. None of them replaces a human check.
+
+1. *Second grader.* Agreement between the primary and the second grader
+   model over every finding (listed as exploratory in section 7; now always
+   reported). Two models of one vendor can share an error.
+2. *Mismatch control.* The findings of 60 units (seeded sample) are graded
+   against the ground truth of an entry from a different repository. Nothing
+   in such a list concerns that ground truth, so every `target` is a false
+   match. This measures the grader's specificity with a known answer; it
+   says nothing about sensitivity. Control grades are stored apart and enter
+   no result.
+3. *Location cross-tabulation.* The grader's label against the grader-free
+   file and function match of the same finding.
+4. *Grader-free versions of H1 and H3*, computed on function-level recall.
+   H1's was already reported as a secondary estimate; H3's is added.
+
+File-level and function-level recall remain beside every grader-based
+number, as registered. Outcomes, hypotheses, tests and exclusion rules are
+unchanged.
+

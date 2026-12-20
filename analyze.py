@@ -18,6 +18,7 @@ from pathlib import Path
 from ndaybench.charts import make_all
 from ndaybench.config import REPO_ROOT, ConfigError, load_config
 from ndaybench.dataset import DatasetError
+from ndaybench.grading.sample import MIN_SAMPLE
 from ndaybench.report import analyse
 from ndaybench.store import RunStore
 
@@ -72,6 +73,12 @@ def main(argv: list[str] | None = None) -> int:
             f"NOTE: {summary['units_regraded']} units were graded again after a ground-truth correction. "
             "The pre-registration asks for results both ways: add --first-grades for the other report."
         )
+    if not summary["grader_checks"]["human"]["meets_registered_minimum"]:
+        n = summary["grader_checks"]["human"]["n_labelled"]
+        print(
+            f"WARNING: the grader was not checked against hand labels ({n} labelled, {MIN_SAMPLE} registered). "
+            "Report every grader-based number as such; see grader_checks.md."
+        )
     if summary["missing_cutoffs"]:
         print("WARNING: training cutoffs missing in config.yaml; cutoff split and H4 were skipped.")
     if summary["frozen_parameter_changes"]:
@@ -91,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         print("WARNING: models did not all see identical snapshots or prompts; see summary.json")
     print((out / "results_table.md").read_text(encoding="utf-8"))
     print(
-        f"wrote {out}/results_table.(md|csv), hypotheses.md, per_entry.csv, summary.json and "
+        f"wrote {out}/results_table.(md|csv), hypotheses.md, grader_checks.md, per_entry.csv, summary.json and "
         f"{len(figures)} figure files"
     )
     return 0
