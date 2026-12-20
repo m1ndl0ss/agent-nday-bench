@@ -72,6 +72,7 @@ class Stage:
         monkeypatch.setattr(go, "sample_path", lambda *_a: tmp_path / "human_sample_abcd1234.csv")
         monkeypatch.setattr(go, "labelled_count", lambda *_a: (self.labelled, 81))
         monkeypatch.setattr(go, "sample_is_outdated", lambda *_a: outdated)
+        monkeypatch.setattr(go, "build_paper", lambda run: self.calls.append(["paper", run]) or 0)
         (tmp_path / "human_sample_abcd1234.csv").write_text("sample_id\n")
 
     def names(self):
@@ -91,6 +92,7 @@ def test_full_stage_runs_every_step_in_order_and_reuses_the_pilot(monkeypatch, t
         "grade.py --full control",
         "grade.py --full agreement",
         "analyze.py --full",
+        "paper full",
     ]
     assert "DONE" in capsys.readouterr().out
 
@@ -129,7 +131,7 @@ def test_going_on_without_hand_labels_is_explicit_and_announced(monkeypatch, tmp
     assert go.main(["pilot", "--no-human-check"]) == 0
     names = st.names()
     assert "grade.py --pilot label" not in names and "grade.py --pilot agreement" not in names
-    assert names[-1] == "analyze.py --pilot"
+    assert names[-2:] == ["analyze.py --pilot", "paper pilot"]
     out = capsys.readouterr().out
     assert "NOT DONE: no hand labels" in out and "DONE: stage 'pilot' is complete" in out
     # labels that exist are still used, flag or not, and a low kappa still blocks
@@ -159,16 +161,16 @@ def test_changed_settings_refuse_silent_rerun_of_the_pilot(monkeypatch, tmp_path
 def test_a_ground_truth_correction_gives_both_reports(monkeypatch, tmp_path):
     st = Stage(monkeypatch, tmp_path, regraded=("unit-1",))
     assert go.main(["pilot"]) == 0
-    assert st.names()[-2:] == ["analyze.py --pilot", "analyze.py --pilot --first-grades"]
+    assert st.names()[-3:] == ["analyze.py --pilot", "analyze.py --pilot --first-grades", "paper pilot"]
 
 
 def test_reused_pilot_units_give_a_report_without_the_pilot_entries(monkeypatch, tmp_path):
     st = Stage(monkeypatch, tmp_path, reused=3)
     assert go.main(["full"]) == 0
-    assert st.names()[-2:] == ["analyze.py --full", "analyze.py --full --without-pilot"]
+    assert st.names()[-3:] == ["analyze.py --full", "analyze.py --full --without-pilot", "paper full"]
     st = Stage(monkeypatch, tmp_path, reused=3)
     assert go.main(["pilot"]) == 0  # the pilot stage itself never reuses
-    assert st.names()[-1] == "analyze.py --pilot"
+    assert st.names()[-2:] == ["analyze.py --pilot", "paper pilot"]
 
 
 @pytest.mark.parametrize(

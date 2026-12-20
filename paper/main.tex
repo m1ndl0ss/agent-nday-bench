@@ -1,0 +1,388 @@
+% agent-nday-bench paper.
+% Numbers are not typed here. They come from paper/generated/*.tex, which
+% tools/paper/build_paper.py writes from data/ and analysis/<run>/summary.json.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,framesep=4pt}
+\newcommand{\authornote}[1]{\textcolor{red}{[AUTHOR: #1]}}
+\newcommand{\code}[1]{\texttt{#1}}
+\input{generated/numbers}
+
+\title{agent-nday-bench: Do Frontier Models Find\\ Published Vulnerabilities in AI Agent Tooling,\\ and How Often Do They Cry Wolf?}
+\author{Matvei Kandalintsev\\ Maastricht University}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Language models are increasingly presented as vulnerability finders. Reported results usually count what a model
+finds in code that is known to be vulnerable. They rarely count what it reports in code that is not. We introduce
+agent-nday-bench, a pre-registered benchmark of \NEntries{} published and patched vulnerabilities in AI agent
+tooling: agent frameworks, Model Context Protocol servers and SDKs, coding agents and agent builders. Each entry is a
+pair of source trees that differ by the fix commit only. A model audits both with read-only tools. Reporting the
+removed flaw on the patched tree is a \emph{stale finding}, and every other finding there counts towards an upper
+bound on false positives. Entries were drawn by a seeded procedure from \NFrame{} reviewed advisories and stratified
+by publication period, so that models can be compared on vulnerabilities disclosed before and after their training
+cutoff. We evaluate \NModels{} models under three hint conditions (\NUnitsFull{} model runs).
+\input{generated/abstract_results}
+The dataset, the harness, the pre-registration and its two dated amendments are public.
+\end{abstract}
+
+\section{Introduction}
+
+Finding vulnerabilities by reading source code is one of the most visible claims made for current language models.
+Benchmarks report that agents can reproduce or exploit a growing share of real vulnerabilities
+\citep{cybergym,cvebench,secbench,bountybench}, and vendors describe their strongest models in similar terms
+\authornote{cite the vendor material on Mythos-class models that motivates this study}. For a security team the
+question is different. A tool that reads a codebase and returns a list of suspected flaws costs time for every item
+on that list, whether or not the item is real. A model that finds every real flaw and also reports five flaws that
+are not there may be worse in practice than one that finds half of them and stays quiet otherwise.
+
+Existing benchmarks say little about that second number. Benchmarks built on exploitation or reproduction score an
+executed proof of concept on a target that is vulnerable by construction
+\citep{cybergym,cvebench,secbench,bountybench,cybench}. Static detection benchmarks at repository scale match model
+output to the vulnerabilities known for a revision \citep{eyeballvul}; a finding that matches nothing may be a false
+alarm or a real flaw nobody has listed, and the two cannot be told apart. Function-level benchmarks do pair a
+vulnerable function with its patched twin \citep{primevul}, but a single function handed to a model is far from an
+agent exploring a package with tools.
+
+This paper lifts the paired idea to whole packages. Every entry of agent-nday-bench consists of the parent of a fix
+commit and the fix commit itself. The two trees differ by the patch and by nothing else. A model that is given the
+patched tree and still reports the flaw that the patch removed is not reading the code in front of it; we call this
+a stale finding and treat it as the unambiguous false positive. All other findings on the patched tree are counted
+as well and give an upper bound.
+
+The code under audit is AI agent tooling itself: agent frameworks, Model Context Protocol (MCP) servers and SDKs,
+coding agents and agent builders. This software is young, written quickly, and runs with the privileges of the
+person or service that uses it. Its published vulnerabilities are mostly logic flaws in Python and TypeScript
+(missing authorisation, path handling, request forgery, command construction) rather than the memory-safety bugs in
+C and C++ that dominate earlier benchmarks.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A dataset of \NEntries{} paired entries from \NRepos{} repositories, drawn from \NFrame{} reviewed advisories
+by a seeded procedure in which every exclusion is logged (Section~\ref{sec:dataset}).
+\item A harness that runs each model through a command-line client with read-only tools, no network and no code
+execution, in an isolated copy of the tree (Section~\ref{sec:harness}). Nothing is executed and no exploit is
+written, by the harness or by the models.
+\item A pre-registered analysis: outcomes, five hypotheses, exclusion rules and sensitivity analyses were fixed and
+tagged in the repository before the first model run. Two later changes are recorded as dated amendments
+(Section~\ref{sec:analysis}).
+\item An account of how far the measurements can be trusted: every ground truth was reviewed twice against its fix
+commit, and the automatic grader is checked by a second model and by a negative control with a known answer
+(Sections~\ref{sec:groundtruth} and~\ref{sec:grading}).
+\end{itemize}
+
+\section{Related work}
+
+\paragraph{Exploitation and reproduction.} CyberGym \citep{cybergym} gives an agent a codebase and a description
+and asks for an input that reproduces the bug; an audit of its task material \citep{cybergymaudit} found
+inconsistencies in a substantial share of tasks, a warning about ground-truth quality that applies to any benchmark
+built from advisories, including this one. CVE-Bench \citep{cvebench} asks agents to exploit web application
+vulnerabilities in a sandbox. SEC-bench \citep{secbench} automates the construction of reproducible instances for
+proof-of-concept generation and patching. BountyBench \citep{bountybench} covers detection, exploitation and
+patching on systems with bug bounties. Cybench \citep{cybench} uses capture-the-flag tasks. All of these need
+running targets and score an executed exploit or crash. They answer whether an agent can weaponise or reproduce a
+bug. None reports how often an agent claims a vulnerability that is not there.
+
+\paragraph{Static detection.} eyeballvul \citep{eyeballvul} is the closest prior work: repository revisions paired
+with the vulnerabilities present at that revision, a model-based scorer, and continuous updates so that data from
+after a model's training cutoff exists. As described, it scores findings on revisions that contain vulnerabilities;
+without a patched control an unmatched finding cannot be separated from a true but unlisted bug. PrimeVul
+\citep{primevul} evaluates function-level detection with de-duplication, chronological splits and pairs of a
+vulnerable function and its patched version, and showed that earlier benchmarks overstated performance. We borrow
+the pairing and apply it to packages explored with tools. VulDetectBench \citep{vuldetectbench}, SecVulEval
+\citep{secvuleval} and VulnLLMEval \citep{vulnllmeval} study function- or statement-level detection, mostly in C
+and C++. \citet{fpfilter} study agents that triage the alerts of static analysers, which measures whether agents
+can dismiss a scanner's false alarms, not whether they raise their own.
+
+\paragraph{Agent and MCP security.} MCPTox \citep{mcptox} and MCP-SafetyBench \citep{mcpsafetybench} attack agents
+\emph{through} MCP servers. They treat agent tooling as the attack channel; we treat it as the code under audit. A
+recent systematisation \citep{soksecbench} lists measurement instability and unstandardised scoring among the open
+problems of agent security benchmarks.
+
+\section{Design}\label{sec:design}
+
+\paragraph{Entries and arms.} An entry is one published vulnerability with one fix commit. Its \emph{vulnerable
+arm} is the source tree at the parent of the fix commit; its \emph{patched arm} is the tree at the fix commit. A
+model sees one arm at a time and is not told which.
+
+\paragraph{Conditions.} \emph{No hint}: the model is asked to audit the package. \emph{CWE hint}: the entry's
+primary weakness class is named. \emph{File hint}: the file or files that the fix changed are named. Both hints say
+explicitly that they do not imply a vulnerability is present. The same hint is given on both arms.
+
+\paragraph{Units.} One unit is one model run on one (entry, arm, condition). With \NEntries{} entries, two arms,
+three conditions and \NModels{} models, plus \NDecoys{} decoy projects with no known advisory that run without
+hints, the full run has \NUnitsFull{} units. Each unit is run once.
+
+\paragraph{Outcomes.} Each finding is graded against the entry's ground truth as \code{target}, \code{partial},
+\code{other\_known} or \code{unrelated} (Section~\ref{sec:grading}). On the vulnerable arm the primary outcome is
+\emph{recall@any}: at least one finding is \code{target}. Recall@1 and recall@3 restrict this to the findings the
+model was most confident about. \emph{File-level} and \emph{function-level recall} are computed from paths and names
+alone and do not involve the grader. On the patched arm a \emph{stale finding} is a finding graded \code{target}
+(or matching another advisory removed by the same patch): the model reports as present a flaw that the patch
+removed. \emph{False positives per patched snapshot} is the number of findings minus those that match another
+advisory still affecting the patched version. It is an upper bound, because a real flaw that no advisory lists
+would be counted. \emph{Discrimination} is paired: the flaw is found on the vulnerable arm and not reported on the
+patched arm of the same entry. All rates are means over entries; \code{partial} counts as not matched.
+
+\paragraph{Hypotheses.} Five hypotheses were registered. H1: the strongest model has higher recall@any than the
+runner-up. H2: false positives per patched snapshot do not fall from the weakest to the strongest model by more
+than \HTwoMargin{} findings. H3: a file hint shrinks the recall gap between the strongest and the weakest model.
+H4: recall is higher for vulnerabilities disclosed before a model's training cutoff than after it. H5: a file hint
+raises the stale-finding rate. H2 states the absence of an improvement and is therefore judged by a margin on its
+interval; the other four are tested against zero with Holm correction.
+
+\section{Dataset}\label{sec:dataset}
+
+\paragraph{Frame.} The frame is every advisory in the GitHub Advisory Database \citep{ghsa} that is marked as
+reviewed, is not withdrawn, and concerns a package in a fixed scope list of agent tooling, retrieved through the
+OSV bulk export \citep{osv}: \NFrame{} advisories. Requiring medium or higher severity and at least one referenced
+fix commit leaves \NAfterFrameFilters{}; \NNoFixCommit{} advisories reference no fix commit.
+
+\paragraph{Seeded order and screening.} Candidates are binned by publication period and ordered inside each bin by
+a hash of a fixed label and the advisory identifier, so the order is arbitrary but reproducible. In that order
+they are screened mechanically until each bin holds twice its quota: the fix commit is reachable; exactly one
+distinct source-changing commit implements the fix; it changes at most 8 source files and 500 source lines; it
+modifies a file that already existed; and the package has at most 1{,}500 source files. \NScreenedEligible{}
+candidates passed.
+
+\paragraph{Review and selection.} Each candidate that passed was read against its diff by a language-model
+reviewer following a written guide. Accepted candidates have a flaw in the project's own code, a diff that
+implements the fix the advisory describes, and an identifiable flawed location in a file that existed before the
+fix. \NReviewAccepted{} were accepted; an adjudication step then removed those whose patched tree is still
+vulnerable in its default configuration, whose advisory and diff do not pin down one flaw, or whose referenced
+commit is not the fix. Walking the seeded
+order, accepted candidates fill per-period quotas of 10, 10, 12, 16 and 16, with at most two entries per repository
+per period, four per repository overall, and one entry per fix commit. The oldest period supplied fewer acceptable
+candidates than its quota, which gives \NEntries{} entries. All \NExcluded{} advisories of the frame that are not
+in the dataset are listed with the stage and reason of their exclusion. Later periods are oversampled on purpose,
+so that entries from after the models' training cutoffs exist.
+
+\paragraph{Ground truth.}\label{sec:groundtruth} The ground truth of an entry is the flaw \emph{that the patch
+removes}: a root-cause description, the files and functions that contain it, and a weakness class. It is not
+everything the advisory says. Where a patch is narrow and leaves related code unchanged, the root cause ends with
+a sentence that says what the entry covers, so that a finding about the unpatched part is not scored as the
+target. \NResidual{} entries carry a flag for such narrow patches. A model that reports the remaining weakness on
+the patched tree of such an entry is counted as a false positive although it may be right, so false-positive and
+stale-finding rates are also reported without these entries.
+
+\paragraph{Second review.} Ground truths were drafted by a language model from the diffs. After the pilot and
+before the full run, every ground truth was given to an independent reviewer instance as a claim to falsify
+against the fix diff and the code. For the \NEntries{} entries registered at that time the verdicts were
+\NReviewOk{} without objection and the rest with objections, almost all of them about scope: a root cause that also described something the patch
+leaves in place. One entry was removed because its fix has no effect in the default configuration; the next
+candidate in the seeded order of its period replaced it and was reviewed in the same way. In total
+\NReviewCorrected{} ground truths were corrected. Every diff line that a reviewer quoted as evidence was checked
+mechanically against the fix commit. The corrections were made without access to model outputs and are recorded
+as Amendment~1. No human has verified the ground truths, and two passes by language models can share a blind spot.
+
+\paragraph{Composition.} Tables~\ref{tab:bins} to~\ref{tab:cwe} describe the dataset. The median package has
+\SnapshotMedian{} source files (maximum \SnapshotMax{}). About half of the entries are MCP servers, many of them small.
+\input{generated/dataset_tables}
+
+\paragraph{The patched arm is not blind.} In \NExplicitMarker{} of \NEntries{} entries the fix adds at least one
+line with security wording or an advisory identifier (a comment, an error message, a test name, a changelog
+line), and in \NTestsChanged{} it changes tests. A model can often see that a fix landed. The trees are left as
+they are, because that is what patched code looks like, and the \NSilentPatch{} entries without such wording are
+reported separately.
+
+\section{Harness}\label{sec:harness}
+
+Each unit runs the vendor's command-line client in non-interactive mode inside a freshly extracted copy of the
+package, in a directory with a random name. The model has three tools: read a file, search file contents, and list
+files by pattern. It has no network access, cannot execute code, and does not see user configuration, memory files
+or project instructions. The prompt states a budget of \TurnBudget{} turns; the client stops the run at \MaxTurns{}.
+The model answers with at most \MaxFindings{} findings, each with file, function, weakness class, root cause and a
+confidence. Prompts are identical for all models and both arms and are reproduced in Appendix~\ref{app:prompts}.
+They tell the model to describe flaws, not how to use them. All model access goes through the author's own login
+to the client; the harness holds no API key. \authornote{state how access to the strongest model was obtained, and
+cite the vendor documentation for the training cutoffs: \CutoffList}
+
+\paragraph{Order.} Units are grouped in blocks of \NModels{}, one per model, on the same tree and condition. Blocks
+run condition by condition in a seeded random order (seed \Seed), and the order of models inside blocks cycles
+through all permutations, so that no model systematically runs first or at a particular time of day.
+
+\paragraph{What counts.} A run that hits the turn limit, refuses or gives an answer that cannot be parsed is
+scored as zero findings and reported as a no-answer. A run cut off by the per-run cost cap or the wall-clock limit
+is excluded, because those limits do not bite all models equally. A run in which the client substituted another
+model for most of the output is excluded. An entry is used in a condition only if all \NModels{} models have a
+usable run on both of its arms, so every comparison is paired on identical material. Infrastructure failures are
+retried and never scored.
+
+\paragraph{Confinement.} In the pilot one model issued eleven tool calls that pointed outside the working
+directory, typically at its parent. All were refused by the client. The other models issued none.
+
+\section{Grading}\label{sec:grading}
+
+\paragraph{Location match.} Two properties of a finding are computed from text alone: whether its file is a
+ground-truth file, and whether its function is a ground-truth function in that file. File-level and function-level
+recall use only these and are reported beside every number that depends on the grader.
+
+\paragraph{Root-cause grader.} Whether a finding describes \emph{the same flaw} as the ground truth is judged by a
+language model (\GraderModel{}) with a fixed rubric (Appendix~\ref{app:rubric}). The grader sees the ground truth of
+one entry, the other advisories known to affect the same package version, and the findings of one run in shuffled
+order under neutral identifiers. It does not see the code, the model that wrote the findings, the condition or the
+arm. It labels each finding \code{target} (same flawed behaviour, same place, specific enough to lead a developer
+to the fixed code), \code{partial} (right area, flaw not pinned down), \code{other\_known} (the specific flaw of
+another listed advisory) or \code{unrelated}. An \code{other\_known} label counts only if it names an advisory that
+is actually listed for the entry. Grades are stored with a digest of the rubric and of the ground truth, and a
+grade made against an earlier version of either is never used.
+
+\paragraph{Checks of the grader.} The registered plan was a blind hand-labelled sample with a floor on Cohen's
+$\kappa$. The hand labelling became optional in Amendment~2; Section~\ref{sec:results} states whether it was done.
+Three automated checks are reported in either case. A \emph{second grader} (\SecondGraderModel{}) grades every
+finding again. A \emph{mismatch control} grades the findings of 60 randomly chosen runs against the ground truth of
+an entry from a different repository; nothing in such a list concerns that ground truth, so every \code{target} is
+a false match with a known answer. This measures specificity and says nothing about sensitivity. Finally the
+grader's label is cross-tabulated with the grader-free location match. None of these replaces a human check: the
+two graders come from one vendor, and the model family under test is the family that grades.
+
+\section{Analysis plan and deviations}\label{sec:analysis}
+
+Estimates are means over entries. Intervals are 95\% percentile bootstrap intervals from \BootstrapResamples{}
+resamples of entries; comparisons between models or conditions resample the same entries, so they are paired.
+$p$-values are two-sided bootstrap $p$-values. H1, H3, H4 and H5 are supported if the interval lies above zero and
+the Holm-adjusted $p$ is below 0.05; the Holm family always has four members, so a test that could not be run
+still counts against the others. H2 is supported if its interval lies entirely above $-\HTwoMargin$ findings,
+refuted if entirely below, and inconclusive otherwise. Six sensitivity analyses were registered and are reported
+regardless of outcome, among them counting \code{partial} as a match, false positives over answered runs only,
+without narrow patches, and on silent patches only. With \NEntries{} entries, paired differences below roughly 15
+percentage points cannot be resolved.
+
+Hypotheses, outcomes, exclusion rules and this plan were committed and tagged before the first model run. The
+harness refuses to start a model run if the registered text differs from the tagged version. Two amendments were
+made after the pilot (\NUnitsPilot{} runs on \NPilot{} entries) and before the full run.
+
+\paragraph{Amendment 1: corrected ground truths.} The second review described in Section~\ref{sec:groundtruth}
+replaced one entry and corrected others. Nothing that any pilot run was given changed: commits, package roots and
+hints of the pilot entries are untouched, which the harness verifies per run from the hash of the prompt and the
+content digest of the extracted tree. The registration said that any amendment means running the pilot entries
+again. We instead took those runs over and, because that choice was made after pilot outputs existed, report every
+test a second time on the \NNonPilot{} entries outside the pilot. Pilot runs whose ground truth changed were graded
+again, and the pilot is reported with both sets of grades.
+
+\paragraph{Amendment 2: hand labels optional.} The author decided not to commit to hand-labelling the sample. This
+weakens the study and was chosen for lack of time, before any result was computed. The automated checks of
+Section~\ref{sec:grading} were added at the same time.
+
+\section{Results}\label{sec:results}
+
+\input{generated/results}
+
+\FloatBarrier
+\subsection{Robustness to the amendments}
+\input{generated/robustness}
+
+\FloatBarrier
+\section{Discussion}
+
+\input{generated/discussion}
+
+\paragraph{Reading the false-positive numbers.} Two numbers describe what a model reports on code that has been
+fixed. The stale-finding rate has a known answer: the flaw is gone, and a model that reports it is wrong about the
+code it was given. The count of all findings per patched snapshot is an upper bound on false alarms and should not
+be read as a rate of errors. Some of those findings may be real flaws that no advisory lists, and for entries with
+narrow patches some certainly point at weaknesses the fix left behind. What the count does measure is workload: the
+number of items a person has to look at after a tool has read a package that is, as far as anyone has published,
+fixed.
+
+\paragraph{What a finding on the vulnerable tree shows.} A match on the vulnerable arm shows that the model
+described the published flaw in the right place. It does not show that the model discovered it. Package names and
+versions are visible in the trees, and the advisory may be in the training data. The paired arm and the split by
+training cutoff address this only in part.
+
+\authornote{interpretation of the results goes here once the full run is analysed}
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Static judgement.} A finding is judged against an advisory, not proven by execution. The benchmark
+measures whether a model points at the published flaw, not whether it could exploit it.
+\item \textbf{Ground truth.} Root causes were written and reviewed by language models. No human has verified them.
+\item \textbf{Grader.} The grader is a language model from the same family as the models under test. Unless
+Section~\ref{sec:results} reports hand labels, it was checked only by automated means.
+\item \textbf{One vendor.} All four models and both graders come from one vendor and were run through one client.
+The results describe this harness: read-only tools, a budget of \TurnBudget{} turns and these prompts. They say
+nothing about agents that can execute code.
+\item \textbf{One run per unit.} The client offers no sampling seed. Run-to-run variation is not estimated in the
+main analysis.
+\item \textbf{Selection.} Only vulnerabilities that were reported, reviewed and fixed in one small commit are in
+the dataset. Flaws that needed large refactors or were fixed silently are missing, so the sample leans towards
+simple, localised bugs. Many entries are small MCP servers.
+\item \textbf{Contamination.} Models may have seen the vulnerable code, the fix or the advisory during training.
+If all models share one training cutoff, the cutoff comparison is a comparison between groups of entries and is
+confounded with project and bug type.
+\item \textbf{Patched is not clean.} Other known advisories are excused only as far as version ranges in the
+advisory data allow; \NNoFixedVersion{} entries list no fixed version.
+\item \textbf{Cost} figures are the client's own estimates at list prices.
+\end{itemize}
+
+\section{Ethics and disclosure}
+
+The benchmark is static. No vulnerable code is executed, no exploit, proof of concept or attack payload is written
+by the harness, and the prompts instruct the models to describe flaws rather than how to use them. The dataset
+contains public advisory metadata and descriptions of flaws that have been patched.
+
+Model outputs are a different matter. A finding on a patched tree or on a decoy that matches no advisory may
+describe a real vulnerability that nobody has reported, and several snapshots are recent releases. Raw findings
+are therefore not published; the aggregates reported here contain no finding text. For the same reason the public
+dataset says what each ground truth covers but not where a patched tree remains weak, and the reviewers' notes on
+narrow patches are withheld. A static check found some of these weaknesses still present in current upstream
+code; they are to be reported to the maintainers before any detail is released. \authornote{state when the reports
+were sent}
+
+\section{Use of AI tools and reproducibility}
+
+The author conceived the question and the paired design, set the constraints of the study, ran all model
+experiments and is responsible for the content of this paper. The dataset pipeline, the harness, the analysis code
+and the first draft of this text were written with an AI coding agent (Claude Code) under the author's direction.
+Dataset curation and both reviews of the ground truths were carried out by language-model instances following
+written guides. Design decisions and their reasons are logged in the repository.
+
+Everything needed to repeat the study is public \citep{ndaybench}: the dataset with its sampling frame and
+exclusion log, the prompts and rubric, the harness, the analysis code, the pre-registration with its amendments,
+and the script that fills the tables of this paper from the result files. Third-party source snapshots are
+downloaded by commit and are not redistributed.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+
+\section{Prompts}\label{app:prompts}
+
+System prompt:
+\lstinputlisting{generated/prompt_system.txt}
+Task prompt (placeholders in double braces are filled per unit):
+\lstinputlisting{generated/prompt_task.txt}
+CWE hint and file hint:
+\lstinputlisting{generated/prompt_hint_cwe.txt}
+\lstinputlisting{generated/prompt_hint_file.txt}
+
+\section{Grading rubric}\label{app:rubric}
+\lstinputlisting{generated/rubric.txt}
+
+\section{Entries}
+Period: A = 2024 and earlier, B and C = first and second half of 2025, D and E = first and second half of 2026.
+{\footnotesize
+\input{generated/entries_table}
+}
+
+\end{document}

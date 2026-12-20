@@ -1,11 +1,12 @@
 # Progress
 
-Status on 2026-12-18: the pilot has been run and graded once on the laptop
-(248 runs, 196 graded). An independent second review of every ground truth
-led to Amendment 1 (one entry replaced, 12 root causes corrected). Open: run
-`python go.py pilot` (regrades the corrected pilot entries, second grader,
-hand labels for at least 30 findings, agreement, pilot analysis), then
-`python go.py full`. Tags `prereg-v1` and `prereg-v1-config` are on GitHub.
+Status on 2026-12-20: pilot run, regraded after Amendment 1 and graded by the
+second grader (agreement between the graders on the pilot: kappa 0.96 for
+target against the rest). Hand labels became optional (Amendment 2). The
+paper is written and is filled from the result files. Open:
+`python go.py pilot --no-human-check`, then `python go.py full
+--no-human-check`, then push `analysis/` and `paper/` so the discussion can
+be written.
 
 `results/` is not committed (DECISIONS.md D22).
 
@@ -31,17 +32,21 @@ hand labels for at least 30 findings, agreement, pilot analysis), then
   (DECISIONS.md D21).
 - **Second review** of every ground truth and **Amendment 1**, 2026-12-18
   (DECISIONS.md D23 to D26, `data/curation/verification.md`).
-- `go.py`: one command per stage. 123 tests pass; ruff clean.
+- `go.py`: one command per stage. 128 tests pass; ruff clean.
+- **Amendment 2**, 2026-12-20: hand labels optional, mismatch control and
+  other automated checks of the grader (DECISIONS.md D27).
+- **Paper** in `paper/`, filled by `tools/paper/build_paper.py`; compiles
+  with and without results.
 
 ## Next (on the laptop)
 
-1. `git pull`, then `python go.py pilot`. It regrades the four corrected
-   pilot entries, runs the second grader, asks for hand labels on at least
-   30 findings, and writes `analysis/pilot/` and
-   `analysis/pilot-first-grades/`.
-2. `python go.py full`. It takes over the pilot units (Amendment 1), runs
-   the rest, and writes `analysis/full/` and `analysis/full-without-pilot/`.
-   `python go.py full --no-reuse` runs the pilot entries again instead.
+1. `git pull`, then `python go.py pilot --no-human-check` (or without the
+   flag, to label 30 findings first). Writes `analysis/pilot/`,
+   `analysis/pilot-first-grades/` and fills the paper with pilot numbers.
+2. `python go.py full --no-human-check`. Takes over the pilot units, runs
+   the rest, writes `analysis/full/` and `analysis/full-without-pilot/` and
+   fills the paper.
+3. `git add analysis paper`, commit, push. These hold aggregates only.
 
 ## Open questions for Matvei
 
@@ -57,9 +62,15 @@ hand labels for at least 30 findings, agreement, pilot analysis), then
    current default branch was done on 2026-12-18; its result is in a private
    file handed over outside git. Report to the maintainers what is still
    there before publishing more detail about those entries.
-3. **Human check of ground truths.** Two LLM passes have now read every
+3. **Hand labels.** Not doing them is the weakest point of the study
+   (DECISIONS.md D27). Thirty labels take about fifteen minutes with the
+   grouped labeller and would let the paper report agreement with a person.
+4. **Paper.** Three places need you, marked `[AUTHOR: ...]`: the citation
+   for the vendor material on Mythos-class models, how access to the
+   strongest model was obtained, and the reports to maintainers.
+5. **Human check of ground truths.** Two LLM passes have now read every
    ground truth against its diff; no human has. `data/curation/pilot_review.md`
    is a checklist for the 10 pilot entries if you want to read them yourself.
-4. **Cutoffs and the vendor citation.** All four training cutoffs are set to
+6. **Cutoffs and the vendor citation.** All four training cutoffs are set to
    2026-06-30 in `config.yaml`; confirm them against the vendor's model
    documentation and keep the source for the paper.

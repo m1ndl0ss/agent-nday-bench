@@ -1,16 +1,18 @@
 """One command per stage. Each stage does every step it can, skips what is done, and resumes.
 
-python go.py pilot     finish the pilot: run, grade, second grader, sample, labels, agreement, analysis
-python go.py full      the full benchmark, same steps; reuses the pilot's runs when nothing changed
+python go.py pilot     finish the pilot: run, grade, checks of the grader, labels, agreement, analysis, paper
+python go.py full      the full benchmark, same steps; takes over the pilot's runs when their input is unchanged
 
 Run the same command again whenever it stops (usage limit, Ctrl+C, labelling break).
-The only step that needs you is labelling: at least 30 findings of the sample, in the terminal.
+The only step that needs you is labelling 30 findings in the terminal. Add --no-human-check to go on
+without it; the reports and the paper then say that the grader was not checked by a person.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -36,6 +38,12 @@ def sample_is_outdated(sample: Path, grades: Path) -> bool:
     if not sample.exists():
         return True
     return grades.exists() and grades.stat().st_mtime > sample.stat().st_mtime
+
+
+def build_paper(run: str) -> int:
+    """Write paper/generated/ from analysis/<run>/ (and the PDF where LaTeX is installed)."""
+    script = Path(__file__).resolve().parent / "tools" / "paper" / "build_paper.py"
+    return subprocess.run([sys.executable, str(script), "--run", run], check=False).returncode
 
 
 def stop(message: str, code: int) -> int:
@@ -188,6 +196,11 @@ def main(argv: list[str] | None = None) -> int:
         code = analyze.main([flag, "--without-pilot"])
         if code != 0:
             return stop("the report without the pilot entries failed; see the message above.", code)
+    step(9, "fill the paper with these numbers")
+    if build_paper(args.stage) != 0:
+        print(
+            "the paper could not be filled; the results above are complete. Run tools/paper/build_paper.py to see why."
+        )
     print(f"\nDONE: stage '{args.stage}' is complete. Tables and charts are in analysis/{args.stage}/")
     if args.stage == "pilot":
         print("Next: python go.py full")

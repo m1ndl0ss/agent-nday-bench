@@ -64,9 +64,22 @@ python go.py pilot
 python go.py full
 ```
 
-They stop only when they need you: to label at least 30 findings of the
-blind sample in the terminal, or when a usage limit interrupts the runs.
-The individual steps they chain are described below.
+They stop only when they need you: to label 30 findings of the blind sample
+in the terminal, or when a usage limit interrupts the runs. The individual
+steps they chain are described below.
+
+Labelling is the one step that needs a person. To go on without it:
+
+```powershell
+python go.py pilot --no-human-check
+```
+
+The reports and the paper then state that the grader was not checked by a
+person (`PREREGISTRATION.md`, Amendment 2). Three checks run unattended in
+either case: a second grader, a mismatch control (findings graded against
+the wrong ground truth, where every match is false) and the grader's labels
+against the grader-free location match. They are in
+`analysis/<run>/grader_checks.md`.
 
 Two extra reports are written when they apply (`PREREGISTRATION.md`,
 Amendment 1): `analysis/<run>-first-grades/` if units were graded again
@@ -261,6 +274,24 @@ Leave `--reuse-from` out to run everything again. Then
 Useful options: `--max-runs N`, `--max-cost USD`, `--models mythos,opus`,
 `--conditions no_hint`, `--name <run name>`.
 
+## The paper
+
+`paper/main.tex` is the paper. It contains no typed numbers: dataset counts
+come from `data/` and results from `analysis/<run>/summary.json`, written to
+`paper/generated/` by
+
+```powershell
+python tools/paper/build_paper.py
+```
+
+`go.py` runs this as its last step. Without results the paper says
+"results pending"; with pilot results it says so in the abstract and the
+results section. The script builds `paper/main.pdf` where LaTeX is
+installed and always writes `paper/agent-nday-bench-paper.zip`, which can be
+uploaded to Overleaf or arXiv. Lines marked `[AUTHOR: ...]` in red need the
+author: a citation for the vendor material, how model access was obtained,
+and the interpretation of the results.
+
 ## Expected cost
 
 Nothing has been measured yet, so this section gives counts, not dollars.
@@ -332,6 +363,7 @@ reported separately.
 | `ndaybench/` | harness, grader, metrics, charts |
 | `run.py`, `grade.py`, `analyze.py` | entry points |
 | `go.py` | one command per stage: chains the entry points and resumes |
+| `paper/`, `tools/paper/` | the paper and the script that fills it from the result files |
 | `tools/dataset/` | dataset construction (OSV mining, screening, packets, build) |
 | `tests/` | tests, including an end-to-end run against a scripted stand-in CLI |
 | `results/`, `analysis/` | written by the entry points |

@@ -189,7 +189,23 @@ def hypotheses(
     pvals = {h: out[h]["estimate"].p if "estimate" in out[h] else None for h in HOLM_FAMILY}
     for h, p in holm(pvals, family_size=len(HOLM_FAMILY)).items():
         out[h]["p_holm"] = p
+    for h in HOLM_FAMILY:
+        if "estimate" in out[h]:
+            out[h]["verdict"] = holm_verdict(out[h]["estimate"], out[h].get("p_holm"))
     return out
+
+
+def holm_verdict(est: Estimate, p_holm: float | None) -> str:
+    """The registered rule for H1, H3, H4 and H5: interval above 0 and Holm-adjusted p below 0.05."""
+    if np.isnan(est.lo):
+        return "n/a"
+    if est.lo > 0 and (p_holm is None or p_holm < 0.05):
+        return "supported"
+    if est.lo > 0:
+        return "interval above 0, not significant after Holm"
+    if est.hi < 0:
+        return "opposite direction"
+    return "not supported (interval includes 0)"
 
 
 def cutoff_table(
@@ -661,18 +677,7 @@ def _write_hypotheses_md(
             continue
         est: Estimate = h["estimate"]
         pct = name != "H2"
-        if name == "H2":
-            verdict = h["verdict"]
-        elif np.isnan(est.lo):
-            verdict = "n/a"
-        elif est.lo > 0 and (h.get("p_holm") is None or h["p_holm"] < 0.05):
-            verdict = "supported"
-        elif est.lo > 0:
-            verdict = "interval above 0, not significant after Holm"
-        elif est.hi < 0:
-            verdict = "opposite direction"
-        else:
-            verdict = "not supported (interval includes 0)"
+        verdict = h["verdict"]
         p = "" if est.p is None else f"{est.p:.4f}"
         ph = "" if h.get("p_holm") is None else f"{h['p_holm']:.4f}"
         lines.append(f"| {name} | {h['statement']} | {est.fmt(pct=pct)} | {p} | {ph} | {verdict} |")

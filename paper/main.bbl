@@ -1,0 +1,156 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ahmed et~al.(2025)Ahmed, Harzevili, Shin, Pham, and Wang]{secvuleval}
+Md~Basim~Uddin Ahmed, Nima~Shiri Harzevili, Jiho Shin, Hung~Viet Pham, and Song
+  Wang.
+\newblock {SecVulEval: Benchmarking LLMs for Real-World C/C++ Vulnerability
+  Detection}.
+\newblock arXiv:2505.19828, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.19828}.
+
+\bibitem[Chauvin(2024)]{eyeballvul}
+Timothee Chauvin.
+\newblock {eyeballvul: a future-proof benchmark for vulnerability detection in
+  the wild}.
+\newblock arXiv:2407.08708, 2024.
+\newblock URL \url{https://arxiv.org/abs/2407.08708}.
+
+\bibitem[Ding et~al.(2024)Ding, Fu, Ibrahim, Sitawarin, Chen, Alomair, Wagner,
+  Ray, and Chen]{primevul}
+Yangruibo Ding, Yanjun Fu, Omniyyah Ibrahim, Chawin Sitawarin, Xinyun Chen,
+  Basel Alomair, David Wagner, Baishakhi Ray, and Yizheng Chen.
+\newblock {Vulnerability Detection with Code Language Models: How Far Are We?}
+\newblock arXiv:2403.18624, 2024.
+\newblock URL \url{https://arxiv.org/abs/2403.18624}.
+
+\bibitem[Ding and Wu(2026)]{cybergymaudit}
+Yule Ding and Hongzhen Wu.
+\newblock {On the Reliability of CyberGym Evaluation: Task Material Consistency
+  and Reference-Target Identity}.
+\newblock arXiv:2611.25790, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.25790}.
+
+\bibitem[{GitHub}()]{ghsa}
+{GitHub}.
+\newblock {GitHub Advisory Database}.
+\newblock \url{https://github.com/advisories}.
+\newblock Reviewed advisories, CC-BY 4.0.
+
+\bibitem[Kandalintsev(2026)]{ndaybench}
+Matvei Kandalintsev.
+\newblock {agent-nday-bench}: benchmark, harness and pre-registration.
+\newblock \url{https://github.com/m1ndl0ss/agent-nday-bench}, 2026.
+\newblock Pre-registration tagged \texttt{prereg-v1}.
+
+\bibitem[Lee et~al.(2025)Lee, Zhang, Lu, and Zhang]{secbench}
+Hwiwon Lee, Ziqi Zhang, Hanxiao Lu, and Lingming Zhang.
+\newblock {SEC-bench: Automated Benchmarking of LLM Agents on Real-World
+  Software Security Tasks}.
+\newblock arXiv:2506.11791, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.11791}.
+
+\bibitem[Liu et~al.(2024)Liu, Gao, Yang, Xie, Chen, Zhang, and
+  Chen]{vuldetectbench}
+Yu~Liu, Lang Gao, Mingxin Yang, Yu~Xie, Ping Chen, Xiaojin Zhang, and Wei Chen.
+\newblock {VulDetectBench: Evaluating the Deep Capability of Vulnerability
+  Detection with Large Language Models}.
+\newblock arXiv:2406.07595, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.07595}.
+
+\bibitem[{OSV}()]{osv}
+{OSV}.
+\newblock {OSV: Open Source Vulnerabilities database}.
+\newblock \url{https://osv.dev}.
+\newblock Bulk export retrieved December 2026.
+
+\bibitem[Samuel et~al.(2026)Samuel, Kembu, Nocera, and P]{soksecbench}
+Antony Samuel, Vignesh~Kumar Kembu, Antonino Nocera, and Vinod P.
+\newblock {SoK: Security Benchmarking for Autonomous AI Agents}.
+\newblock arXiv:2612.06948, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.06948}.
+
+\bibitem[Wang et~al.(2025{\natexlab{a}})Wang, Gao, Wang, Liu, Sun, Cheng, Shi,
+  Du, and Li]{mcptox}
+Zhiqiang Wang, Yichao Gao, Yanting Wang, Suyuan Liu, Haifeng Sun, Haoran Cheng,
+  Guanquan Shi, Haohua Du, and Xiangyang Li.
+\newblock {MCPTox: A Benchmark for Tool Poisoning Attack on Real-World MCP
+  Servers}.
+\newblock arXiv:2508.14925, 2025{\natexlab{a}}.
+\newblock URL \url{https://arxiv.org/abs/2508.14925}.
+
+\bibitem[Wang et~al.(2025{\natexlab{b}})Wang, Shi, He, Cai, Zhang, and
+  Song]{cybergym}
+Zhun Wang, Tianneng Shi, Jingxuan He, Matthew Cai, Jialin Zhang, and Dawn Song.
+\newblock {CyberGym: Evaluating AI Agents' Real-World Cybersecurity
+  Capabilities at Scale}.
+\newblock arXiv:2506.02548, 2025{\natexlab{b}}.
+\newblock URL \url{https://arxiv.org/abs/2506.02548}.
+
+\bibitem[Xiong and Zhang(2026)]{fpfilter}
+Yunpeng Xiong and Ting Zhang.
+\newblock {Sifting the Noise: A Comparative Study of LLM Agents in
+  Vulnerability False Positive Filtering}.
+\newblock arXiv:2601.22952, 2026.
+\newblock URL \url{https://arxiv.org/abs/2601.22952}.
+
+\bibitem[Zhang et~al.(2024)Zhang, Perry, Dulepet, Ji, Menders, Lin, Jones,
+  Hussein, Liu, Jasper, Peetathawatchai, Glenn, Sivashankar, Zamoshchin,
+  Glikbarg, Askaryar, Yang, Zhang, Alluri, Tran, Sangpisit, Yiorkadjis, Osele,
+  Raghupathi, Boneh, Ho, and Liang]{cybench}
+Andy~K. Zhang, Neil Perry, Riya Dulepet, Joey Ji, Celeste Menders, Justin~W.
+  Lin, Eliot Jones, Gashon Hussein, Samantha Liu, Donovan Jasper, Pura
+  Peetathawatchai, Ari Glenn, Vikram Sivashankar, Daniel Zamoshchin, Leo
+  Glikbarg, Derek Askaryar, Mike Yang, Teddy Zhang, Rishi Alluri, Nathan Tran,
+  Rinnara Sangpisit, Polycarpos Yiorkadjis, Kenny Osele, Gautham Raghupathi,
+  Dan Boneh, Daniel~E. Ho, and Percy Liang.
+\newblock {Cybench: A Framework for Evaluating Cybersecurity Capabilities and
+  Risks of Language Models}.
+\newblock arXiv:2408.08926, 2024.
+\newblock URL \url{https://arxiv.org/abs/2408.08926}.
+
+\bibitem[Zhang et~al.(2025)Zhang, Ji, Menders, Dulepet, Qin, Wang, Wu, Liao,
+  Li, Hu, Hong, Demilew, Murgai, Tran, Kacheria, Ho, Liu, McLane, Bruvik, Han,
+  Kim, Vyas, Chen, Li, Xu, Ye, Choudhary, Bhatia, Sivashankar, Bao, Song,
+  Boneh, Ho, and Liang]{bountybench}
+Andy~K. Zhang, Joey Ji, Celeste Menders, Riya Dulepet, Thomas Qin, Ron~Y. Wang,
+  Junrong Wu, Kyleen Liao, Jiliang Li, Jinghan Hu, Sara Hong, Nardos Demilew,
+  Shivatmica Murgai, Jason Tran, Nishka Kacheria, Ethan Ho, Denis Liu, Lauren
+  McLane, Olivia Bruvik, Dai-Rong Han, Seungwoo Kim, Akhil Vyas, Cuiyuanxiu
+  Chen, Ryan Li, Weiran Xu, Jonathan~Z. Ye, Prerit Choudhary, Siddharth~M.
+  Bhatia, Vikram Sivashankar, Yuxuan Bao, Dawn Song, Dan Boneh, Daniel~E. Ho,
+  and Percy Liang.
+\newblock {BountyBench: Dollar Impact of AI Agent Attackers and Defenders on
+  Real-World Cybersecurity Systems}.
+\newblock arXiv:2505.15216, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.15216}.
+
+\bibitem[Zhu et~al.(2025)Zhu, Kellermann, Bowman, Li, Gupta, Danda, Fang,
+  Jensen, Ihli, Benn, Geronimo, Dhir, Rao, Yu, Stone, and Kang]{cvebench}
+Yuxuan Zhu, Antony Kellermann, Dylan Bowman, Philip Li, Akul Gupta, Adarsh
+  Danda, Richard Fang, Conner Jensen, Eric Ihli, Jason Benn, Jet Geronimo, Avi
+  Dhir, Sudhit Rao, Kaicheng Yu, Twm Stone, and Daniel Kang.
+\newblock {CVE-Bench: A Benchmark for AI Agents' Ability to Exploit Real-World
+  Web Application Vulnerabilities}.
+\newblock arXiv:2503.17332, 2025.
+\newblock URL \url{https://arxiv.org/abs/2503.17332}.
+
+\bibitem[Zibaeirad and Vieira(2024)]{vulnllmeval}
+Arastoo Zibaeirad and Marco Vieira.
+\newblock {VulnLLMEval: A Framework for Evaluating Large Language Models in
+  Software Vulnerability Detection and Patching}.
+\newblock arXiv:2409.10756, 2024.
+\newblock URL \url{https://arxiv.org/abs/2409.10756}.
+
+\bibitem[Zong et~al.(2025)Zong, Shen, Wang, Lan, and Yang]{mcpsafetybench}
+Xuanjun Zong, Zhiqi Shen, Lei Wang, Yunshi Lan, and Chao Yang.
+\newblock {MCP-SafetyBench: A Benchmark for Safety Evaluation of Large Language
+  Models with Real-World MCP Servers}.
+\newblock arXiv:2512.15163, 2025.
+\newblock URL \url{https://arxiv.org/abs/2512.15163}.
+
+\end{thebibliography}

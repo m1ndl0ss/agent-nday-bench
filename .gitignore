@@ -20,3 +20,12 @@ results/
 # local-only overrides
 config.local.yaml
 .env
+
+# paper: built files (the sources and paper/generated/ are tracked)
+paper/main.pdf
+paper/*.zip
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.toc
