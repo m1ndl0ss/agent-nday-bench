@@ -49,8 +49,7 @@ The dataset, the harness, the pre-registration and its dated amendments are publ
 
 Finding vulnerabilities by reading source code is one of the most visible claims made for current language models.
 Benchmarks report that agents can reproduce or exploit a growing share of real vulnerabilities
-\citep{cybergym,cvebench,secbench,bountybench}, and vendors describe their strongest models in similar terms
-\authornote{cite the vendor material on Mythos-class models that motivates this study}. For a security team the
+\citep{cybergym,cvebench,secbench,bountybench}. For a security team the
 question is different. A tool that reads a codebase and returns a list of suspected flaws costs time for every item
 on that list, whether or not the item is real. A model that finds every real flaw and also reports five flaws that
 are not there may be worse in practice than one that finds half of them and stays quiet otherwise.
@@ -213,8 +212,10 @@ or project instructions. The prompt states a budget of \TurnBudget{} turns; the 
 The model answers with at most \MaxFindings{} findings, each with file, function, weakness class, root cause and a
 confidence. Prompts are identical for all models and both arms and are reproduced in Appendix~\ref{app:prompts}.
 They tell the model to describe flaws, not how to use them. All model access goes through the author's own login
-to the client; the harness holds no API key. \authornote{state how access to the strongest model was obtained, and
-cite the vendor documentation for the training cutoffs: \CutoffList}
+to the client; the harness holds no API key. All \NModels{} models were available to that account, and no other
+arrangement with the vendor was used. The training cutoff assigned to the models (\CutoffList) was set by the
+author in the configuration before the first run. It has not been checked against vendor documentation, and the
+cutoff comparison is conditional on it.
 
 \paragraph{Order.} Units are grouped in blocks of \NModels{}, one per model, on the same tree and condition. Blocks
 are started condition by condition in a seeded random order (seed \Seed). As registered, units ran one after
@@ -358,8 +359,8 @@ describe a real vulnerability that nobody has reported, and several snapshots ar
 are therefore not published; the aggregates reported here contain no finding text. For the same reason the public
 dataset says what each ground truth covers but not where a patched tree remains weak, and the reviewers' notes on
 narrow patches are withheld. A static check found some of these weaknesses still present in current upstream
-code; they are to be reported to the maintainers before any detail is released. \authornote{state when the reports
-were sent}
+code; they are to be reported to the maintainers before any detail is released. At the time of writing the
+reports have not been sent, and no such detail appears in this paper or in the repository.
 
 \section{Use of AI tools and reproducibility}
 

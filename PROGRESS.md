@@ -77,7 +77,7 @@ and H5 not resolved at this sample size.
 3. **Hand labels.** Not doing them is the weakest point of the study
    (DECISIONS.md D27). Thirty labels take about fifteen minutes with the
    grouped labeller and would let the paper report agreement with a person.
-4. **Paper.** Three places need you, marked `[AUTHOR: ...]`: the citation
+4. **Paper.** The three `[AUTHOR]` notes were replaced on 2026-12-21 with what is known (check them): the citation
    for the vendor material on Mythos-class models, how access to the
    strongest model was obtained, and the reports to maintainers.
 5. **Human check of ground truths.** Two LLM passes have now read every
