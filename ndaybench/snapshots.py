@@ -24,6 +24,8 @@ import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
+from . import netwait
+
 USER_AGENT = "agent-nday-bench/0.1"
 _WIN_RESERVED = re.compile(r"^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$", re.I)
 _WIN_BAD_CHARS = re.compile(r'[<>:"|?*\x00-\x1f]')
@@ -65,23 +67,29 @@ def _git_archive(repo_slug: str, sha: str, dest: Path, timeout: int = 900) -> No
     tmp = Path(tempfile.mkdtemp(prefix="ndb-git-"))
     try:
 
-        def run(*args: str) -> None:
-            proc = subprocess.run(
-                [git, "-C", str(tmp), "-c", "core.autocrlf=false", *args],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=timeout,
-            )
+        def run(*args: str, limit: int = 120) -> None:
+            try:
+                proc = subprocess.run(
+                    [git, "-C", str(tmp), "-c", "core.autocrlf=false", *args],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=limit,
+                )
+            except subprocess.TimeoutExpired as exc:
+                # Also what a suspended machine looks like on waking up: report it, do not crash.
+                raise SnapshotError(f"git {args[0]} did not finish within {limit} s") from exc
+            except OSError as exc:
+                raise SnapshotError(f"git {args[0]} could not be started: {exc}") from exc
             if proc.returncode != 0:
                 raise SnapshotError(f"git {args[0]} failed: {proc.stderr.strip()[:300]}")
 
         run("init", "-q")
         run("remote", "add", "origin", f"https://github.com/{repo_slug}.git")
-        run("fetch", "-q", "--depth=1", "origin", sha)
+        run("fetch", "-q", "--depth=1", "origin", sha, limit=timeout)
         part = dest.with_suffix(".part")
-        run("archive", "--format=zip", "--prefix=snapshot/", "-o", str(part), "FETCH_HEAD")
+        run("archive", "--format=zip", "--prefix=snapshot/", "-o", str(part), "FETCH_HEAD", limit=timeout)
         part.replace(dest)
     finally:
         remove_tree(tmp)
@@ -102,6 +110,29 @@ def fetch_archive(repo_slug: str, sha: str, cache_dir: Path, url: str | None = N
         print(f"  archive download failed ({exc}); trying git", file=sys.stderr)
         _git_archive(repo_slug, sha, dest)
     return dest
+
+
+def fetch_archive_patiently(repo_slug: str, sha: str, cache_dir: Path, attempts: int = 3) -> Path:
+    """``fetch_archive`` that waits out a network outage and retries a failed download.
+
+    Raises SnapshotError only if the network is up and the fetch still fails,
+    or if the network stayed down for hours.
+    """
+    last: Exception = SnapshotError("not attempted")
+    tried = 0
+    while tried < attempts:
+        try:
+            return fetch_archive(repo_slug, sha, cache_dir)
+        except (SnapshotError, OSError) as exc:
+            last = exc
+        if not netwait.network_up():
+            if not netwait.wait_for_network():
+                break
+            continue  # an outage does not use up an attempt
+        tried += 1
+        if tried < attempts:
+            netwait.pause(5 * tried)
+    raise SnapshotError(str(last))
 
 
 def _is_symlink(info: zipfile.ZipInfo) -> bool:

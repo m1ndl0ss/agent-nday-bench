@@ -68,6 +68,11 @@ They stop only when they need you: to label 30 findings of the blind sample
 in the terminal, or when a usage limit interrupts the runs. The individual
 steps they chain are described below.
 
+A full run takes many hours. Keep the charger plugged in and the lid open:
+the command keeps Windows awake, waits when the network drops, and resumes
+by itself after a usage limit (`--no-wait` turns the waiting off). You can
+always stop it with Ctrl+C and run it again later.
+
 Labelling is the one step that needs a person. To go on without it:
 
 ```powershell

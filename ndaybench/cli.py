@@ -12,7 +12,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from . import claude_cli, health, prereg, prompts, snapshots
+from . import claude_cli, health, netwait, prereg, prompts, snapshots
 from .config import REPO_ROOT, Config, ConfigError, load_config
 from .dataset import DatasetError, load_decoys, load_entries, select
 from .runner import Runner, RunOptions
@@ -200,7 +200,7 @@ def cmd_fetch(cfg: Config, args: argparse.Namespace) -> int:
     for t in targets:
         for arm, sha in t.commits.items():
             try:
-                archive = snapshots.fetch_archive(t.repo_slug, sha, cache)
+                archive = snapshots.fetch_archive_patiently(t.repo_slug, sha, cache)
                 names = set(snapshots.list_archive(archive, t.package_root))
                 if not names:
                     raise snapshots.SnapshotError(f"package_root '{t.package_root}' is empty")
@@ -286,6 +286,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         cfg = load_config(getattr(args, "config", None))
         handler = {"run": cmd_run, "preflight": cmd_preflight, "fetch": cmd_fetch, "status": cmd_status}
+        if args.command in ("run", "fetch") and not getattr(args, "dry_run", False):
+            netwait.keep_awake()  # long-running: an idle laptop must not go to sleep underneath
         return handler[args.command](cfg, args)
     except (ConfigError, DatasetError, claude_cli.CliError, prompts.PromptError) as exc:
         print(f"error: {exc}", file=sys.stderr)

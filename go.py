@@ -18,7 +18,7 @@ from pathlib import Path
 
 import analyze
 import grade
-from ndaybench import cli
+from ndaybench import cli, netwait
 from ndaybench.config import ConfigError, load_config
 from ndaybench.grading.pipeline import load_grades, regraded_units
 from ndaybench.grading.sample import labelled_count, sample_path
@@ -26,6 +26,9 @@ from ndaybench.runner import EXIT_CAP, EXIT_DONE, EXIT_INFRA, Runner, RunOptions
 from ndaybench.store import RunStore
 
 MIN_LABELS = 30
+# After an interruption the run step is tried again by itself: soon at first (a Wi-Fi drop),
+# then every half hour (a usage limit resets within hours). About 12 hours in total.
+RESUME_WAITS_MINUTES = (2, 5, 10, 15, 30, *([30] * 22))
 KAPPA_FLOOR = 0.6  # PREREGISTRATION.md section 6
 
 
@@ -62,6 +65,11 @@ def main(argv: list[str] | None = None) -> int:
         help="do not stop for hand labels; the reports then say that the grader was not checked by a person",
     )
     ap.add_argument("--conditions", help="comma-separated conditions to run (default: all)")
+    ap.add_argument(
+        "--no-wait",
+        action="store_true",
+        help="stop at a usage limit or network problem instead of waiting and continuing automatically",
+    )
     args = ap.parse_args(argv)
     flag = f"--{args.stage}"
     try:
@@ -70,13 +78,23 @@ def main(argv: list[str] | None = None) -> int:
         return stop(str(exc), 4)
     store = RunStore(args.stage)
 
+    if netwait.keep_awake():
+        print("Windows will not go to sleep while this runs. Keep the charger plugged in and the lid open.")
+
     step(1, "check the machine, the CLI and the configuration")
     if cli.main(["preflight"]) != 0:
         return stop("preflight failed. Fix the lines marked FAIL and run this command again.", 4)
 
     step(2, "download the snapshots (skips what is cached)")
-    if cli.main(["fetch", flag]) != 0:
-        print("some snapshots could not be fetched; those entries will be skipped and reported")
+    for attempt in range(3):
+        if cli.main(["fetch", flag]) == 0:
+            break
+        if attempt < 2:
+            print("some snapshots could not be fetched; trying those again in a minute")
+            netwait.pause(60)
+            netwait.wait_for_network()
+    else:
+        print("some snapshots could not be fetched; their entries are retried during the runs")
 
     step(3, "model runs (resumable)")
     run_args = ["run", flag]
@@ -97,6 +115,18 @@ def main(argv: list[str] | None = None) -> int:
         else:
             run_args += ["--reuse-from", "pilot"]
     code = cli.main(run_args)
+    waits = [] if args.no_wait else list(RESUME_WAITS_MINUTES)
+    while code == EXIT_INFRA and waits:
+        minutes = waits.pop(0)
+        print(
+            f"\nThe runs were interrupted (usage limit, login or network). Nothing is lost.\n"
+            f"Waiting {minutes} min, then continuing automatically ({len(waits)} more attempts after this one). "
+            "Ctrl+C stops; running this command again later also continues.",
+            flush=True,
+        )
+        netwait.pause(minutes * 60)
+        netwait.wait_for_network()
+        code = cli.main(run_args)
     if code == EXIT_INFRA:
         return stop("a usage limit, login or network problem interrupted the runs. Nothing is lost.\n"
                     f"Run `python go.py {args.stage}` again later; it continues where it stopped.", code)  # fmt: skip

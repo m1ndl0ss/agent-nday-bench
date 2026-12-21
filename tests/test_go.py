@@ -32,11 +32,12 @@ class Stage:
         self.labelled = labelled
         self.dir = tmp_path
         (tmp_path / "agreement_abcd1234.json").write_text(json.dumps({"kappa_target_vs_rest": kappa}))
-        codes = {"preflight": 0, "fetch": 0, "run": run_code}
+        codes = {"preflight": [0], "fetch": [0], "run": list(run_code) if isinstance(run_code, list) else [run_code]}
 
         def cli_main(argv):
             self.calls.append(["run.py", *argv])
-            return codes[argv[0]]
+            queue = codes[argv[0]]
+            return queue.pop(0) if len(queue) > 1 else queue[0]
 
         def grade_main(argv):
             self.calls.append(["grade.py", *argv])
@@ -104,8 +105,25 @@ def test_pilot_stage_does_not_reuse_and_points_to_the_full_run(monkeypatch, tmp_
     assert "Next: python go.py full" in capsys.readouterr().out
 
 
+def test_an_interrupted_run_resumes_by_itself(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(go, "RESUME_WAITS_MINUTES", (1, 1, 1))
+    st = Stage(monkeypatch, tmp_path, run_code=[EXIT_INFRA, EXIT_INFRA, EXIT_DONE])
+    assert go.main(["full"]) == 0
+    assert sum(1 for c in st.names() if c.startswith("run.py run")) == 3
+    out = capsys.readouterr().out
+    assert "continuing automatically" in out and "DONE" in out
+    # it gives up after the last wait, and --no-wait does not wait at all
+    st = Stage(monkeypatch, tmp_path, run_code=EXIT_INFRA)
+    assert go.main(["full"]) == EXIT_INFRA
+    assert sum(1 for c in st.names() if c.startswith("run.py run")) == 4
+    st = Stage(monkeypatch, tmp_path, run_code=EXIT_INFRA)
+    assert go.main(["full", "--no-wait"]) == EXIT_INFRA
+    assert sum(1 for c in st.names() if c.startswith("run.py run")) == 1
+
+
 @pytest.mark.parametrize(("code", "phrase"), [(EXIT_INFRA, "Nothing is lost"), (EXIT_CAP, "cost cap")])
 def test_an_interrupted_run_stops_before_grading(monkeypatch, tmp_path, capsys, code, phrase):
+    monkeypatch.setattr(go, "RESUME_WAITS_MINUTES", ())
     st = Stage(monkeypatch, tmp_path, run_code=code)
     assert go.main(["full"]) == code
     assert not any(c.startswith("grade.py") for c in st.names())

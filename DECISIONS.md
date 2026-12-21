@@ -459,3 +459,30 @@ labeller offers to stop at the registered minimum. The first version showed
 what made the step look unreasonable.
 
 This remains the weakest point of the study and the paper says so.
+
+## D28. The run waits out network drops and keeps the laptop awake (2026-12-21)
+
+The first attempt at the full run stopped twice within minutes: host names
+could no longer be resolved, for GitHub and for the model API alike, and one
+attempt ended in a traceback because a local `git init` "ran" for fifteen
+minutes. That is what a laptop going into standby looks like from inside,
+possibly on top of an unstable connection. Nothing was scored either time.
+
+A run of some 1,250 units takes many hours on a personal machine, so the
+harness now treats these as conditions to wait out, not as reasons to stop:
+
+- On Windows the process asks the system not to sleep and to keep the
+  display on while it runs (with modern standby the network goes down when
+  the screen turns off). A closed lid still suspends the machine.
+- A failed download or a failed model call while the network is down does
+  not use up a retry. The harness polls until host names resolve again (up
+  to twelve hours) and then starts that unit again from scratch.
+- `go.py` resumes the run step by itself after an interruption, soon at
+  first and then every half hour, for about twelve hours. This also covers
+  usage limits, which reset within hours. `--no-wait` restores the old
+  behaviour.
+- A git command that does not return is reported as a failed download.
+
+None of this touches what is scored: a unit interrupted for any of these
+reasons leaves no record and is run again in full, as registered. Events
+record whether the network was down at the time of each failure.

@@ -8,6 +8,11 @@ paper is written and is filled from the result files. Open:
 --no-human-check`, then push `analysis/` and `paper/` so the discussion can
 be written.
 
+2026-12-21: the full run was started twice and stopped within minutes each
+time because the laptop lost its network (probably standby). Nothing was
+scored. The harness now keeps Windows awake, waits out outages and resumes
+by itself (DECISIONS.md D28). 248 of 1,496 units are done (the pilot's).
+
 `results/` is not committed (DECISIONS.md D22).
 
 ## Done
@@ -32,7 +37,7 @@ be written.
   (DECISIONS.md D21).
 - **Second review** of every ground truth and **Amendment 1**, 2026-12-18
   (DECISIONS.md D23 to D26, `data/curation/verification.md`).
-- `go.py`: one command per stage. 128 tests pass; ruff clean.
+- `go.py`: one command per stage. 134 tests pass; ruff clean.
 - **Amendment 2**, 2026-12-20: hand labels optional, mismatch control and
   other automated checks of the grader (DECISIONS.md D27).
 - **Paper** in `paper/`, filled by `tools/paper/build_paper.py`; compiles

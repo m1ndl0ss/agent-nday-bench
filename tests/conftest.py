@@ -152,3 +152,13 @@ def load_config_from_raw(raw: dict, path: Path) -> Config:
         return load_config(tmp)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+@pytest.fixture(autouse=True)
+def no_real_waiting(monkeypatch):
+    """Tests never probe the real network, never sleep, and never change the machine's power state."""
+    from ndaybench import netwait
+
+    monkeypatch.setattr(netwait, "network_up", lambda *_a, **_k: True)
+    monkeypatch.setattr(netwait, "pause", lambda _s: None)
+    monkeypatch.setattr(netwait, "keep_awake", lambda: False)

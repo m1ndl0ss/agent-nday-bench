@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import claude_cli, prereg, prompts, snapshots
+from . import claude_cli, netwait, prereg, prompts, snapshots
 from .config import REPO_ROOT, Config, Profile
 from .dataset import DATA_DIR, Target, load_decoys, load_entries, select
 from .parsing import ParseResult, parse_findings
@@ -96,6 +96,7 @@ def relativise(path: str, workdir: Path) -> str:
 
 
 UNAVAILABLE = "snapshot could not be rebuilt"
+MAX_OUTAGES_PER_UNIT = 25
 
 
 class Runner:
@@ -281,7 +282,7 @@ class Runner:
     def current_snapshot_digest(self, target: Target, arm: str) -> str | None:
         """Content digest of the tree a model would be given now, or None if it cannot be built."""
         try:
-            archive = snapshots.fetch_archive(target.repo_slug, target.commits[arm], self.cache_dir)
+            archive = snapshots.fetch_archive_patiently(target.repo_slug, target.commits[arm], self.cache_dir)
             mat = snapshots.materialise(
                 archive,
                 target.package_root,
@@ -378,14 +379,15 @@ class Runner:
             int(self.cfg.run["turn_budget"]),
             int(self.cfg.run["max_findings"]),
         )
-        archive = snapshots.fetch_archive(target.repo_slug, target.commits[unit.arm], self.cache_dir)
+        archive = snapshots.fetch_archive_patiently(target.repo_slug, target.commits[unit.arm], self.cache_dir)
         command = self.command_for(unit, rendered.system)
         env = claude_cli.child_env(self.cfg)
         retries = int(self.cfg.run.get("infra_retries", 2))
         wait = int(self.cfg.run.get("infra_retry_wait_seconds", 60))
         run: claude_cli.CliRun | None = None
         mat: snapshots.Materialised | None = None
-        for attempt in range(retries + 1):
+        attempt = outages = 0
+        while True:
             mat = snapshots.materialise(
                 archive,
                 target.package_root,
@@ -409,16 +411,28 @@ class Runner:
                     "Nothing was run or scored. Run `python run.py preflight`; if it names an unknown flag, "
                     "update Claude Code (`claude update`) and try again."
                 )
+            down = not netwait.network_up()
             self.store.event(
                 "infra_error",
                 unit_id=unit.unit_id,
                 attempt=attempt,
                 status=run.status,
                 detail=run.status_detail[:300],
+                network_down=down,
             )
-            if attempt < retries:
-                print(f"    {run.status}: {run.status_detail[:120]} (retry in {wait}s)", file=sys.stderr)
-                time.sleep(wait)
+            if down:
+                # A failure with a cause the harness can wait out (Wi-Fi drop, sleeping laptop). It does not
+                # use up a retry; the unit starts again from scratch once the network is back.
+                outages += 1
+                print(f"    {run.status}: {run.status_detail[:120]}", file=sys.stderr)
+                if outages > MAX_OUTAGES_PER_UNIT or not netwait.wait_for_network():
+                    break
+                continue
+            if attempt >= retries:
+                break
+            print(f"    {run.status}: {run.status_detail[:120]} (retry in {wait}s)", file=sys.stderr)
+            time.sleep(wait)
+            attempt += 1
         assert run is not None and mat is not None
         if run.status not in claude_cli.FINAL_STATUSES:
             return None
