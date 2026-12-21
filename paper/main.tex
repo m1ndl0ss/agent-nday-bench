@@ -22,6 +22,7 @@
 \newcommand{\authornote}[1]{\textcolor{red}{[AUTHOR: #1]}}
 \newcommand{\code}[1]{\texttt{#1}}
 \input{generated/numbers}
+\input{generated/facts}
 
 \title{agent-nday-bench: Do Frontier Models Find\\ Published Vulnerabilities in AI Agent Tooling,\\ and How Often Do They Cry Wolf?}
 \author{Matvei Kandalintsev\\ Maastricht University}
@@ -229,8 +230,8 @@ model for most of the output is excluded. An entry is used in a condition only i
 usable run on both of its arms, so every comparison is paired on identical material. Infrastructure failures are
 retried and never scored.
 
-\paragraph{Confinement.} In the pilot one model issued eleven tool calls that pointed outside the working
-directory, typically at its parent. All were refused by the client. The other models issued none.
+\paragraph{Confinement.} A tool call that points outside the working directory, typically at its parent, is
+refused by the client and counted. Section~\ref{sec:results} reports the counts per model.
 
 \section{Grading}\label{sec:grading}
 
@@ -318,7 +319,7 @@ described the published flaw in the right place. It does not show that the model
 versions are visible in the trees, and the advisory may be in the training data. The paired arm and the split by
 training cutoff address this only in part.
 
-\authornote{interpretation of the results goes here once the full run is analysed}
+\input{generated/interpretation}
 
 \section{Limitations}
 
@@ -343,6 +344,8 @@ confounded with project and bug type.
 advisory data allow; \NNoFixedVersion{} entries list no fixed version.
 \item \textbf{Cost} figures are the client's own estimates at list prices.
 \end{itemize}
+
+\input{generated/conclusion}
 
 \section{Ethics and disclosure}
 

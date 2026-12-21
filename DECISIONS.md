@@ -531,3 +531,30 @@ unit. The default stays 1, the registered order.
 Not known: how the service behaves under twelve or twenty simultaneous
 requests from one account. Failures of that kind are infrastructure errors,
 which are retried and never scored, so the cost is time, not validity.
+
+## D30. The written interpretation is tied to the results it was written for (2026-12-21)
+
+The discussion and the conclusion are prose and cannot be generated. Typed
+numbers in prose are where a paper drifts from its data, so:
+
+- `paper/interpretation.tex` holds the text. It contains no typed number.
+  Every figure is `\Res{key}`, and `tools/paper/build_paper.py` writes the
+  keys from `summary.json` and `per_entry.csv` into `generated/facts.tex`.
+  An unknown key stops LaTeX.
+- Looked-up numbers do not protect the words around them ("more", "none",
+  "the lowest"). The first line of the file therefore records a fingerprint
+  of all facts the text was read against. If any of them changes, the
+  builder prints a warning and the paper carries a visible note that the
+  text is out of date. A test checks the committed text against the
+  committed analysis.
+- The text is copied into the paper only for the full run, never next to
+  pilot numbers.
+- Claims that no registered test covers are marked as such in the text
+  (the U-shape of the false-positive counts, the file hint closing the gap
+  to the middle models, the post-cutoff point estimates, Sonnet against
+  Opus on cost).
+
+Also moved from typed to generated: the count of refused tool calls outside
+the working directory (the typed sentence still described the pilot), the
+decoy result, and how many entries were found by all models, by none and
+by one model alone.

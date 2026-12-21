@@ -13,6 +13,12 @@ time because the laptop lost its network (probably standby). Nothing was
 scored. The harness now keeps Windows awake, waits out outages and resumes
 by itself (DECISIONS.md D28). 248 of 1,496 units are done (the pilot's).
 
+2026-12-21, later: the full run finished on the laptop with `--parallel 8`.
+1,496 units, none excluded. Graded by both graders, analysed, pushed
+(`analysis/full/`, `analysis/full-without-pilot/`). The paper now has its
+discussion and conclusion (DECISIONS.md D30). H1 and H2 supported; H3, H4
+and H5 not resolved at this sample size.
+
 `results/` is not committed (DECISIONS.md D22).
 
 ## Done
@@ -44,15 +50,15 @@ by itself (DECISIONS.md D28). 248 of 1,496 units are done (the pilot's).
 - **Paper** in `paper/`, filled by `tools/paper/build_paper.py`; compiles
   with and without results.
 
-## Next (on the laptop)
+## Next
 
-1. `git pull`, then `python go.py pilot --no-human-check` (or without the
-   flag, to label 30 findings first). Writes `analysis/pilot/`,
-   `analysis/pilot-first-grades/` and fills the paper with pilot numbers.
-2. `python go.py full --no-human-check --parallel 3`. Takes over the pilot units, runs
-   the rest, writes `analysis/full/` and `analysis/full-without-pilot/` and
-   fills the paper.
-3. `git add analysis paper`, commit, push. These hold aggregates only.
+1. Fill the three `[AUTHOR: ...]` places in `paper/main.tex` (question 4
+   below), then `python tools/paper/build_paper.py`.
+2. Report the leftover weaknesses to the maintainers (question 2) before
+   the preprint goes out.
+3. Optional: label 30 findings (question 3), then `python go.py full`
+   again; it only redoes the analysis and the paper. If any number changes,
+   the builder marks `paper/interpretation.tex` as out of date.
 
 ## Open questions for Matvei
 

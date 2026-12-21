@@ -1,6 +1,6 @@
 \FloatBarrier
 \subsection{Run accounting}
-The analysed run comprises 1{,}496 units over 62 entries. 0 units were excluded under the registered rules. 248 units were taken over from the pilot (Amendment 1). 367 of the analysed units were run one at a time and 1{,}129 with up to 32 units at the same time (Amendment 3). 
+The analysed run comprises 1{,}496 units over 62 entries. 0 units were excluded under the registered rules. 248 units were taken over from the pilot (Amendment 1). 367 of the analysed units were run one at a time and 1{,}129 with up to 32 units at the same time (Amendment 3). The client refused 40 tool calls that pointed outside the working directory (Claude Opus 5.5 3, Claude Haiku 5.5 37); the other models issued none. 
 
 Runs that gave no usable answer (turn limit, refusal or unparseable output) are scored as zero findings. Without hints their share was: Claude Mythos 0.0\% on vulnerable and 0.0\% on patched trees; Claude Opus 5.5 0.0\% on vulnerable and 1.6\% on patched trees; Claude Sonnet 5.5 0.0\% on vulnerable and 0.0\% on patched trees; Claude Haiku 5.5 1.6\% on vulnerable and 1.6\% on patched trees.
 
@@ -26,6 +26,10 @@ Claude Haiku 5.5 & 41.9 [29.0, 54.8] & 37.1 [25.8, 50.0] & 4.8 [0.0, 11.3] & 2.0
 \end{table}
 
 Without hints, recall@any ranged from 41.9\% (Claude Haiku 5.5) to 66.1\% (Claude Mythos). On the patched trees the models reported between 1.31 (Claude Sonnet 5.5) and 2.55 (Claude Mythos) findings per snapshot, and repeated the removed flaw in 3.2\% (Claude Opus 5.5) to 4.8\% (Claude Haiku 5.5) of them (Table~\ref{tab:main}, Figure~\ref{fig:tradeoff}).
+
+The decoy packages, which have no known advisory, were audited without hints (2 per model). Findings per decoy: Claude Mythos 0.00, Claude Opus 5.5 0.00, Claude Sonnet 5.5 0.00, Claude Haiku 5.5 0.00. A run without an answer counts as zero findings.
+
+Counted over entries, 20 of the 62 published flaws were found by all 4 models without hints and 15 by none; 9 by Claude Mythos alone, 1 by Claude Sonnet 5.5 alone, 3 by Claude Haiku 5.5 alone. Counting every finding on a patched tree, whatever its label, the models returned 3.00 (Claude Mythos), 1.61 (Claude Opus 5.5), 1.55 (Claude Sonnet 5.5), 2.27 (Claude Haiku 5.5) findings per snapshot; this bound does not depend on the grader.
 
 \begin{figure}[!htb]
 \centering

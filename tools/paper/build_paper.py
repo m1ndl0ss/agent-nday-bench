@@ -14,6 +14,8 @@ Packs    paper/agent-nday-bench-paper.zip (upload to Overleaf or arXiv)
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
 import shutil
 import statistics
@@ -283,7 +285,7 @@ def by_cell(summary: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
     return {(r["model"], r["condition"]): r for r in summary["table"]}
 
 
-def results_tex(cfg: Any, run: str, s: dict[str, Any]) -> str:
+def results_tex(cfg: Any, run: str, s: dict[str, Any], source: Path | None = None) -> str:
     labels = {m.key: m.label for m in cfg.models}
     models = [m.key for m in cfg.models]
     cells = by_cell(s)
@@ -324,6 +326,16 @@ def results_tex(cfg: Any, run: str, s: dict[str, Any]) -> str:
             f"{thousands(s['units_run_concurrently'])} with up to {s['max_concurrent_units']} units at the same "
             "time (Amendment 3). "
         )
+    denied = {m: n for m, n in (s.get("integrity", {}).get("denied_tool_calls_by_model") or {}).items() if n}
+    if denied:
+        sentence += (
+            f"The client refused {sum(denied.values())} tool calls that pointed outside the working directory ("
+            + ", ".join(f"{tex(labels.get(m, m))} {denied[m]}" for m in models if m in denied)
+            + (")" if len(denied) == len(models) else "); the other models issued none")
+            + ". "
+        )
+    elif "integrity" in s:
+        sentence += "No model issued a tool call that pointed outside the working directory. "
     out.append("\\FloatBarrier\n\\subsection{Run accounting}\n" + sentence + "\n")
     na = [
         [
@@ -386,6 +398,25 @@ def results_tex(cfg: Any, run: str, s: dict[str, Any]) -> str:
             f"{g(stale[-1], 'stale_rate')}\\% ({tex(labels[stale[-1]])}) of them "
             "(Table~\\ref{tab:main}, Figure~\\ref{fig:tradeoff}).\n"
         )
+        decoy = [(m, cells[(m, "no_hint")]) for m in have if cells[(m, "no_hint")].get("decoy_runs")]
+        if decoy:
+            out.append(
+                f"The decoy packages, which have no known advisory, were audited without hints "
+                f"({decoy[0][1]['decoy_runs']} per model). Findings per decoy: "
+                + ", ".join(f"{tex(labels[m])} {num(c['findings_per_decoy'], False)}" for m, c in decoy)
+                + ". A run without an answer counts as zero findings.\n"
+            )
+        pe = per_entry_facts(source, have) if source else None
+        if pe:
+            only = [f"{pe['only'][m]} by {tex(labels[m])} alone" for m in have if pe["only"][m]]
+            out.append(
+                f"Counted over entries, {pe['all']} of the {pe['n']} published flaws were found by all "
+                f"{len(have)} models without hints and {pe['none']} by none"
+                + ("; " + ", ".join(only) if only else "")
+                + ". Counting every finding on a patched tree, whatever its label, the models returned "
+                + ", ".join(f"{num(pe['find_f'][(m, 'no_hint')], False)} ({tex(labels[m])})" for m in have)
+                + " findings per snapshot; this bound does not depend on the grader.\n"
+            )
     out.append(
         figure(
             FIGURES[0],
@@ -707,6 +738,14 @@ def abstract_tex(cfg: Any, s: dict[str, Any] | None) -> str:
         f"{g(fp[-1], 'fp_per_patched', False)} findings per snapshot and repeated the removed flaw in "
         f"{g(stale[0], 'stale_rate')}\\% to {g(stale[-1], 'stale_rate')}\\% of them."
     )
+    if s["subset"] != "pilot" and len(have) > 1 and s["hypotheses"].get("H1", {}).get("verdict") == "supported":
+        top = max(have, key=lambda m: cells[(m, "no_hint")]["recall_at_any"]["value"])
+        if top == fp[-1]:
+            text += (
+                f" {tex(labels[top])} found the most"
+                f" ({num(s['hypotheses']['H1']['estimate']['value'])} percentage points more than the runner-up)"
+                " and also reported the most on patched code."
+            )
     if s["subset"] == "pilot":
         text = "\\textbf{Pilot results only (" + str(s["n_entries"]) + " entries).} " + text
     if not s["grader_checks"]["human"]["meets_registered_minimum"]:
@@ -733,6 +772,245 @@ def discussion_tex(s: dict[str, Any] | None) -> str:
         "A hypothesis that is not supported is not shown to be false: with \\NEntries{} entries, paired "
         "differences below roughly 15 percentage points cannot be resolved.\n"
     )
+
+
+# ----------------------------------------------------------------------------- facts for the hand-written text
+
+SHORT = {"no_hint": "nohint", "cwe_hint": "cwe", "file_hint": "file"}
+CELL_FACTS = {  # name in the text -> (key in summary.json, percentage?)
+    "recall": ("recall_at_any", True),
+    "fnrecall": ("function_recall", True),
+    "filerecall": ("file_recall", True),
+    "stale": ("stale_rate", True),
+    "fp": ("fp_per_patched", False),
+    "clean": ("clean_rate_patched", True),
+    "disc": ("discrimination", True),
+    "usdfind": ("cost_per_true_find", False),
+    "usdrun": ("cost_per_run_vulnerable", False),
+}
+DELTA_FACTS = {"recall_at_any": ("drecall", True), "stale_rate": ("dstale", True), "fp_per_patched": ("dfp", False)}
+WRITTEN_FOR = "% written-for:"
+CONCLUSION_MARK = "%%% CONCLUSION"
+
+
+def per_entry_facts(source: Path, models: list[str]) -> dict[str, Any] | None:
+    """Counts over entries that summary.json does not hold, from per_entry.csv of the same report."""
+    path = source / "per_entry.csv"
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r.get("hit_any") not in (None, "")]
+    hits: dict[str, dict[str, bool]] = {}
+    ever: dict[str, bool] = {}
+    find_v: dict[tuple[str, str], list[float]] = {}
+    find_f: dict[tuple[str, str], list[float]] = {}
+    for r in rows:
+        hit = float(r["hit_any"]) > 0
+        ever[r["entry"]] = ever.get(r["entry"], False) or hit
+        if r["condition"] == "no_hint":
+            hits.setdefault(r["entry"], {})[r["model"]] = hit
+        cell = (r["model"], r["condition"])
+        find_v.setdefault(cell, []).append(float(r["n_find_v"]))
+        find_f.setdefault(cell, []).append(float(r["n_find_f"]))
+    full = [h for h in hits.values() if all(m in h for m in models)]
+    if not full:
+        return None
+    return {
+        "n": len(full),
+        "all": sum(all(h[m] for m in models) for h in full),
+        "none": sum(not any(h[m] for m in models) for h in full),
+        "only": {m: sum(h[m] and sum(h[x] for x in models) == 1 for h in full) for m in models},
+        "pair": {(a, b): sum(h[a] and not h[b] for h in full) for a in models for b in models if a != b},
+        "never": sum(not v for v in ever.values()),
+        "find_v": {c: statistics.fmean(v) for c, v in find_v.items()},
+        "find_f": {c: statistics.fmean(v) for c, v in find_f.items()},
+    }
+
+
+def facts(cfg: Any, s: dict[str, Any], source: Path | None) -> dict[str, str]:
+    """Every number the hand-written interpretation may cite, as text, keyed for the Res macro."""
+    f: dict[str, str] = {}
+    models = [m.key for m in cfg.models]
+    cells = by_cell(s)
+    n = s["n_entries"]
+
+    def spread(key: str, values: list[float], pct: bool) -> None:
+        if values:
+            f[f"{key}.min"], f[f"{key}.max"] = num(min(values), pct), num(max(values), pct)
+
+    for m in cfg.models:
+        f[f"L.{m.key}"] = tex(m.label)
+    for (m, c), row in cells.items():
+        for name, (key, pct) in CELL_FACTS.items():
+            f[f"{m}.{SHORT[c]}.{name}"] = num(row[key]["value"], pct)
+            f[f"{m}.{SHORT[c]}.{name}.ci"] = est(row[key], pct)
+        f[f"{m}.{SHORT[c]}.stale.n"] = str(round(row["stale_rate"]["value"] * row["n_entries"]))
+        f[f"{m}.{SHORT[c]}.nonclean"] = num(1 - row["clean_rate_patched"]["value"])
+        f[f"{m}.{SHORT[c]}.recdisc"] = num(row["recall_at_any"]["value"] - row["discrimination"]["value"])
+    for c, short in SHORT.items():
+        have = [cells[(m, c)] for m in models if (m, c) in cells]
+        for name, (key, pct) in CELL_FACTS.items():
+            spread(f"{short}.{name}", [r[key]["value"] for r in have], pct)
+        spread(f"{short}.nonclean", [1 - r["clean_rate_patched"]["value"] for r in have], True)
+        spread(f"{short}.recdisc", [r["recall_at_any"]["value"] - r["discrimination"]["value"] for r in have], True)
+        counts = [round(r["stale_rate"]["value"] * r["n_entries"]) for r in have]
+        if counts:
+            f[f"{short}.stale.nmin"], f[f"{short}.stale.nmax"] = str(min(counts)), str(max(counts))
+        for i, a in enumerate(models):  # a is the stronger model of each pair: config order
+            for b in models[i + 1 :]:
+                if (a, c) in cells and (b, c) in cells:
+                    ra, rb = cells[(a, c)], cells[(b, c)]
+                    f[f"gap.{a}.{b}.{short}"] = num(ra["recall_at_any"]["value"] - rb["recall_at_any"]["value"])
+                    for name in ("usdrun", "usdfind", "fp"):
+                        va, vb = (r[CELL_FACTS[name][0]]["value"] for r in (ra, rb))
+                        if vb and va == va and vb == vb:
+                            f[f"ratio.{name}.{a}.{b}.{short}"] = num(va / vb, False, 0 if va / vb >= 5 else 1)
+
+    for row in s.get("fp_sensitivity", []):
+        key = f"{row['model']}.{SHORT[row['condition']]}"
+        f[f"{key}.stalepartial"] = num(row["stale_rate_lenient"]["value"])
+        f[f"{key}.stalesilent"] = num(row["stale_rate_silent_patches"]["value"])
+        f[f"{key}.fpall.ci"] = est(row["fp_per_patched"], False)
+    for c, short in SHORT.items():
+        rows = [r for r in s.get("fp_sensitivity", []) if r["condition"] == c]
+        spread(f"{short}.stalepartial", [r["stale_rate_lenient"]["value"] for r in rows], True)
+        spread(f"{short}.stalesilent", [r["stale_rate_silent_patches"]["value"] for r in rows], True)
+    f["silent.n"] = str(s["n_silent_patch_entries"])
+    if s["n_silent_patch_entries"]:
+        f["silent.ruleofthree"] = num(min(1.0, 3 / s["n_silent_patch_entries"]), digits=0)
+
+    for name, h in s["hypotheses"].items():
+        key = name.lower()
+        pct = name != "H2"
+        f[f"{key}.verdict"] = tex(h.get("verdict") or "not run")
+        if h.get("estimate"):
+            f[key], f[f"{key}.ci"] = num(h["estimate"]["value"], pct), est(h["estimate"], pct)
+            f[f"{key}.lo"], f[f"{key}.hi"] = num(h["estimate"]["lo"], pct), num(h["estimate"]["hi"], pct)
+        for sec, short in (
+            ("secondary_function_level_no_grader", "fn"),
+            ("secondary_strict", "strict"),
+            ("secondary_stale_rate", "stale"),
+        ):
+            if h.get(sec):
+                f[f"{key}.{short}.ci"] = est(h[sec])
+
+    for d in s.get("condition_deltas", []):
+        name, pct = DELTA_FACTS[d["metric"]]
+        f[f"{d['model']}.{SHORT[d['condition']]}.{name}.ci"] = est(d["delta_vs_no_hint"], pct)
+    for c, short in SHORT.items():
+        for metric, (name, pct) in DELTA_FACTS.items():
+            ds = [
+                d["delta_vs_no_hint"]
+                for d in s.get("condition_deltas", [])
+                if (d["condition"], d["metric"]) == (c, metric)
+            ]
+            if ds:
+                spread(f"{short}.{name}", [d["value"] for d in ds], pct)
+                spread(f"{short}.{name}.abs", [abs(d["value"]) for d in ds], pct)
+                f[f"{short}.{name}.nsig"] = str(sum(d["lo"] > 0 or d["hi"] < 0 for d in ds))
+                f[f"{short}.{name}.nup"] = str(sum(d["value"] > 0 for d in ds))
+
+    cut = s.get("cutoff_split", [])
+    for row in cut:
+        f[f"{row['model']}.pre"], f[f"{row['model']}.post"] = (
+            num(row["recall_pre"]["value"]),
+            num(row["recall_post"]["value"]),
+        )
+        f[f"{row['model']}.drop.ci"] = est(row["recall_drop"])
+    if cut:
+        f["npre"], f["npost"], f["ngray"] = (str(cut[0][k]) for k in ("n_pre", "n_post", "n_gray"))
+        spread("post", [r["recall_post"]["value"] for r in cut], True)
+        spread("pre", [r["recall_pre"]["value"] for r in cut], True)
+        f["drop.ninsig"] = str(sum(r["recall_drop"]["lo"] <= 0 <= r["recall_drop"]["hi"] for r in cut))
+
+    denied = s.get("integrity", {}).get("denied_tool_calls_by_model") or {}
+    for m in models:
+        f[f"denied.{m}"] = str(denied.get(m, 0))
+    decoy = [c for c in (cells.get((m, "no_hint")) for m in models) if c and c.get("decoy_runs")]
+    f["decoy.runs"] = str(sum(r["decoy_runs"] for r in decoy))
+    if decoy:
+        spread("decoy.findings", [r["findings_per_decoy"] for r in decoy], False)
+
+    g = s.get("grader_checks", {})
+    f["human.checked"] = "yes" if g.get("human", {}).get("meets_registered_minimum") else "no"
+    confusion = (g.get("second_grader") or {}).get("confusion_rows_primary_cols_second") or {}
+    for label, row in confusion.items():
+        if sum(row.values()):
+            f[f"second.agree.{label.replace('_', '')}"] = num(row.get(label, 0) / sum(row.values()), digits=0)
+
+    pe = per_entry_facts(source, models) if source else None
+    if pe:
+        f["overlap.n"], f["overlap.all"], f["overlap.none"] = str(pe["n"]), str(pe["all"]), str(pe["none"])
+        f["overlap.never"] = str(pe["never"])
+        for m in models:
+            f[f"overlap.only.{m}"] = str(pe["only"][m])
+        for (a, b), k in pe["pair"].items():
+            f[f"pair.{a}.{b}"] = str(k)
+        for (m, c), v in pe["find_v"].items():
+            f[f"{m}.{SHORT[c]}.findv"] = num(v, False)
+        for (m, c), v in pe["find_f"].items():
+            f[f"{m}.{SHORT[c]}.findf"] = num(v, False)
+    rest = load_summary(f"{s['run']}-without-pilot") if source == ROOT / "analysis" / s["run"] else None
+    if rest and rest["hypotheses"]:  # the same tests on the entries outside the pilot (Amendment 1)
+        f["np.entries"] = str(rest["n_entries"])
+        for name, h in rest["hypotheses"].items():
+            if h.get("estimate"):
+                f[f"np.{name.lower()}.ci"] = est(h["estimate"], name != "H2")
+            f[f"np.{name.lower()}.verdict"] = tex(h.get("verdict") or "not run")
+        f["np.same.verdicts"] = str(
+            sum(h.get("verdict") == s["hypotheses"].get(k, {}).get("verdict") for k, h in rest["hypotheses"].items())
+        )
+    f["entries"] = str(n)
+    return f
+
+
+def fingerprint(f: dict[str, str]) -> str:
+    return hashlib.sha256(json.dumps(f, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+
+
+def facts_tex(f: dict[str, str] | None) -> str:
+    """The Res macro prints one fact; an unknown key stops the build instead of printing nothing."""
+    lines = ["\\makeatletter"]
+    if f is None:
+        lines.append("\\newcommand{\\Res}[1]{n/a}")
+    else:
+        lines.append(
+            "\\newcommand{\\Res}[1]{\\@ifundefined{ndb@#1}"
+            "{\\PackageError{paper}{unknown result key: #1}{The keys are listed in generated/facts.tex.}}"
+            "{\\@nameuse{ndb@#1}}}"
+        )
+        lines += [f"\\@namedef{{ndb@{k}}}{{{v}}}" for k, v in sorted(f.items())]
+        lines.append(f"\\newcommand{{\\ResultsFingerprint}}{{{fingerprint(f)}}}")
+    lines.append("\\makeatother")
+    return "\n".join(lines) + "\n"
+
+
+def interpretation_tex(f: dict[str, str] | None, status: str) -> tuple[str, str]:
+    """The hand-written reading of the results (paper/interpretation.tex), if it was written for these results.
+
+    The text is prose about one particular set of numbers. It is copied into the paper only for the full
+    run, and with a visible warning if any number it could cite has changed since it was written.
+    """
+    path = ROOT / "paper" / "interpretation.tex"
+    if f is None or status != "full" or not path.exists():
+        return "", ""
+    text = path.read_text(encoding="utf-8")
+    first = text.splitlines()[0] if text else ""
+    written_for = first[len(WRITTEN_FOR) :].strip() if first.startswith(WRITTEN_FOR) else ""
+    now = fingerprint(f)
+    warning = ""
+    if written_for != now:
+        print(
+            f"WARNING: paper/interpretation.tex was written for results {written_for or '(none)'}; they are now "
+            f"{now}. Read the text against the new numbers, then put '{WRITTEN_FOR} {now}' on its first line."
+        )
+        warning = (
+            "\\authornote{this text was written for an earlier set of results and has not been read against "
+            "the current numbers}\n\n"
+        )
+    body = "\n".join(line for line in text.splitlines() if not line.startswith("% "))
+    main_part, _, conclusion = body.partition(CONCLUSION_MARK)
+    return warning + main_part.strip() + "\n", (warning + conclusion.strip() + "\n") if conclusion.strip() else ""
 
 
 # ----------------------------------------------------------------------------- build
@@ -773,6 +1051,8 @@ def pack() -> Path:
     path = PAPER / "agent-nday-bench-paper.zip"
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(PAPER.rglob("*")):
+            if f == PAPER / "interpretation.tex":  # the source of generated/interpretation.tex; main.tex reads the copy
+                continue
             if f.is_file() and f.suffix in (".tex", ".bib", ".bbl", ".txt", ".png") and f != path:
                 zf.write(f, f.relative_to(PAPER).as_posix())
     return path
@@ -812,8 +1092,13 @@ def main(argv: list[str] | None = None) -> int:
     (GEN / "dataset_tables.tex").write_text(tables, encoding="utf-8")
     (GEN / "abstract_results.tex").write_text(abstract_tex(cfg, summary) + "\n", encoding="utf-8")
     (GEN / "discussion.tex").write_text(discussion_tex(summary), encoding="utf-8")
+    known = facts(cfg, summary, source) if summary else None
+    (GEN / "facts.tex").write_text(facts_tex(known), encoding="utf-8")
+    reading, conclusion = interpretation_tex(known, status)
+    (GEN / "interpretation.tex").write_text(reading or "% written once the full run is analysed\n", encoding="utf-8")
+    (GEN / "conclusion.tex").write_text(conclusion or "% written once the full run is analysed\n", encoding="utf-8")
     if summary:
-        (GEN / "results.tex").write_text(results_tex(cfg, run, summary), encoding="utf-8")
+        (GEN / "results.tex").write_text(results_tex(cfg, run, summary, source), encoding="utf-8")
         (GEN / "robustness.tex").write_text(robustness_tex(cfg, summary), encoding="utf-8")
     else:
         pending = (

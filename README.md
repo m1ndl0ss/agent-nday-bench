@@ -19,8 +19,11 @@ does it report one anyway?
   registered text was edited instead of amended. One dated amendment so far:
   ground-truth corrections after an independent second review of every entry.
 
-Status: the pilot (10 entries) has been run. The full run has not. There are
-no results in this repository yet.
+Status: the full run is done (62 entries, 4 models, 3 hint conditions, 1,496
+runs). Aggregate results are in `analysis/full/` (`results_table.md`,
+`hypotheses.md`, `grader_checks.md`) and in the paper (`paper/`). The grader
+was checked by a second model and a negative control, not by a person. Raw
+model output is not published (DECISIONS.md D22).
 
 | Read this | For |
 |---|---|
