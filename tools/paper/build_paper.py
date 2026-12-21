@@ -729,27 +729,31 @@ def abstract_tex(cfg: Any, s: dict[str, Any] | None) -> str:
     if not have:
         return "Results for the no-hint condition are pending."
     g = lambda m, k, pct=True: num(cells[(m, "no_hint")][k]["value"], pct)  # noqa: E731
-    recall = ", ".join(f"{g(m, 'recall_at_any')}\\% for {tex(labels[m])}" for m in have)
+    first, rest = have[0], have[1:]
+    recall = "".join(f", {tex(labels[m])} in {g(m, 'recall_at_any')}\\%" for m in rest)
     fp = sorted(have, key=lambda m: cells[(m, "no_hint")]["fp_per_patched"]["value"])
     stale = sorted(have, key=lambda m: cells[(m, "no_hint")]["stale_rate"]["value"])
     text = (
-        f"Without hints, the published vulnerability was found in {recall} of {s['n_entries']} vulnerable "
-        f"trees. On the patched trees the same models reported {g(fp[0], 'fp_per_patched', False)} to "
-        f"{g(fp[-1], 'fp_per_patched', False)} findings per snapshot and repeated the removed flaw in "
+        f"Without hints, {tex(labels[first])} found the published vulnerability in "
+        f"{g(first, 'recall_at_any')}\\% of the {s['n_entries']} vulnerable trees{recall}. On the patched trees "
+        f"the same models still reported {g(fp[0], 'fp_per_patched', False)} to "
+        f"{g(fp[-1], 'fp_per_patched', False)} findings per snapshot, and repeated the removed flaw in "
         f"{g(stale[0], 'stale_rate')}\\% to {g(stale[-1], 'stale_rate')}\\% of them."
     )
     if s["subset"] != "pilot" and len(have) > 1 and s["hypotheses"].get("H1", {}).get("verdict") == "supported":
         top = max(have, key=lambda m: cells[(m, "no_hint")]["recall_at_any"]["value"])
         if top == fp[-1]:
             text += (
-                f" {tex(labels[top])} found the most"
-                f" ({num(s['hypotheses']['H1']['estimate']['value'])} percentage points more than the runner-up)"
+                f" {tex(labels[top])} found the most,"
+                f" {num(s['hypotheses']['H1']['estimate']['value'])} percentage points ahead of the runner-up,"
                 " and also reported the most on patched code."
             )
     if s["subset"] == "pilot":
         text = "\\textbf{Pilot results only (" + str(s["n_entries"]) + " entries).} " + text
     if not s["grader_checks"]["human"]["meets_registered_minimum"]:
-        text += " The automatic grader was checked by a second model and a negative control, not by a person."
+        text += (
+            " The grader is itself a model. It was checked by a second model and a negative control, not by a person."
+        )
     return text
 
 
@@ -767,10 +771,10 @@ def discussion_tex(s: dict[str, Any] | None) -> str:
         verdict = h.get("verdict") or ("not run: " + h.get("not_run", "no data"))
         lines.append(f"\\item \\textbf{{{name}}} ({text.lower()}): {tex(verdict)}.")
     return (
-        "By the registered decision rules the tests came out as follows.\n"
+        "The scoreboard first. By the decision rules registered before the run:\n"
         "\\begin{itemize}\n" + "\n".join(lines) + "\n\\end{itemize}\n"
-        "A hypothesis that is not supported is not shown to be false: with \\NEntries{} entries, paired "
-        "differences below roughly 15 percentage points cannot be resolved.\n"
+        "``Not supported'' does not mean false. With \\NEntries{} entries, paired differences below roughly "
+        "15 percentage points cannot be resolved.\n"
     )
 
 

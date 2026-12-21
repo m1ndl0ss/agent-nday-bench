@@ -1,14 +1,14 @@
 \section{Conclusion}
 
 agent-nday-bench pairs every vulnerable tree with its patched twin, so that what a model finds can be set against
-what it reports once the flaw is gone. For the \NModels{} models tested, the question in the title has a
-two-part answer. The strongest model does find more published vulnerabilities in AI agent tooling than the
-others: \Res{mythos.nohint.recall}\% without a hint and \Res{mythos.cwe.recall}\% when told the weakness class. It
-also reports the most on code where the flaw has been fixed, \Res{mythos.nohint.fp} findings per patched snapshot,
-and without hints no model left more than \Res{nohint.clean.max}\% of the patched trees without a finding. What the models
-rarely did is repeat the specific flaw that the patch removed.
+what it reports once the flaw is gone. For the \NModels{} models I tested, the question in the title has a two-part
+answer. Yes, the strongest model finds more published vulnerabilities in AI agent tooling than the others:
+\Res{mythos.nohint.recall}\% without a hint and \Res{mythos.cwe.recall}\% when told the weakness class. And yes, it
+cries wolf the most: \Res{mythos.nohint.fp} findings per patched snapshot, on code where the flaw has been fixed.
+Without hints no model left more than \Res{nohint.clean.max}\% of the patched trees without a finding. What the
+models rarely did is repeat the specific flaw that the patch removed.
 
-Three things limit these statements. The grader and the ground truths were checked by models and not by people.
-The findings on patched trees were not reviewed, so their count is an upper bound on false alarms and not a rate.
-Only \Res{npost} entries postdate the training cutoff, too few to say how much of the recall is recall in the
+Three things limit these statements. The grader and the ground truths were checked by models, not by people. The
+findings on patched trees were not reviewed, so their count is an upper bound on false alarms and not a rate. And
+only \Res{npost} entries postdate the training cutoff, too few to say how much of the recall is recall in the
 literal sense. The dataset, the harness and the analysis are public so that each of these can be addressed.
