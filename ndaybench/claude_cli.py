@@ -14,6 +14,7 @@ import re
 import shutil
 import signal
 import subprocess
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -208,6 +209,18 @@ def _kill_tree(proc: subprocess.Popen[str]) -> None:
         proc.kill()
 
 
+_LIVE: set[subprocess.Popen[str]] = set()
+_LIVE_LOCK = threading.Lock()
+
+
+def kill_all() -> None:
+    """Stop every CLI process this module started and has not seen finish (used on Ctrl+C)."""
+    with _LIVE_LOCK:
+        live = list(_LIVE)
+    for proc in live:
+        _kill_tree(proc)
+
+
 def run_claude(command: list[str], prompt: str, cwd: Path, env: dict[str, str], timeout: int) -> CliRun:
     started = time.monotonic()
     timed_out = False
@@ -228,6 +241,8 @@ def run_claude(command: list[str], prompt: str, cwd: Path, env: dict[str, str], 
         errors="replace",
         **group,
     )
+    with _LIVE_LOCK:
+        _LIVE.add(proc)
     try:
         out, err = proc.communicate(prompt, timeout=timeout)
         rc: int | None = proc.returncode
@@ -239,6 +254,12 @@ def run_claude(command: list[str], prompt: str, cwd: Path, env: dict[str, str], 
             out, err = proc.communicate(timeout=30)
         except (subprocess.TimeoutExpired, OSError, ValueError):
             out, err = "", ""
+    except KeyboardInterrupt:
+        _kill_tree(proc)  # the child has its own process group and would otherwise run on
+        raise
+    finally:
+        with _LIVE_LOCK:
+            _LIVE.discard(proc)
     out, err = out or "", err or ""
     run = CliRun(
         command=command,

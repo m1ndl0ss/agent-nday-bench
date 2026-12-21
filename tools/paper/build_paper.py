@@ -318,6 +318,12 @@ def results_tex(cfg: Any, run: str, s: dict[str, Any]) -> str:
         )
     if s["units_reused_from_another_run"]:
         sentence += f"{s['units_reused_from_another_run']} units were taken over from the pilot (Amendment 1). "
+    if s.get("units_run_concurrently"):
+        sentence += (
+            f"{thousands(s['units_run_one_at_a_time'])} of the analysed units were run one at a time and "
+            f"{thousands(s['units_run_concurrently'])} with up to {s['max_concurrent_units']} units at the same "
+            "time (Amendment 3). "
+        )
     out.append("\\FloatBarrier\n\\subsection{Run accounting}\n" + sentence + "\n")
     na = [
         [

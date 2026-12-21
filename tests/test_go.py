@@ -176,6 +176,17 @@ def test_changed_settings_refuse_silent_rerun_of_the_pilot(monkeypatch, tmp_path
     assert "run.py run --full" in st.names()
 
 
+def test_parallel_is_passed_to_the_runs_and_to_both_graders(monkeypatch, tmp_path):
+    st = Stage(monkeypatch, tmp_path)
+    assert go.main(["full", "--parallel", "3"]) == 0
+    names = st.names()
+    assert "run.py run --full --parallel 3 --reuse-from pilot" in names
+    assert "grade.py --full --workers 12" in names and "grade.py --full --second --workers 12" in names
+    st = Stage(monkeypatch, tmp_path)
+    assert go.main(["full"]) == 0  # the default stays the registered one-at-a-time order
+    assert not any("--parallel" in c or "--workers" in c for c in st.names())
+
+
 def test_a_ground_truth_correction_gives_both_reports(monkeypatch, tmp_path):
     st = Stage(monkeypatch, tmp_path, regraded=("unit-1",))
     assert go.main(["pilot"]) == 0

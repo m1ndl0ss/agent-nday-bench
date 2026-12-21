@@ -51,6 +51,13 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--conditions", help="comma-separated conditions to run (default: all)")
     run.add_argument("--keep-workdirs", action="store_true", help="do not delete snapshot dirs")
     run.add_argument("--reuse-from", metavar="RUN", help="reuse finished units of a run with identical settings")
+    run.add_argument(
+        "--parallel",
+        type=int,
+        default=1,
+        metavar="N",
+        help="run N blocks (4 units each) at the same time; 1 is the registered one-after-another order",
+    )
     run.add_argument("--accept-config-change", action="store_true", help=argparse.SUPPRESS)
 
     pre = sub.add_parser("preflight", help="check the machine, the CLI and the config")
@@ -82,6 +89,7 @@ def cmd_run(cfg: Config, args: argparse.Namespace) -> int:
         keep_workdirs=args.keep_workdirs,
         accept_config_change=args.accept_config_change,
         reuse_from=args.reuse_from,
+        parallel=max(1, args.parallel),
     )
     for key in opts.models or []:
         cfg.model(key)

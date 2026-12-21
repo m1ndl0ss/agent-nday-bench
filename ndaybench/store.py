@@ -10,6 +10,7 @@ results/raw/<name>/<unit>.json  raw CLI output per unit
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,11 +41,17 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+_APPEND_LOCK = threading.Lock()
+
+
 def append_jsonl(path: Path, row: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
-        fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-        fh.flush()
+    """Append one record as one line. Safe to call from several threads of one process."""
+    line = json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n"
+    with _APPEND_LOCK:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(line)
+            fh.flush()
 
 
 def write_json(path: Path, value: Any) -> None:

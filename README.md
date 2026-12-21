@@ -73,6 +73,11 @@ the command keeps Windows awake, waits when the network drops, and resumes
 by itself after a usage limit (`--no-wait` turns the waiting off). You can
 always stop it with Ctrl+C and run it again later.
 
+One at a time the full run takes about a day. `--parallel 3` runs three
+blocks (twelve model calls) at once and grades twelve units at a time, which
+brings it down to a few hours (`PREREGISTRATION.md`, Amendment 3). Lower the
+number if the machine or the account's rate limit cannot keep up.
+
 Labelling is the one step that needs a person. To go on without it:
 
 ```powershell

@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import socket
 import time
+from collections.abc import Callable
 
 PROBE_HOSTS = ("github.com", "api.anthropic.com")
 MAX_WAIT_SECONDS = 12 * 3600
@@ -32,13 +33,20 @@ def pause(seconds: float) -> None:
     time.sleep(seconds)
 
 
-def wait_for_network(max_wait: float = MAX_WAIT_SECONDS, poll: float = POLL_SECONDS) -> bool:
-    """Block until the network is reachable. False if it stayed down for ``max_wait`` seconds."""
+def wait_for_network(
+    max_wait: float = MAX_WAIT_SECONDS, poll: float = POLL_SECONDS, stop: Callable[[], bool] | None = None
+) -> bool:
+    """Block until the network is reachable. False if it stayed down for ``max_wait`` seconds.
+
+    ``stop`` is asked before every poll; when it says yes the wait ends with False.
+    """
     if network_up():
         return True
     print("network is down (host names cannot be resolved). Waiting for it to come back; Ctrl+C stops.", flush=True)
     waited = 0.0
     while waited < max_wait:
+        if stop is not None and stop():
+            return False
         pause(poll)
         waited += poll
         if network_up():

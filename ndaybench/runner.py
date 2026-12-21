@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import signal
 import subprocess
 import sys
-import time
+import threading
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -39,6 +42,7 @@ class RunOptions:
     keep_workdirs: bool = False
     accept_config_change: bool = False
     reuse_from: str | None = None
+    parallel: int = 1  # blocks run at the same time; 1 is the registered one-after-another order
 
 
 def file_digest(*paths: Path) -> str:
@@ -121,6 +125,9 @@ class Runner:
         self.cache_dir = (cache if cache.is_absolute() else REPO_ROOT / cache).resolve()
         self.aux_dir = self.store.dir / "aux"
         self.retry_later = False  # set when a check failed for a transient reason
+        self.stopping = threading.Event()  # set on Ctrl+C so that worker threads start nothing new
+        self._aux_lock = threading.Lock()
+        self._print_lock = threading.Lock()
         self.executable = ""
         self.cli_version = ""
 
@@ -347,19 +354,35 @@ class Runner:
 
     # ----- one unit -------------------------------------------------------------
 
+    def _write_once(self, path: Path, text: str) -> None:
+        """Create a helper file, or leave it alone if it already holds exactly this text.
+
+        Several CLI processes read these files while other units are being
+        prepared, so a file is never truncated and rewritten in place: it is
+        written under another name and moved into position, once.
+        """
+        with self._aux_lock:
+            try:
+                if path.exists() and path.read_bytes() == text.encode("utf-8"):
+                    return
+            except OSError:
+                pass
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(f"{path.name}.{threading.get_ident()}.tmp")
+            tmp.write_bytes(text.encode("utf-8"))
+            tmp.replace(path)
+
     def aux_files(self) -> dict[str, str]:
-        self.aux_dir.mkdir(parents=True, exist_ok=True)
         settings = self.aux_dir / "settings.json"
         mcp = self.aux_dir / "mcp_empty.json"
-        settings.write_text(json.dumps(SETTINGS, indent=1), encoding="utf-8")
-        mcp.write_text(json.dumps({"mcpServers": {}}), encoding="utf-8")
+        self._write_once(settings, json.dumps(SETTINGS, indent=1).replace("\n", os.linesep))
+        self._write_once(mcp, json.dumps({"mcpServers": {}}))
         return {"settings_file": str(settings.resolve()), "mcp_config_file": str(mcp.resolve())}
 
     def command_for(self, unit: Unit, system_prompt: str) -> list[str]:
         values = self.aux_files()
         sp = self.aux_dir / f"system_{hashlib.sha256(system_prompt.encode()).hexdigest()[:10]}.md"
-        if not sp.exists():
-            sp.write_text(system_prompt, encoding="utf-8", newline="\n")
+        self._write_once(sp, system_prompt)
         values.update(
             system_prompt_file=str(sp.resolve()),
             max_turns=str(self.cfg.run["max_turns"]),
@@ -388,6 +411,8 @@ class Runner:
         mat: snapshots.Materialised | None = None
         attempt = outages = 0
         while True:
+            if self.stopping.is_set():
+                return None
             mat = snapshots.materialise(
                 archive,
                 target.package_root,
@@ -396,12 +421,16 @@ class Runner:
             )
             started = now_iso()
             try:
+                if self.stopping.is_set():
+                    return None  # asked to stop while the tree was being extracted: no call is made
                 run = claude_cli.run_claude(
                     command, rendered.user, mat.workdir, env, int(self.cfg.run["timeout_seconds"])
                 )
             finally:
                 if not self.opts.keep_workdirs:
                     snapshots.remove_tree(mat.container)
+            if self.stopping.is_set() and run.status not in claude_cli.FINAL_STATUSES:
+                return None  # interrupted by the user: a call that was cut off is not recorded
             if run.status in claude_cli.FINAL_STATUSES and not (run.status == "timeout" and attempt < retries):
                 break
             if run.status == "cli_error":
@@ -425,13 +454,14 @@ class Runner:
                 # use up a retry; the unit starts again from scratch once the network is back.
                 outages += 1
                 print(f"    {run.status}: {run.status_detail[:120]}", file=sys.stderr)
-                if outages > MAX_OUTAGES_PER_UNIT or not netwait.wait_for_network():
+                if outages > MAX_OUTAGES_PER_UNIT or not netwait.wait_for_network(stop=self.stopping.is_set):
                     break
                 continue
             if attempt >= retries:
                 break
             print(f"    {run.status}: {run.status_detail[:120]} (retry in {wait}s)", file=sys.stderr)
-            time.sleep(wait)
+            if self.stopping.wait(wait):
+                return None
             attempt += 1
         assert run is not None and mat is not None
         if run.status not in claude_cli.FINAL_STATUSES:
@@ -496,6 +526,201 @@ class Runner:
             "dataset_digest": file_digest(DATA_DIR / "cves.jsonl", DATA_DIR / "decoys.jsonl"),
             "started": started,
         }
+
+    # ----- several blocks at once ------------------------------------------------
+
+    def _execute_concurrently(self, units: list[Unit]) -> tuple[list[tuple[str, Any]], bool]:
+        """Run the units at the same time. Returns one (kind, value) per unit and whether Ctrl+C was pressed.
+
+        kind is "record" (the record, already saved), "failed" (persistent infrastructure error or
+        interrupted; nothing saved), "snapshot" (value: the SnapshotError) or "error" (any other exception).
+        A record is appended the moment its unit finishes, so a crash or a closed window costs at most the
+        units that were still running.
+        """
+
+        def one(unit: Unit) -> tuple[str, Any]:
+            try:
+                record = self.execute(unit)
+            except snapshots.SnapshotError as exc:
+                return "snapshot", exc
+            except Exception as exc:
+                return "error", exc
+            if record is None:
+                return "failed", None
+            record["concurrent_units"] = len(units)
+            append_jsonl(self.store.runs_path, record)
+            cost = record.get("cost_usd")
+            with self._print_lock:
+                print(
+                    f"           {_label(unit)}  {record['status']}/{record['parse_status']}  "
+                    f"{len(record['findings'])} findings  "
+                    f"{'n/a' if cost is None else f'{cost:.3f} USD'}  {record['duration_s']:.0f}s",
+                    flush=True,
+                )
+            return "record", record
+
+        pool = ThreadPoolExecutor(max_workers=len(units), thread_name_prefix="unit")
+        futures = [pool.submit(one, u) for u in units]
+        interrupted = False
+        previous: Any = None
+        pending = set(futures)
+        while pending:  # short timed waits: an untimed wait cannot be interrupted with Ctrl+C on Windows
+            try:
+                _finished, pending = wait(pending, timeout=0.5)
+            except KeyboardInterrupt:
+                interrupted = True
+            if not interrupted:
+                interrupted = any(
+                    isinstance(f.exception(), KeyboardInterrupt) for f in futures if f.done() and not f.cancelled()
+                )
+            if interrupted:
+                if not self.stopping.is_set():
+                    self.stopping.set()
+                    try:  # a second Ctrl+C must not cut the clean-up short and leave CLI processes behind
+                        previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
+                    except ValueError:  # not the main thread
+                        previous = None
+                # On every pass: a unit that was still extracting may have started its CLI in the meantime.
+                claude_cli.kill_all()
+        pool.shutdown(wait=True, cancel_futures=True)
+        if previous is not None:
+            signal.signal(signal.SIGINT, previous)
+
+        def outcome(f: Any) -> tuple[str, Any]:
+            if not f.done() or f.cancelled() or f.exception() is not None:
+                return "failed", None  # never started, or interrupted: nothing was saved
+            return f.result()
+
+        return [outcome(f) for f in futures], interrupted
+
+    def _unit_cost_bound(self) -> float:
+        """What one more unit may cost, for the cost cap: twice the dearest unit so far, at most its own budget.
+
+        Before anything has run there is nothing to go by and the budget itself is assumed.
+        """
+        budget = float(self.cfg.run["per_run_budget_usd"])
+        seen = [float(r.get("cost_usd") or 0) for r in self.store.runs()]
+        if not seen:
+            return budget
+        return min(budget, max(2 * max(seen), 0.5))
+
+    def _run_parallel(self, todo_blocks: list[list[Unit]], total: int, cap: float | None, parallel: int) -> int:
+        """Run up to ``parallel`` blocks at the same time, each block's units at the same time.
+
+        Blocks are started in the planned order. A wave never mixes conditions
+        and never holds two blocks of the same entry, so the vulnerable and the
+        patched tree of an entry are never on disk at the same time. Every unit
+        has its own copy of the tree and its own CLI process; nothing is shared
+        between units. A record is written when its unit finishes.
+        """
+        self.store.event("parallel_execution", blocks_at_once=parallel)
+        executed = 0
+        unavailable: set[str] = set()
+        pos = 0
+        while pos < len(todo_blocks):
+            spent = self.spent()
+            if cap is not None and spent >= float(cap):
+                self.store.event("stopped_cost_cap", spent=spent, cap=cap)
+                print(
+                    f"stopped: cost cap reached ({spent:.2f} >= {cap}). Resume with the same command "
+                    "after raising the cap."
+                )
+                return EXIT_CAP
+            wave: list[list[Unit]] = []
+            n_units = 0
+            hit_max = False
+            # Near the cost cap a wave shrinks, so that the cap is not overshot by a whole wave.
+            room = None if cap is None else int((float(cap) - spent) // self._unit_cost_bound())
+            while pos < len(todo_blocks) and len(wave) < parallel:
+                block = todo_blocks[pos]
+                target = self.targets[block[0].target_id]
+                if target.id in unavailable:
+                    pos += 1
+                    continue
+                if wave and block[0].condition != wave[0][0].condition:
+                    break
+                if wave and target.id in {b[0].target_id for b in wave}:
+                    break  # the other arm of an entry waits for the next wave
+                if wave and room is not None and n_units + len(block) > room:
+                    break
+                if self.opts.max_runs is not None and executed + n_units + len(block) > self.opts.max_runs:
+                    hit_max = True
+                    break
+                try:
+                    # One at a time, before any thread starts: two units must never download the same archive.
+                    for arm in sorted({u.arm for u in block}):
+                        snapshots.fetch_archive_patiently(target.repo_slug, target.commits[arm], self.cache_dir)
+                except snapshots.SnapshotError as exc:
+                    unavailable.add(target.id)
+                    self.store.event(
+                        "snapshot_error", unit_id=block[0].unit_id, target_id=target.id, detail=str(exc)[:300]
+                    )
+                    print(f"           snapshot unavailable, skipping {target.id}: {exc}", file=sys.stderr)
+                    pos += 1
+                    continue
+                wave.append(block)
+                n_units += len(block)
+                pos += 1
+            if not wave:
+                if hit_max:
+                    self.store.event("stopped_max_runs", executed=executed)
+                    print(f"stopped: --max-runs {self.opts.max_runs} reached after {executed} units.")
+                    return EXIT_CAP
+                continue
+            units = [u for b in wave for u in b]
+            for u in units:  # helper files exist, complete, before any CLI process can read them
+                rendered = prompts.render(
+                    self.cfg.prompt_version,
+                    u.condition,
+                    self.targets[u.target_id],
+                    int(self.cfg.run["turn_budget"]),
+                    int(self.cfg.run["max_findings"]),
+                )
+                self.command_for(u, rendered.system)
+            what = ", ".join(f"{b[0].target_id} {b[0].arm}" for b in wave)
+            print(
+                f"[{executed + 1:4d}-{executed + len(units)}/{total}] {len(units)} units at once "
+                f"({wave[0][0].condition}): {what} ...",
+                flush=True,
+            )
+            results, interrupted = self._execute_concurrently(units)
+            failed: list[Unit] = []
+            error: BaseException | None = None
+            for unit, (kind, value) in zip(units, results, strict=True):
+                if kind == "record":
+                    executed += 1
+                elif kind == "failed":
+                    failed.append(unit)
+                elif kind == "snapshot":
+                    unavailable.add(unit.target_id)
+                    self.store.event(
+                        "snapshot_error", unit_id=unit.unit_id, target_id=unit.target_id, detail=str(value)[:300]
+                    )
+                    print(f"           snapshot unavailable, skipping {unit.target_id}: {value}", file=sys.stderr)
+                else:
+                    error = error or value
+            if interrupted:
+                raise KeyboardInterrupt
+            if error is not None:
+                raise error
+            if failed:
+                self.store.event("stopped_infra", unit_id=failed[0].unit_id, units=len(failed))
+                print(
+                    f"stopped: repeated infrastructure error (rate limit, login or network) in {len(failed)} "
+                    "unit(s).\nNothing was scored for them. Run the same command again later to resume.",
+                    file=sys.stderr,
+                )
+                return EXIT_INFRA
+        if unavailable:
+            print(
+                f"finished with {len(unavailable)} target(s) skipped because a snapshot could not be fetched: "
+                f"{', '.join(sorted(unavailable))}.\nRun the same command again to retry them. "
+                "An entry that stays unavailable is left out of the analysis.",
+                file=sys.stderr,
+            )
+            return EXIT_INFRA
+        print(f"done: plan complete. total spent {self.spent():.2f} USD")
+        return EXIT_DONE
 
     # ----- the loop -------------------------------------------------------------
 
@@ -567,6 +792,8 @@ class Runner:
         print(
             f"run '{self.store.name}': {total} units to do, {len(done)} done, spent {self.spent():.2f} USD, cap {cap}"
         )
+        if max(1, int(self.opts.parallel or 1)) > 1:
+            return self._run_parallel(todo_blocks, total, cap, int(self.opts.parallel))
         executed = 0
         unavailable: set[str] = set()
         for block in todo_blocks:
@@ -625,6 +852,10 @@ class Runner:
             return EXIT_INFRA
         print(f"done: plan complete. total spent {self.spent():.2f} USD")
         return EXIT_DONE
+
+
+def _label(unit: Unit) -> str:
+    return f"{unit.target_id} {unit.arm:10s} {unit.condition:9s} {unit.model_key}"
 
 
 def load_runs(name: str) -> list[dict[str, Any]]:

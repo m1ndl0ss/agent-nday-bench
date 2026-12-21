@@ -66,6 +66,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--conditions", help="comma-separated conditions to run (default: all)")
     ap.add_argument(
+        "--parallel",
+        type=int,
+        default=1,
+        metavar="N",
+        help="run N blocks of 4 units at the same time, and grade 4*N units at a time (PREREGISTRATION.md, "
+        "Amendment 3). 1 is the registered one-after-another order",
+    )
+    ap.add_argument(
         "--no-wait",
         action="store_true",
         help="stop at a usage limit or network problem instead of waiting and continuing automatically",
@@ -100,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     run_args = ["run", flag]
     if args.conditions:
         run_args += ["--conditions", args.conditions]
+    if args.parallel > 1:
+        run_args += ["--parallel", str(args.parallel)]
     if args.stage == "full" and not args.no_reuse:
         blockers = Runner(cfg, RunOptions(profile="full")).reuse_blockers("pilot")
         if blockers == ["no such run"]:
@@ -137,13 +147,14 @@ def main(argv: list[str] | None = None) -> int:
         return stop("the run step did not finish; see the message above.", code)
 
     step(4, "grade every finding (blind LLM grader)")
-    code = grade.main([flag])
+    fast = ["--workers", str(4 * args.parallel)] if args.parallel > 1 else []
+    code = grade.main([flag, *fast])
     if code != 0:
         return stop(f"grading was interrupted. Run `python go.py {args.stage}` again to continue.", code)
 
     step(5, "automated checks of the grader (no human needed)")
     if str(cfg.grader.get("second_id") or "").strip() and not args.skip_second_grader:
-        if grade.main([flag, "--second"]) == 0 and load_grades(store, cfg, "second"):
+        if grade.main([flag, "--second", *fast]) == 0 and load_grades(store, cfg, "second"):
             grade.main([flag, "compare"])
         else:
             print("second grader did not finish; continuing without it (it is exploratory)")

@@ -37,7 +37,8 @@ by itself (DECISIONS.md D28). 248 of 1,496 units are done (the pilot's).
   (DECISIONS.md D21).
 - **Second review** of every ground truth and **Amendment 1**, 2026-12-18
   (DECISIONS.md D23 to D26, `data/curation/verification.md`).
-- `go.py`: one command per stage. 134 tests pass; ruff clean.
+- `go.py`: one command per stage. 150 tests pass; ruff clean.
+- `--parallel N`: units run concurrently (Amendment 3, DECISIONS.md D29).
 - **Amendment 2**, 2026-12-20: hand labels optional, mismatch control and
   other automated checks of the grader (DECISIONS.md D27).
 - **Paper** in `paper/`, filled by `tools/paper/build_paper.py`; compiles
@@ -48,7 +49,7 @@ by itself (DECISIONS.md D28). 248 of 1,496 units are done (the pilot's).
 1. `git pull`, then `python go.py pilot --no-human-check` (or without the
    flag, to label 30 findings first). Writes `analysis/pilot/`,
    `analysis/pilot-first-grades/` and fills the paper with pilot numbers.
-2. `python go.py full --no-human-check`. Takes over the pilot units, runs
+2. `python go.py full --no-human-check --parallel 3`. Takes over the pilot units, runs
    the rest, writes `analysis/full/` and `analysis/full-without-pilot/` and
    fills the paper.
 3. `git add analysis paper`, commit, push. These hold aggregates only.

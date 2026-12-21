@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="overwrite an existing sample file")
     ap.add_argument("--max-units", type=int)
+    ap.add_argument("--workers", type=int, default=1, help="grading requests made at the same time")
     ap.add_argument("--units", type=int, default=CONTROL_UNITS, help="units in the mismatch control")
     ap.add_argument("--csv", type=Path, help="filled sample CSV for 'agreement'")
     ap.add_argument("--config", type=Path)
@@ -76,7 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "agreement":
             print(json.dumps(agreement(cfg, store, args.csv), indent=1))
             return 0
-        return grade_run(cfg, store, "second" if args.second else "primary", args.dry_run, args.max_units)
+        return grade_run(
+            cfg, store, "second" if args.second else "primary", args.dry_run, args.max_units, workers=args.workers
+        )
     except (ConfigError, DatasetError, CliError, ValueError, FileNotFoundError, FileExistsError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 4

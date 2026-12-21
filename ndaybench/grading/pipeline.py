@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import sys
+from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Any
 
+from .. import claude_cli
 from ..config import Config
 from ..dataset import Target, load_decoys, load_entries
 from ..store import RunStore, append_jsonl, read_jsonl
@@ -97,7 +99,14 @@ def grade_run(
     dry_run: bool = False,
     max_units: int | None = None,
     targets: dict[str, Target] | None = None,
+    workers: int = 1,
 ) -> int:
+    """Grade every unit that has findings and no current grade.
+
+    With ``workers`` above 1 that many grading requests are made at the same
+    time. Requests are independent of each other and rows are written in the
+    same order either way.
+    """
     grader_id, digest = current_grader(cfg, tag)
     targets = targets or targets_by_id()
     runs = [r for r in store.runs() if r["kind"] == "entry" and r["findings"]]
@@ -133,42 +142,96 @@ def grade_run(
         return 4
     grader = LlmGrader(cfg, grader_id, store.dir / "aux")
     spent = 0.0
-    for n, run in enumerate(todo, start=1):
-        if max_units is not None and n > max_units:
-            print(f"stopped after --max-units {max_units}")
-            return 3
-        target = targets[run["target_id"]]
-        findings = run["findings"]
-        key = keys[run["unit_id"]]
-        cost: float | None = 0.0
-        if key in by_cache:
-            llm = by_cache[key]
-        else:
+    workers = max(1, workers)
+    n = 0
+    for start in range(0, len(todo), workers):
+        chunk = todo[start : start + workers]
+        if max_units is not None:
+            chunk = chunk[: max(0, max_units - n)]
+            if not chunk:
+                print(f"stopped after --max-units {max_units}")
+                return 3
+        # one request per distinct grading task in this chunk that is not answered yet
+        need: dict[str, dict[str, Any]] = {}
+        for run in chunk:
+            if keys[run["unit_id"]] not in by_cache:
+                need.setdefault(keys[run["unit_id"]], run)
+
+        def ask(run: dict[str, Any]) -> tuple[list[dict[str, Any]], float | None] | GraderError:
             try:
-                llm, cost = grader.grade(run["unit_id"], target, findings)
+                return grader.grade(run["unit_id"], targets[run["target_id"]], run["findings"])
             except GraderError as exc:
-                print(f"stopped: {exc}\nRun the same command again to resume.", file=sys.stderr)
-                return 2
-            by_cache[key] = llm
-        grades = []
-        for f, g in zip(findings, validate_other_ids(llm, target), strict=True):
-            auto = auto_grade(f, target.files, target.functions, target.package_root)
-            grades.append({"rank": f["rank"], **g, **auto})
-        append_jsonl(
-            store.grades_path,
-            {
-                "unit_id": run["unit_id"],
-                "grader_tag": tag,
-                "grader_id": grader_id,
-                "grader_digest": digest,
-                "cache_key": key,
-                "cost_usd": cost,
-                "llm_grades": llm,
-                "grades": grades,
-            },
-        )
-        spent += float(cost or 0)
-        labels = ",".join(g["label"] for g in grades)
-        print(f"[{n:4d}/{len(todo)}] {run['unit_id']} {labels}")
+                return exc
+
+        answers: dict[str, Any] = {}
+        interrupted = False
+        if len(need) > 1:
+            pool = ThreadPoolExecutor(max_workers=len(need), thread_name_prefix="grade")
+            futures = {key: pool.submit(ask, run) for key, run in need.items()}
+            pending = set(futures.values())
+            while pending:  # timed waits, so that Ctrl+C is noticed on Windows
+                try:
+                    _finished, pending = wait(pending, timeout=0.5)
+                except KeyboardInterrupt:
+                    interrupted = True
+                if interrupted:
+                    grader.stop.set()
+                    claude_cli.kill_all()
+            pool.shutdown(wait=True, cancel_futures=True)
+            for key, f in futures.items():
+                if f.done() and not f.cancelled():
+                    answers[key] = f.result()  # an unexpected exception in a request surfaces here
+        else:
+            answers = {key: ask(run) for key, run in need.items()}
+        costs: dict[str, float | None] = {}
+        for key, answer in answers.items():
+            if not isinstance(answer, GraderError):
+                by_cache[key], costs[key] = answer
+        # Every unit of the chunk that has an answer gets its row, also when another request failed:
+        # an answer that was paid for is never thrown away.
+        failed: list[str] = []
+        for run in chunk:
+            target = targets[run["target_id"]]
+            findings = run["findings"]
+            key = keys[run["unit_id"]]
+            if key not in by_cache:
+                failed.append(str(answers.get(key, "not attempted")))
+                continue
+            n += 1
+            llm = by_cache[key]
+            cost = costs.pop(key, 0.0)  # the first unit that needed the request carries its cost
+            grades = []
+            for f, g in zip(findings, validate_other_ids(llm, target), strict=True):
+                auto = auto_grade(f, target.files, target.functions, target.package_root)
+                grades.append({"rank": f["rank"], **g, **auto})
+            append_jsonl(
+                store.grades_path,
+                {
+                    "unit_id": run["unit_id"],
+                    "grader_tag": tag,
+                    "grader_id": grader_id,
+                    "grader_digest": digest,
+                    "cache_key": key,
+                    "cost_usd": cost,
+                    "llm_grades": llm,
+                    "grades": grades,
+                },
+            )
+            spent += float(cost or 0)
+            labels = ",".join(g["label"] for g in grades)
+            print(f"[{n:4d}/{len(todo)}] {run['unit_id']} {labels}")
+        if interrupted:
+            raise KeyboardInterrupt
+        if failed:
+            print(
+                f"stopped: {failed[0]}"
+                + (f" (and {len(failed) - 1} more)" if len(failed) > 1 else "")
+                + "\nRun the same command again to resume.",
+                file=sys.stderr,
+            )
+            return 2
+    if max_units is not None and n >= max_units and n < len(todo):
+        print(f"stopped after --max-units {max_units}")
+        return 3
     print(f"grading complete; grader cost {spent:.2f} USD")
     return 0

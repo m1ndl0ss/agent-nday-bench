@@ -391,3 +391,45 @@ File-level and function-level recall remain beside every grader-based
 number, as registered. Outcomes, hypotheses, tests and exclusion rules are
 unchanged.
 
+### Amendment 3 (2026-12-21): units may run concurrently
+
+**Timing.** Made during the full run. At that point the 248 pilot units had
+been taken over and the remaining units had begun to run one at a time; how
+many ran in each way is recorded with every unit and reported with the
+results. No result of the full run had been computed or looked at.
+
+**What changes.** Section 2 ("Order") has units run one after another, the
+four models of a block in an order that cycles through all permutations.
+From now on the four units of a block run at the same time, and several
+blocks may run at once (`--parallel N`; N blocks, 4N units). Grading
+requests are likewise made several at a time.
+
+**What does not change.** The composition of blocks, the order of
+conditions, the seeded order in which blocks are started, prompts, budgets
+and limits. A wave of concurrent blocks never mixes conditions and never
+holds both arms of one entry, so the vulnerable and the patched tree of an
+entry are never on disk at the same time. Every unit still gets its own
+freshly extracted copy of the tree and its own CLI process; units share
+nothing. The harness is tested to give, for every unit, the same input
+(prompt, helper files, tree) and the same record whether units run one at a
+time or together.
+
+**What does change besides timing.** Trees of different entries now exist
+side by side under the work directory while a wave runs. Each model is
+confined to its own tree by the client's read barrier, which refused every
+attempt to read outside it in the pilot; denied calls stay counted per
+model. Records are written when a unit finishes, not in the planned order.
+
+**Reason.** Time. One at a time, the remaining units need about a day of
+uninterrupted running on a laptop that twice lost its network within
+minutes of starting the full run.
+
+**Why it should not matter, and what could.** The registered order served
+one purpose: no model should systematically run first or at a particular
+time of day. Running the four models of a block simultaneously meets that
+more strictly. What could differ is the service's behaviour under the
+study's own load: more infrastructure errors (never scored; the unit is run
+again) or slower responses and therefore more wall-clock timeouts (excluded
+under section 5 and counted per model, as registered). If timeouts become
+more than occasional, that is reported as a consequence of this amendment.
+

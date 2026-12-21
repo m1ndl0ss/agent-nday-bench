@@ -12,6 +12,7 @@ import json
 import random
 import re
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -160,11 +161,18 @@ class LlmGrader:
         self.digest = grader_digest(self.version)
         self.aux_dir = aux_dir
         self.executable = claude_cli.resolve_executable(str(cfg.cli["executable"]))
+        self.stop = threading.Event()  # set on Ctrl+C: no further request is started
         aux_dir.mkdir(parents=True, exist_ok=True)
         self.system_file = aux_dir / f"grader_system_{self.version}.md"
-        self.system_file.write_text(_read(f"grader_system_{self.version}.md") + "\n", encoding="utf-8", newline="\n")
         self.mcp_file = aux_dir / "mcp_empty.json"
-        self.mcp_file.write_text(json.dumps({"mcpServers": {}}), encoding="utf-8")
+        # Written only if missing or different: a CLI process of a run in progress may be reading them.
+        for path, text in (
+            (self.system_file, _read(f"grader_system_{self.version}.md") + "\n"),
+            (self.mcp_file, json.dumps({"mcpServers": {}})),
+        ):
+            data = text.encode("utf-8")
+            if not path.exists() or path.read_bytes() != data:
+                path.write_bytes(data)
 
     def command(self) -> list[str]:
         values = {
@@ -183,6 +191,8 @@ class LlmGrader:
         env = claude_cli.child_env(self.cfg)
         last = ""
         for _attempt in range(int(self.cfg.run.get("infra_retries", 2)) + 1):
+            if self.stop.is_set():
+                raise GraderError(f"grading of unit {unit_id} was interrupted")
             with tempfile.TemporaryDirectory(prefix="ndb-grade-") as empty:
                 run = claude_cli.run_claude(
                     self.command(), prompt, Path(empty), env, int(self.cfg.grader.get("timeout_seconds", 600))

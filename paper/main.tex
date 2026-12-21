@@ -41,7 +41,7 @@ bound on false positives. Entries were drawn by a seeded procedure from \NFrame{
 by publication period, so that models can be compared on vulnerabilities disclosed before and after their training
 cutoff. We evaluate \NModels{} models under three hint conditions (\NUnitsFull{} model runs).
 \input{generated/abstract_results}
-The dataset, the harness, the pre-registration and its two dated amendments are public.
+The dataset, the harness, the pre-registration and its dated amendments are public.
 \end{abstract}
 
 \section{Introduction}
@@ -82,7 +82,7 @@ by a seeded procedure in which every exclusion is logged (Section~\ref{sec:datas
 execution, in an isolated copy of the tree (Section~\ref{sec:harness}). Nothing is executed and no exploit is
 written, by the harness or by the models.
 \item A pre-registered analysis: outcomes, five hypotheses, exclusion rules and sensitivity analyses were fixed and
-tagged in the repository before the first model run. Two later changes are recorded as dated amendments
+tagged in the repository before the first model run. Later changes are recorded as dated amendments
 (Section~\ref{sec:analysis}).
 \item An account of how far the measurements can be trusted: every ground truth was reviewed twice against its fix
 commit, and the automatic grader is checked by a second model and by a negative control with a known answer
@@ -216,8 +216,11 @@ to the client; the harness holds no API key. \authornote{state how access to the
 cite the vendor documentation for the training cutoffs: \CutoffList}
 
 \paragraph{Order.} Units are grouped in blocks of \NModels{}, one per model, on the same tree and condition. Blocks
-run condition by condition in a seeded random order (seed \Seed), and the order of models inside blocks cycles
-through all permutations, so that no model systematically runs first or at a particular time of day.
+are started condition by condition in a seeded random order (seed \Seed). As registered, units ran one after
+another, with the order of models inside blocks cycling through all permutations so that no model systematically
+ran first or at a particular time of day. From Amendment~3 on, the units of a block run at the same time, and
+several blocks run at once. Every unit keeps its own copy of the tree and its own client process; units share
+nothing.
 
 \paragraph{What counts.} A run that hits the turn limit, refuses or gives an answer that cannot be parsed is
 scored as zero findings and reported as a no-answer. A run cut off by the per-run cost cap or the wall-clock limit
@@ -268,7 +271,7 @@ percentage points cannot be resolved.
 
 Hypotheses, outcomes, exclusion rules and this plan were committed and tagged before the first model run. The
 harness refuses to start a model run if the registered text differs from the tagged version. Two amendments were
-made after the pilot (\NUnitsPilot{} runs on \NPilot{} entries) and before the full run.
+made after the pilot (\NUnitsPilot{} runs on \NPilot{} entries) and before the full run, and a third during it.
 
 \paragraph{Amendment 1: corrected ground truths.} The second review described in Section~\ref{sec:groundtruth}
 replaced one entry and corrected others. Nothing that any pilot run was given changed: commits, package roots and
@@ -281,6 +284,13 @@ again, and the pilot is reported with both sets of grades.
 \paragraph{Amendment 2: hand labels optional.} The author decided not to commit to hand-labelling the sample. This
 weakens the study and was chosen for lack of time, before any result was computed. The automated checks of
 Section~\ref{sec:grading} were added at the same time.
+
+\paragraph{Amendment 3: concurrent execution.} Run one at a time, the full run would have taken about a day on the
+author's laptop, which twice lost its network within minutes of starting. Units were therefore run concurrently
+from that point on. Block composition, the order of conditions, the seeded order in which blocks are started,
+prompts, budgets and limits are unchanged. Service load from the study's own concurrent requests could raise the
+number of infrastructure errors, which are never scored, or of wall-clock timeouts, which are excluded and counted
+per model as registered. Section~\ref{sec:results} states how many units ran in each way.
 
 \section{Results}\label{sec:results}
 

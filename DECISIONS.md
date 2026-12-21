@@ -486,3 +486,48 @@ harness now treats these as conditions to wait out, not as reasons to stop:
 None of this touches what is scored: a unit interrupted for any of these
 reasons leaves no record and is run again in full, as registered. Events
 record whether the network was down at the time of each failure.
+
+
+## D29. Units run concurrently (2026-12-21)
+
+One at a time, the 1,248 remaining units need about a day on a laptop. The
+author asked for it to be faster. Units are independent by construction (own
+copy of the tree, own CLI process, no shared session or memory), so they
+can run side by side: `--parallel N` runs N blocks at once, each block's
+four units at once, and grades 4N units at a time. Recorded as Amendment 3.
+
+What had to change for this to be safe, each with a test:
+
+- Three helper files (settings, empty MCP configuration, system prompt) were
+  rewritten before every unit. With several CLI processes reading them, one
+  could have started on a half-written settings or system-prompt file,
+  silently. They are now written once, under another name and moved into
+  place, and exist before any thread starts.
+- Records and events are appended under a lock, one whole line at a time.
+- Snapshots are fetched before a wave starts, one at a time: the four units
+  of a block share an archive and must not download it twice.
+- Ctrl+C stops the CLI processes (they have their own process group on
+  Windows and would otherwise run on), records what had finished and starts
+  nothing new.
+- A wave never mixes conditions and never holds both arms of one entry.
+- A record is written the moment its unit finishes, so a crash or a closed
+  window costs only the units still running. A failed grading request does
+  not discard the answers beside it.
+- Near the cost cap a wave shrinks, so the cap is overshot by about one
+  block, as before.
+
+An independent review of this code found no way for a unit to get different
+input in parallel than one at a time (292 units compared at 2 to 60 at
+once). What it did find, and what is fixed: Ctrl+C left calls running or
+started new ones, finished records waited in memory for the slowest unit of
+a wave, a failed grading request threw away paid answers, and the tests did
+not prove that anything overlapped. They now force every wave's calls to be
+in flight together.
+
+The test that matters: a parallel run and a one-at-a-time run of the same
+plan give identical input hashes, snapshot digests and answers for every
+unit. The default stays 1, the registered order.
+
+Not known: how the service behaves under twelve or twenty simultaneous
+requests from one account. Failures of that kind are infrastructure errors,
+which are retried and never scored, so the cost is time, not validity.
