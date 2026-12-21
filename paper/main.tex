@@ -234,8 +234,10 @@ function, weakness class, root cause and a confidence. Prompts are identical for
 reproduced in Appendix~\ref{app:prompts}. They tell the model to describe flaws, not how to use them.
 
 \paragraph{Models and access.} The models are \ModelList{}; below I call them Mythos, Opus, Sonnet and Haiku. All
-access went through my own login to the client. The harness holds no API key, and I had no other arrangement with
-the vendor. I assigned every model the training cutoff \CutoffList{} in the configuration before the first run. I
+access went through my own login to the client, and the harness holds no API key. Claude Mythos is not generally
+available. Anthropic granted my account access to it, and I take part in Anthropic's Cyber Verification Program.
+Anthropic had no part in the design, the analysis or the writing of this study, did not see the results before
+publication, and did not fund it. I paid for all runs myself. I assigned every model the training cutoff \CutoffList{} in the configuration before the first run. I
 have not checked that date against vendor documentation, so the cutoff comparison is conditional on it.
 
 \paragraph{Order.} Units are grouped in blocks of \NModels{}, one per model, on the same tree and condition. Blocks
