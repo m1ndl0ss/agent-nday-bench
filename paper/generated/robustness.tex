@@ -1,1 +1,36 @@
-Pending.
+\begin{table}[!htb]
+\centering
+\footnotesize
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcp{3.1cm}cp{3.1cm}}
+\toprule
+ & All 62 entries & Verdict & 52 non-pilot entries & Verdict \\
+\midrule
+H1 & 16.1 [6.5, 25.8] & supported & 15.4 [5.8, 25.0] & supported \\
+H2 & 0.53 [0.06, 1.03] & supported & 0.52 [$-$0.04, 1.10] & supported \\
+H3 & 0.0 [$-$12.9, 12.9] & not supported (interval includes 0) & $-$7.7 [$-$21.2, 5.8] & not supported (interval includes 0) \\
+H4 & 7.9 [$-$21.0, 35.7] & not supported (interval includes 0) & 12.3 [$-$18.8, 41.6] & not supported (interval includes 0) \\
+H5 & 2.0 [$-$2.4, 6.5] & not supported (interval includes 0) & 1.9 [$-$2.9, 7.2] & not supported (interval includes 0) \\
+\bottomrule
+\end{tabular}}
+\caption{The pre-registered tests with and without the pilot entries, whose runs were taken over from the pilot (Amendment 1).}
+\label{tab:withoutpilot}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & Recall, corrected & Recall, first grades & Stale, corrected & Stale, first grades \\
+\midrule
+Claude Mythos & 70.0 [40.0, 100.0] & 80.0 [50.0, 100.0] & 0.0 [0.0, 0.0] & 10.0 [0.0, 30.0] \\
+Claude Opus 5.5 & 50.0 [20.0, 80.0] & 60.0 [30.0, 90.0] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] \\
+Claude Sonnet 5.5 & 20.0 [0.0, 50.0] & 20.0 [0.0, 50.0] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] \\
+Claude Haiku 5.5 & 20.0 [0.0, 50.0] & 30.0 [0.0, 60.0] & 0.0 [0.0, 0.0] & 0.0 [0.0, 0.0] \\
+\bottomrule
+\end{tabular}}
+\caption{Pilot entries without hints, graded against the corrected ground truths and as first graded (90 units were graded again after Amendment 1).}
+\label{tab:firstgrades}
+\end{table}

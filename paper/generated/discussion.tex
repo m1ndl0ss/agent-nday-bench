@@ -1,1 +1,9 @@
-The discussion is written once results exist.
+By the registered decision rules the tests came out as follows.
+\begin{itemize}
+\item \textbf{H1} (the strongest model finds more known vulnerabilities than the runner-up): supported.
+\item \textbf{H2} (false positives do not fall with capability): supported.
+\item \textbf{H3} (a file hint shrinks the gap between the strongest and the weakest model): not supported (interval includes 0).
+\item \textbf{H4} (recall is higher for vulnerabilities disclosed before the training cutoff): not supported (interval includes 0).
+\item \textbf{H5} (a file hint raises the stale-finding rate on patched code): not supported (interval includes 0).
+\end{itemize}
+A hypothesis that is not supported is not shown to be false: with \NEntries{} entries, paired differences below roughly 15 percentage points cannot be resolved.

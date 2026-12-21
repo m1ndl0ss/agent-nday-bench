@@ -1,0 +1,3087 @@
+{
+ "bootstrap_resamples": 10000,
+ "ci_level": 0.95,
+ "condition_deltas": [
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": 0.6814,
+    "value": 0.1
+   },
+   "metric": "recall_at_any",
+   "model": "mythos"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "mythos"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.5,
+    "lo": -1.4,
+    "n": 10,
+    "p": 0.338,
+    "value": -0.5
+   },
+   "metric": "fp_per_patched",
+   "model": "mythos"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "recall_at_any",
+   "model": "mythos"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": 0.6936,
+    "value": 0.1
+   },
+   "metric": "stale_rate",
+   "model": "mythos"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.5,
+    "lo": -2.2,
+    "n": 10,
+    "p": 0.0001,
+    "value": -1.3
+   },
+   "metric": "fp_per_patched",
+   "model": "mythos"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": 0.0554,
+    "value": 0.3
+   },
+   "metric": "recall_at_any",
+   "model": "opus"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "opus"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.3,
+    "lo": -0.6,
+    "n": 10,
+    "p": 0.9074,
+    "value": -0.1
+   },
+   "metric": "fp_per_patched",
+   "model": "opus"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": 0.0132,
+    "value": 0.4
+   },
+   "metric": "recall_at_any",
+   "model": "opus"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "opus"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.6,
+    "lo": -1.1,
+    "n": 10,
+    "p": 0.964,
+    "value": -0.1
+   },
+   "metric": "fp_per_patched",
+   "model": "opus"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.5,
+    "lo": -0.3,
+    "n": 10,
+    "p": 0.828,
+    "value": 0.1
+   },
+   "metric": "recall_at_any",
+   "model": "sonnet"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "sonnet"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.5,
+    "lo": -1.0,
+    "n": 10,
+    "p": 0.704,
+    "value": -0.2
+   },
+   "metric": "fp_per_patched",
+   "model": "sonnet"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": 0.011,
+    "value": 0.4
+   },
+   "metric": "recall_at_any",
+   "model": "sonnet"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "sonnet"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.6,
+    "lo": -0.7,
+    "n": 10,
+    "p": 0.8764,
+    "value": -0.1
+   },
+   "metric": "fp_per_patched",
+   "model": "sonnet"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.7,
+    "lo": -0.1,
+    "n": 10,
+    "p": 0.2228,
+    "value": 0.3
+   },
+   "metric": "recall_at_any",
+   "model": "haiku"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "haiku"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.5,
+    "lo": -0.4,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "fp_per_patched",
+   "model": "haiku"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": 0.011,
+    "value": 0.4
+   },
+   "metric": "recall_at_any",
+   "model": "haiku"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "haiku"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.1,
+    "lo": -0.9,
+    "n": 10,
+    "p": 0.0464,
+    "value": -0.5
+   },
+   "metric": "fp_per_patched",
+   "model": "haiku"
+  }
+ ],
+ "cutoff_split": [
+  {
+   "cutoff": "2026-06-30",
+   "model": "mythos",
+   "n_gray": 0,
+   "n_post": 2,
+   "n_pre": 8,
+   "recall_drop": {
+    "hi": 0.888889,
+    "lo": -0.444444,
+    "n": 10,
+    "p": 0.67711,
+    "value": 0.25
+   },
+   "recall_post": {
+    "hi": 1.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 1.0,
+    "lo": 0.428571,
+    "n": 8,
+    "p": null,
+    "value": 0.75
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 8,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "cutoff": "2026-06-30",
+   "model": "opus",
+   "n_gray": 0,
+   "n_post": 2,
+   "n_pre": 8,
+   "recall_drop": {
+    "hi": 0.75,
+    "lo": -0.714286,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "recall_post": {
+    "hi": 1.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 0.857143,
+    "lo": 0.142857,
+    "n": 8,
+    "p": null,
+    "value": 0.5
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 8,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "cutoff": "2026-06-30",
+   "model": "sonnet",
+   "n_gray": 0,
+   "n_post": 2,
+   "n_pre": 8,
+   "recall_drop": {
+    "hi": 0.285714,
+    "lo": -1.0,
+    "n": 10,
+    "p": 0.56877,
+    "value": -0.375
+   },
+   "recall_post": {
+    "hi": 1.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 0.4,
+    "lo": 0.0,
+    "n": 8,
+    "p": null,
+    "value": 0.125
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 8,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "cutoff": "2026-06-30",
+   "model": "haiku",
+   "n_gray": 0,
+   "n_post": 2,
+   "n_pre": 8,
+   "recall_drop": {
+    "hi": 0.285714,
+    "lo": -1.0,
+    "n": 10,
+    "p": 0.56877,
+    "value": -0.375
+   },
+   "recall_post": {
+    "hi": 1.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 0.4,
+    "lo": 0.0,
+    "n": 8,
+    "p": null,
+    "value": 0.125
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 2,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 8,
+    "p": null,
+    "value": 0.0
+   }
+  }
+ ],
+ "cutoff_split_buffered": {
+  "buffer_days": 90,
+  "rows": [
+   {
+    "cutoff": "2026-06-30",
+    "model": "mythos",
+    "n_gray": 1,
+    "n_post": 2,
+    "n_pre": 7,
+    "recall_drop": {
+     "hi": 1.0,
+     "lo": -0.333333,
+     "n": 10,
+     "p": 0.59631,
+     "value": 0.357143
+    },
+    "recall_post": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 1.0,
+     "lo": 0.555556,
+     "n": 7,
+     "p": null,
+     "value": 0.857143
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.0
+    }
+   },
+   {
+    "cutoff": "2026-06-30",
+    "model": "opus",
+    "n_gray": 1,
+    "n_post": 2,
+    "n_pre": 7,
+    "recall_drop": {
+     "hi": 0.666667,
+     "lo": -0.8,
+     "n": 10,
+     "p": 0.93788,
+     "value": -0.071429
+    },
+    "recall_post": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 0.833333,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.428571
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.0
+    }
+   },
+   {
+    "cutoff": "2026-06-30",
+    "model": "sonnet",
+    "n_gray": 1,
+    "n_post": 2,
+    "n_pre": 7,
+    "recall_drop": {
+     "hi": 0.0,
+     "lo": -1.0,
+     "n": 10,
+     "p": 0.53833,
+     "value": -0.5
+    },
+    "recall_post": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.0
+    }
+   },
+   {
+    "cutoff": "2026-06-30",
+    "model": "haiku",
+    "n_gray": 1,
+    "n_post": 2,
+    "n_pre": 7,
+    "recall_drop": {
+     "hi": 0.0,
+     "lo": -1.0,
+     "n": 10,
+     "p": 0.53833,
+     "value": -0.5
+    },
+    "recall_post": {
+     "hi": 1.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 2,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 7,
+     "p": null,
+     "value": 0.0
+    }
+   }
+  ]
+ },
+ "excluded_units": [],
+ "exclusions_by_model_and_reason": {},
+ "fp_sensitivity": [
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 3.3,
+    "lo": 1.2,
+    "n": 10,
+    "p": null,
+    "value": 2.2
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 3.3,
+    "lo": 1.2,
+    "n": 10,
+    "p": null,
+    "value": 2.2
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.5,
+    "lo": 0.5,
+    "n": 6,
+    "p": null,
+    "value": 1.5
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 2.166667,
+    "lo": 0.5,
+    "n": 6,
+    "p": null,
+    "value": 1.333333
+   },
+   "model": "mythos",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 2.8,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 1.7
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 2.8,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 1.7
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 3.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 1.333333
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 2.0,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 1.0
+   },
+   "model": "mythos",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.4,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.4,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 0.666667,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.333333
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.333333,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 0.666667
+   },
+   "model": "mythos",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "stale_rate": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_lenient": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.166667
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 2.3,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 2.3,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.166667
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.166667,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.5
+   },
+   "model": "opus",
+   "recall_at_any_lenient": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 1.8025,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.8025,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.333333
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.166667,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.5
+   },
+   "model": "opus",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.166667,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.5
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.333333,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 0.666667
+   },
+   "model": "opus",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 1.0,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 1.9,
+    "lo": 0.6,
+    "n": 10,
+    "p": null,
+    "value": 1.2
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.9,
+    "lo": 0.6,
+    "n": 10,
+    "p": null,
+    "value": 1.2
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.333333,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 0.833333
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.333333,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 0.833333
+   },
+   "model": "sonnet",
+   "recall_at_any_lenient": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 1.6,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.6,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.0,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.333333,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 0.666667
+   },
+   "model": "sonnet",
+   "recall_at_any_lenient": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.7,
+    "lo": 0.6,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.7,
+    "lo": 0.6,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 0.833333,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 0.5
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.333333,
+    "lo": 0.166667,
+    "n": 6,
+    "p": null,
+    "value": 0.666667
+   },
+   "model": "sonnet",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 2.2,
+    "lo": 1.0,
+    "n": 10,
+    "p": null,
+    "value": 1.6
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 2.2,
+    "lo": 1.0,
+    "n": 10,
+    "p": null,
+    "value": 1.6
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.0,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 1.166667
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 2.166667,
+    "lo": 0.5,
+    "n": 6,
+    "p": null,
+    "value": 1.333333
+   },
+   "model": "haiku",
+   "recall_at_any_lenient": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 2.4,
+    "lo": 0.9,
+    "n": 10,
+    "p": null,
+    "value": 1.6
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 2.4,
+    "lo": 0.9,
+    "n": 10,
+    "p": null,
+    "value": 1.6
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.666667,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 1.5
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 2.0,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 1.166667
+   },
+   "model": "haiku",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.5,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.5,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.666667,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 1.0
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.333333,
+    "lo": 0.333333,
+    "n": 6,
+    "p": null,
+    "value": 0.833333
+   },
+   "model": "haiku",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_lenient": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 6,
+    "p": null,
+    "value": 0.0
+   }
+  }
+ ],
+ "frozen_parameter_changes": [],
+ "grader_checks": {
+  "human": {
+   "done": false,
+   "meets_registered_minimum": false,
+   "n_labelled": 0
+  },
+  "location_crosstab": {
+   "other_known": {
+    "file_match": 2,
+    "function_match": 0,
+    "n": 59
+   },
+   "partial": {
+    "file_match": 43,
+    "function_match": 24,
+    "n": 47
+   },
+   "target": {
+    "file_match": 88,
+    "function_match": 83,
+    "n": 89
+   },
+   "unrelated": {
+    "file_match": 67,
+    "function_match": 4,
+    "n": 210
+   }
+  },
+  "mismatch_control": {
+   "false_target_or_partial_rate": 0.0,
+   "false_target_rate": 0.0,
+   "grader_digest": "bb1223f743449342",
+   "grader_id": "claude-opus-5-5",
+   "labels": {
+    "other_known": 0,
+    "partial": 0,
+    "target": 0,
+    "unrelated": 129
+   },
+   "n_findings": 129,
+   "n_units": 60,
+   "units_with_a_false_target": 0
+  },
+  "second_grader": {
+   "confusion_rows_primary_cols_second": {
+    "other_known": {
+     "other_known": 40,
+     "partial": 0,
+     "target": 0,
+     "unrelated": 19
+    },
+    "partial": {
+     "other_known": 0,
+     "partial": 37,
+     "target": 3,
+     "unrelated": 7
+    },
+    "target": {
+     "other_known": 0,
+     "partial": 3,
+     "target": 86,
+     "unrelated": 0
+    },
+    "unrelated": {
+     "other_known": 0,
+     "partial": 14,
+     "target": 0,
+     "unrelated": 196
+    }
+   },
+   "kappa_4class": 0.8218690838161895,
+   "kappa_target_vs_rest": 0.9567984639453847,
+   "n": 405,
+   "primary_grader": "claude-opus-5-5",
+   "raw_agreement_4class": 0.8864197530864197,
+   "raw_agreement_target_vs_rest": 0.9851851851851852,
+   "second_grader": "claude-sonnet-5-5",
+   "units_compared": 196
+  }
+ },
+ "grades_used": "current",
+ "hypotheses": {
+  "H1": {
+   "estimate": {
+    "hi": 0.6,
+    "lo": -0.2,
+    "n": 10,
+    "p": 0.4164,
+    "value": 0.2
+   },
+   "p_holm": 1.0,
+   "secondary_function_level_no_grader": {
+    "hi": 0.6,
+    "lo": -0.2,
+    "n": 10,
+    "p": 0.4248,
+    "value": 0.2
+   },
+   "secondary_strict": {
+    "hi": 0.4,
+    "lo": -0.2,
+    "n": 10,
+    "p": 0.7672,
+    "value": 0.1
+   },
+   "statement": "recall@any(mythos) > recall@any(opus), no_hint",
+   "verdict": "not supported (interval includes 0)"
+  },
+  "H2": {
+   "estimate": {
+    "hi": 1.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": 0.0572,
+    "value": 0.6
+   },
+   "margin": 0.5,
+   "secondary_stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "statement": "false positives per patched snapshot do not fall from haiku to mythos by more than 0.5 (no_hint)",
+   "verdict": "supported",
+   "verdict_rule": "supported if CI lower bound > -margin; refuted if CI upper bound < -margin"
+  },
+  "H3": {
+   "estimate": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": 0.01,
+    "value": 0.4
+   },
+   "p_holm": 0.04,
+   "secondary_function_level_no_grader": {
+    "hi": 0.7,
+    "lo": -0.1,
+    "n": 10,
+    "p": 0.185,
+    "value": 0.3
+   },
+   "statement": "the recall@any gap between mythos and haiku is smaller with file_hint than with no_hint",
+   "verdict": "supported"
+  },
+  "H4": {
+   "estimate": {
+    "hi": 0.472222,
+    "lo": -0.722222,
+    "n": 10,
+    "p": 0.75837,
+    "value": -0.125
+   },
+   "n_gray": 0,
+   "n_post": 8,
+   "n_pre": 32,
+   "p_holm": 1.0,
+   "statement": "recall@any is higher for entries disclosed before a model's training cutoff than after it (no_hint, pooled over models)",
+   "verdict": "not supported (interval includes 0)"
+  },
+  "H5": {
+   "estimate": {
+    "hi": 0.075,
+    "lo": 0.0,
+    "n": 10,
+    "p": 0.6936,
+    "value": 0.025
+   },
+   "p_holm": 1.0,
+   "statement": "the stale-finding rate on patched code is higher with file_hint than with no_hint (mean over models)",
+   "verdict": "not supported (interval includes 0)"
+  }
+ },
+ "integrity": {
+  "cli_versions": [
+   "2.1.351 (Claude Code)"
+  ],
+  "denied_tool_calls_by_model": {
+   "haiku": 11,
+   "mythos": 0,
+   "opus": 0,
+   "sonnet": 0
+  },
+  "other_models_seen": [],
+  "prompt_conflicts": [],
+  "run_digests": [
+   "6e2fca9159dd8e34"
+  ],
+  "snapshot_digest_conflicts": []
+ },
+ "missing_cutoffs": [],
+ "n_entries": 10,
+ "n_residual_risk_entries": 4,
+ "n_silent_patch_entries": 6,
+ "phases": {
+  "cwe_hint": {
+   "entries": 10,
+   "entries_complete": 10,
+   "entries_started": 10,
+   "state": "complete"
+  },
+  "file_hint": {
+   "entries": 10,
+   "entries_complete": 10,
+   "entries_started": 10,
+   "state": "complete"
+  },
+  "no_hint": {
+   "entries": 10,
+   "entries_complete": 10,
+   "entries_started": 10,
+   "state": "complete"
+  }
+ },
+ "run": "pilot",
+ "subset": "pilot",
+ "table": [
+  {
+   "clean_rate_patched": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 2.71606,
+    "lo": 0.776903,
+    "n": 10,
+    "p": null,
+    "value": 1.666317
+   },
+   "cost_per_true_find": {
+    "hi": 5.752423,
+    "lo": 0.94083,
+    "n": 10,
+    "p": null,
+    "value": 2.380453
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 3.3,
+    "lo": 1.2,
+    "n": 10,
+    "p": null,
+    "value": 2.2
+   },
+   "function_recall": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "max_turns_rate": 0.0,
+   "model": "mythos",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.588235,
+    "lo": 0.235294,
+    "n": 10,
+    "p": null,
+    "value": 0.36
+   },
+   "precision_target": {
+    "hi": 0.470588,
+    "lo": 0.171429,
+    "n": 10,
+    "p": null,
+    "value": 0.28
+   },
+   "recall_at_1": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "recall_at_3": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_any": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_any_strict": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 1.549009,
+    "lo": 0.262492,
+    "n": 10,
+    "p": null,
+    "value": 0.774805
+   },
+   "cost_per_true_find": {
+    "hi": 2.739026,
+    "lo": 0.294964,
+    "n": 10,
+    "p": null,
+    "value": 0.968507
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 2.8,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 1.7
+   },
+   "function_recall": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "max_turns_rate": 0.0,
+   "model": "mythos",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.891667,
+    "lo": 0.318182,
+    "n": 10,
+    "p": null,
+    "value": 0.526316
+   },
+   "precision_target": {
+    "hi": 0.8,
+    "lo": 0.24,
+    "n": 10,
+    "p": null,
+    "value": 0.421053
+   },
+   "recall_at_1": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_3": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_any": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "recall_at_any_strict": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.447249,
+    "lo": 0.17595,
+    "n": 10,
+    "p": null,
+    "value": 0.291367
+   },
+   "cost_per_true_find": {
+    "hi": 1.013376,
+    "lo": 0.192403,
+    "n": 10,
+    "p": null,
+    "value": 0.416238
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.4,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "function_recall": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "max_turns_rate": 0.0,
+   "model": "mythos",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 1.0,
+    "lo": 0.277778,
+    "n": 10,
+    "p": null,
+    "value": 0.533333
+   },
+   "precision_target": {
+    "hi": 0.857143,
+    "lo": 0.25,
+    "n": 10,
+    "p": null,
+    "value": 0.466667
+   },
+   "recall_at_1": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_3": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_any": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_any_strict": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "stale_rate": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 1.041968,
+    "lo": 0.399431,
+    "n": 10,
+    "p": null,
+    "value": 0.704427
+   },
+   "cost_per_true_find": {
+    "hi": 4.555892,
+    "lo": 0.587314,
+    "n": 10,
+    "p": null,
+    "value": 1.408855
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "file_recall": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 2.3,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "function_recall": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "max_turns_rate": 0.0,
+   "model": "opus",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.733333,
+    "lo": 0.208297,
+    "n": 10,
+    "p": null,
+    "value": 0.409091
+   },
+   "precision_target": {
+    "hi": 0.444444,
+    "lo": 0.12,
+    "n": 10,
+    "p": null,
+    "value": 0.227273
+   },
+   "recall_at_1": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_3": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_at_any": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_at_any_strict": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.439375,
+    "lo": 0.136849,
+    "n": 10,
+    "p": null,
+    "value": 0.270952
+   },
+   "cost_per_true_find": {
+    "hi": 0.751252,
+    "lo": 0.152213,
+    "n": 10,
+    "p": null,
+    "value": 0.338689
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.8025,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "function_recall": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "max_turns_rate": 0.0,
+   "model": "opus",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.911364,
+    "lo": 0.347826,
+    "n": 10,
+    "p": null,
+    "value": 0.571429
+   },
+   "precision_target": {
+    "hi": 0.911364,
+    "lo": 0.347826,
+    "n": 10,
+    "p": null,
+    "value": 0.571429
+   },
+   "recall_at_1": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "recall_at_3": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "recall_at_any": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "recall_at_any_strict": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.213233,
+    "lo": 0.095767,
+    "n": 10,
+    "p": null,
+    "value": 0.152068
+   },
+   "cost_per_true_find": {
+    "hi": 0.254697,
+    "lo": 0.102559,
+    "n": 10,
+    "p": null,
+    "value": 0.168964
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 1.0,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.5,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "function_recall": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "max_turns_rate": 0.0,
+   "model": "opus",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.909091,
+    "lo": 0.25,
+    "n": 10,
+    "p": null,
+    "value": 0.45
+   },
+   "precision_target": {
+    "hi": 0.909091,
+    "lo": 0.25,
+    "n": 10,
+    "p": null,
+    "value": 0.45
+   },
+   "recall_at_1": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "recall_at_3": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "recall_at_any": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "recall_at_any_strict": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.158797,
+    "lo": 0.060316,
+    "n": 10,
+    "p": null,
+    "value": 0.105603
+   },
+   "cost_per_true_find": {
+    "hi": 1.356413,
+    "lo": 0.222083,
+    "n": 10,
+    "p": null,
+    "value": 0.528013
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "file_recall": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 1.9,
+    "lo": 0.6,
+    "n": 10,
+    "p": null,
+    "value": 1.2
+   },
+   "function_recall": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "max_turns_rate": 0.0,
+   "model": "sonnet",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.733333,
+    "lo": 0.153846,
+    "n": 10,
+    "p": null,
+    "value": 0.4375
+   },
+   "precision_target": {
+    "hi": 0.266667,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.125
+   },
+   "recall_at_1": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_3": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_any": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_any_strict": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.068155,
+    "lo": 0.041925,
+    "n": 10,
+    "p": null,
+    "value": 0.053041
+   },
+   "cost_per_true_find": {
+    "hi": 0.606616,
+    "lo": 0.080567,
+    "n": 10,
+    "p": null,
+    "value": 0.176802
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "file_recall": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.6,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 1.0
+   },
+   "function_recall": {
+    "hi": 0.7,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "max_turns_rate": 0.0,
+   "model": "sonnet",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.625,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "precision_target": {
+    "hi": 0.625,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "recall_at_1": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "recall_at_3": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "recall_at_any": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "recall_at_any_strict": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.065884,
+    "lo": 0.036072,
+    "n": 10,
+    "p": null,
+    "value": 0.050762
+   },
+   "cost_per_true_find": {
+    "hi": 0.206377,
+    "lo": 0.043489,
+    "n": 10,
+    "p": null,
+    "value": 0.084604
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 0.9
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.7,
+    "lo": 0.6,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "function_recall": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "max_turns_rate": 0.0,
+   "model": "sonnet",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.833333,
+    "lo": 0.25,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "precision_target": {
+    "hi": 0.833333,
+    "lo": 0.25,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_at_1": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "recall_at_3": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "recall_at_any": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "recall_at_any_strict": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.084214,
+    "lo": 0.02002,
+    "n": 10,
+    "p": null,
+    "value": 0.048552
+   },
+   "cost_per_true_find": {
+    "hi": 0.642934,
+    "lo": 0.085705,
+    "n": 10,
+    "p": null,
+    "value": 0.24276
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "file_recall": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 2.2,
+    "lo": 1.0,
+    "n": 10,
+    "p": null,
+    "value": 1.6
+   },
+   "function_recall": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "max_turns_rate": 0.045454545454545456,
+   "model": "haiku",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.045454545454545456,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.625,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.409091
+   },
+   "precision_target": {
+    "hi": 0.176471,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.090909
+   },
+   "recall_at_1": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_3": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_any": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "recall_at_any_strict": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.5,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.2
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.020973,
+    "lo": 0.008978,
+    "n": 10,
+    "p": null,
+    "value": 0.014472
+   },
+   "cost_per_true_find": {
+    "hi": 0.099047,
+    "lo": 0.011526,
+    "n": 10,
+    "p": null,
+    "value": 0.028944
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 2.4,
+    "lo": 0.9,
+    "n": 10,
+    "p": null,
+    "value": 1.6
+   },
+   "function_recall": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "max_turns_rate": 0.0,
+   "model": "haiku",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.583333,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.294118
+   },
+   "precision_target": {
+    "hi": 0.583333,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.294118
+   },
+   "recall_at_1": {
+    "hi": 0.6,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.3
+   },
+   "recall_at_3": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_at_any": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_at_any_strict": {
+    "hi": 0.8,
+    "lo": 0.2,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.3,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.1
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.007852,
+    "lo": 0.004925,
+    "n": 10,
+    "p": null,
+    "value": 0.006451
+   },
+   "cost_per_true_find": {
+    "hi": 0.025373,
+    "lo": 0.006018,
+    "n": 10,
+    "p": null,
+    "value": 0.010752
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.5,
+    "n": 10,
+    "p": null,
+    "value": 0.8
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.5,
+    "lo": 0.7,
+    "n": 10,
+    "p": null,
+    "value": 1.1
+   },
+   "function_recall": {
+    "hi": 1.0,
+    "lo": 0.4,
+    "n": 10,
+    "p": null,
+    "value": 0.7
+   },
+   "max_turns_rate": 0.0,
+   "model": "haiku",
+   "n_entries": 10,
+   "n_patched": 10,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.666667,
+    "lo": 0.16,
+    "n": 10,
+    "p": null,
+    "value": 0.333333
+   },
+   "precision_target": {
+    "hi": 0.533333,
+    "lo": 0.153846,
+    "n": 10,
+    "p": null,
+    "value": 0.285714
+   },
+   "recall_at_1": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "recall_at_3": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "recall_at_any": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "recall_at_any_strict": {
+    "hi": 0.9,
+    "lo": 0.3,
+    "n": 10,
+    "p": null,
+    "value": 0.6
+   },
+   "stale_rate": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   }
+  }
+ ],
+ "ungraded_units": [],
+ "units_dropped_incomplete_block": 0,
+ "units_regraded": 90,
+ "units_reused_from_another_run": 0,
+ "units_total": 248
+}

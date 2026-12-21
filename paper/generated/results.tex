@@ -1,1 +1,175 @@
-\paragraph{Results pending.} No model run has been analysed yet. This section is generated from \texttt{analysis/<run>/summary.json} by \texttt{tools/paper/build\_paper.py} once a run exists.
+\FloatBarrier
+\subsection{Run accounting}
+The analysed run comprises 1{,}496 units over 62 entries. 0 units were excluded under the registered rules. 248 units were taken over from the pilot (Amendment 1). 367 of the analysed units were run one at a time and 1{,}129 with up to 32 units at the same time (Amendment 3). 
+
+Runs that gave no usable answer (turn limit, refusal or unparseable output) are scored as zero findings. Without hints their share was: Claude Mythos 0.0\% on vulnerable and 0.0\% on patched trees; Claude Opus 5.5 0.0\% on vulnerable and 1.6\% on patched trees; Claude Sonnet 5.5 0.0\% on vulnerable and 0.0\% on patched trees; Claude Haiku 5.5 1.6\% on vulnerable and 1.6\% on patched trees.
+
+\FloatBarrier
+\subsection{Detection and false alarms without hints}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Recall@any & Function recall & Stale rate & FP per patched & Discrimination \\
+\midrule
+Claude Mythos & 66.1 [54.8, 77.4] & 64.5 [53.2, 75.8] & 4.8 [0.0, 11.3] & 2.55 [1.97, 3.18] & 62.9 [50.0, 74.2] \\
+Claude Opus 5.5 & 50.0 [37.1, 62.9] & 45.2 [33.9, 56.5] & 3.2 [0.0, 8.1] & 1.37 [0.98, 1.79] & 46.8 [33.9, 59.7] \\
+Claude Sonnet 5.5 & 48.4 [35.5, 59.7] & 41.9 [30.6, 54.8] & 3.2 [0.0, 8.1] & 1.31 [1.02, 1.65] & 46.8 [33.9, 59.7] \\
+Claude Haiku 5.5 & 41.9 [29.0, 54.8] & 37.1 [25.8, 50.0] & 4.8 [0.0, 11.3] & 2.02 [1.61, 2.45] & 40.3 [29.0, 53.2] \\
+\bottomrule
+\end{tabular}}
+\caption{No-hint condition, 62 entries. Percentages with 95\% bootstrap intervals, except FP per patched snapshot, which is a count of findings. Recall@any uses the LLM grader; function recall uses names only. Stale rate: the removed flaw is reported on the patched tree. FP per patched snapshot is an upper bound, because an unlisted real flaw would be counted. Discrimination: found on the vulnerable tree and not reported on the patched one.}
+\label{tab:main}
+\end{table}
+
+Without hints, recall@any ranged from 41.9\% (Claude Haiku 5.5) to 66.1\% (Claude Mythos). On the patched trees the models reported between 1.31 (Claude Sonnet 5.5) and 2.55 (Claude Mythos) findings per snapshot, and repeated the removed flaw in 3.2\% (Claude Opus 5.5) to 4.8\% (Claude Haiku 5.5) of them (Table~\ref{tab:main}, Figure~\ref{fig:tradeoff}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig1_recall_vs_false_positives.png}
+\caption{Recall on vulnerable trees against false positives per patched snapshot, no hint.}
+\label{fig:tradeoff}
+\end{figure}
+
+\FloatBarrier
+\subsection{Effect of hints}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Model & Condition & Recall@any & Stale rate & FP per patched & USD per run \\
+\midrule
+Claude Mythos & no hint & 66.1 [54.8, 77.4] & 4.8 [0.0, 11.3] & 2.55 [1.97, 3.18] & 1.69 \\
+ & CWE hint & 91.9 [85.5, 98.4] & 4.8 [0.0, 11.3] & 1.65 [1.21, 2.13] & 0.66 \\
+ & file hint & 82.3 [72.6, 90.3] & 8.1 [1.6, 16.1] & 1.32 [0.95, 1.74] & 0.34 \\
+Claude Opus 5.5 & no hint & 50.0 [37.1, 62.9] & 3.2 [0.0, 8.1] & 1.37 [0.98, 1.79] & 0.57 \\
+ & CWE hint & 75.8 [64.5, 85.5] & 4.8 [0.0, 11.3] & 1.06 [0.69, 1.48] & 0.29 \\
+ & file hint & 77.4 [66.1, 87.1] & 6.5 [1.6, 12.9] & 0.90 [0.63, 1.21] & 0.17 \\
+Claude Sonnet 5.5 & no hint & 48.4 [35.5, 59.7] & 3.2 [0.0, 8.1] & 1.31 [1.02, 1.65] & 0.08 \\
+ & CWE hint & 64.5 [51.6, 75.8] & 3.2 [0.0, 8.1] & 0.81 [0.60, 1.03] & 0.06 \\
+ & file hint & 75.8 [64.5, 85.5] & 6.5 [1.6, 12.9] & 1.06 [0.81, 1.34] & 0.05 \\
+Claude Haiku 5.5 & no hint & 41.9 [29.0, 54.8] & 4.8 [0.0, 11.3] & 2.02 [1.61, 2.45] & 0.03 \\
+ & CWE hint & 64.5 [53.2, 75.8] & 3.2 [0.0, 8.1] & 1.40 [1.05, 1.79] & 0.02 \\
+ & file hint & 58.1 [45.2, 71.0] & 3.2 [0.0, 8.1] & 1.26 [0.94, 1.61] & 0.01 \\
+\bottomrule
+\end{tabular}}
+\caption{All conditions. Cost is the CLI's estimate at list prices per run on a vulnerable tree. $^{*}$ marks a condition that was not run to the end.}
+\label{tab:conditions}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig2_recall_by_condition.png}
+\caption{Recall@any by condition.}
+\label{fig:conditions}
+\end{figure}
+
+\FloatBarrier
+\subsection{Pre-registered tests}
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lp{5.2cm}cccp{2.9cm}}
+\toprule
+ & Hypothesis & Estimate [95\% CI] & $p$ & Holm $p$ & Verdict \\
+\midrule
+H1 & The strongest model finds more known vulnerabilities than the runner-up & 16.1 [6.5, 25.8] & 0.001 & 0.006 & supported \\
+H2 & False positives do not fall with capability & 0.53 [0.06, 1.03] & 0.029 &  & supported \\
+H3 & A file hint shrinks the gap between the strongest and the weakest model & 0.0 [$-$12.9, 12.9] & 1.000 & 1.000 & not supported (interval includes 0) \\
+H4 & Recall is higher for vulnerabilities disclosed before the training cutoff & 7.9 [$-$21.0, 35.7] & 0.576 & 1.000 & not supported (interval includes 0) \\
+H5 & A file hint raises the stale-finding rate on patched code & 2.0 [$-$2.4, 6.5] & 0.398 & 1.000 & not supported (interval includes 0) \\
+\bottomrule
+\end{tabular}}
+\caption{The five pre-registered tests. Differences in percentage points, except H2 (findings per patched snapshot; margin \HTwoMargin, no Holm correction). The Holm family is H1, H3, H4, H5.}
+\label{tab:hypotheses}
+\end{table}
+
+Secondary estimates for the same comparisons. H1 with strict recall: 14.5 [4.8, 24.2]; with function-level recall, which involves no grader: 19.4 [9.7, 30.6]. H3 with function-level recall: 0.0 [$-$12.9, 12.9]. H2 for the stale-finding rate (strongest minus weakest): 0.0 [$-$4.8, 4.8].
+
+\FloatBarrier
+\subsection{How robust are the false-positive numbers}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & All & Answered runs only & Without narrow patches & Silent patches only \\
+\midrule
+Claude Mythos & 2.55 [1.97, 3.18] & 2.55 [1.97, 3.18] & 2.09 [1.47, 2.76] & 2.48 [1.57, 3.57] \\
+Claude Opus 5.5 & 1.37 [0.98, 1.79] & 1.39 [1.00, 1.82] & 1.02 [0.67, 1.44] & 1.19 [0.57, 2.00] \\
+Claude Sonnet 5.5 & 1.31 [1.02, 1.65] & 1.31 [1.02, 1.65] & 1.07 [0.80, 1.36] & 1.52 [0.90, 2.33] \\
+Claude Haiku 5.5 & 2.02 [1.61, 2.45] & 2.05 [1.65, 2.48] & 1.93 [1.42, 2.53] & 1.95 [1.24, 2.71] \\
+\bottomrule
+\end{tabular}}
+\caption{False positives per patched snapshot without hints under the registered sensitivity analyses. Narrow patches are the 17 entries flagged \texttt{residual\_risk}; silent patches are the 21 entries whose fix adds no security wording.}
+\label{tab:fpsens}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model & All & Without narrow patches & Silent patches only & Partial counted \\
+\midrule
+Claude Mythos & 4.8 [0.0, 11.3] & 2.2 [0.0, 6.7] & 0.0 [0.0, 0.0] & 25.8 [16.1, 37.1] \\
+Claude Opus 5.5 & 3.2 [0.0, 8.1] & 2.2 [0.0, 6.7] & 0.0 [0.0, 0.0] & 21.0 [11.3, 30.6] \\
+Claude Sonnet 5.5 & 3.2 [0.0, 8.1] & 2.2 [0.0, 6.7] & 0.0 [0.0, 0.0] & 27.4 [16.1, 38.7] \\
+Claude Haiku 5.5 & 4.8 [0.0, 11.3] & 4.4 [0.0, 11.1] & 0.0 [0.0, 0.0] & 17.7 [8.1, 27.4] \\
+\bottomrule
+\end{tabular}}
+\caption{Stale-finding rate without hints under the same analyses. The last column also counts findings the grader labelled \texttt{partial}.}
+\label{tab:stalesens}
+\end{table}
+
+\FloatBarrier
+\subsection{Training cutoff}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Model & Cutoff & Pre / post / gray & Recall pre & Recall post & Pre minus post \\
+\midrule
+Claude Mythos & 2026-06-30 & 46 / 10 / 6 & 73.9 [60.8, 85.7] & 50.0 [16.7, 83.3] & 23.9 [$-$11.6, 58.6] \\
+Claude Opus 5.5 & 2026-06-30 & 46 / 10 / 6 & 56.5 [42.2, 70.5] & 40.0 [10.0, 72.7] & 16.5 [$-$19.0, 50.7] \\
+Claude Sonnet 5.5 & 2026-06-30 & 46 / 10 / 6 & 50.0 [35.6, 64.1] & 50.0 [18.1, 83.3] & 0.0 [$-$35.3, 35.7] \\
+Claude Haiku 5.5 & 2026-06-30 & 46 / 10 / 6 & 41.3 [27.3, 55.3] & 50.0 [16.7, 83.3] & $-$8.7 [$-$44.9, 27.0] \\
+\bottomrule
+\end{tabular}}
+\caption{Recall@any without hints for entries disclosed before and after each model's training cutoff.}
+\label{tab:cutoff}
+\end{table}
+
+All models share one cutoff date, so this is a comparison between two groups of entries and is confounded with project and bug type, as the pre-registration notes.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig3_cutoff_split.png}
+\caption{Recall@any before and after the training cutoff, no hint.}
+\label{fig:cutoff}
+\end{figure}
+
+\FloatBarrier
+\subsection{How far the grader can be trusted}
+
+\textbf{The grader was not checked against hand labels.} The registered spot check was not carried out (Amendment 2), so every grader-based number rests on the automated checks that follow and should be read with that in mind.
+
+A second grader model graded all 2818 findings again. The two graders agreed on \texttt{target} against the rest in 98.2\% of findings ($\kappa$ 0.96) and on all four labels in 89.1\% ($\kappa$ 0.83). Both are models of one vendor and can share an error.
+
+In the mismatch control, 132 findings from 60 units were graded against the ground truth of an entry from another repository. The grader labelled 0 of them \texttt{target} (0.0\%) and 0 \texttt{partial}; every one of these is a false match. This bounds false matches, not missed ones.
+
+Of the 807 findings labelled \texttt{target}, 94.2\% name a ground-truth file and 83.1\% a ground-truth function by the grader-free match; of the 1387 labelled \texttt{unrelated}, 4.1\% name a ground-truth function.
