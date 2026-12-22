@@ -1,17 +1,15 @@
 Anthropic gave me access to Mythos, so I tried to catch it crying wolf.
 
-Every benchmark I've seen asks whether a model can find a vulnerability in code that has one. I wanted to know what it says about code where the bug is already fixed, because that is what most of the code you would actually scan looks like.
+First I wanted to check the claim itself: does it really find vulnerabilities? The only fair way to test that is on bugs where the answer is already known. So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers), went back to the code as it was right before each fix, and asked four Claude models to audit it.
 
-So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers) and showed each one to four Claude models twice: once right before the fix and once right after, without telling them which version they had.
+Mythos found the real bug 66% of the time. Opus got 50%, Sonnet 48%, Haiku 42%. So the hype is fair. It is clearly the best at finding things.
 
-On the vulnerable versions Mythos found the real bug 66% of the time. Opus got 50%, Sonnet 48%, Haiku 42%. So the hype is fair. It is clearly the best at finding things.
+Then I ran the same audit on the code right after each fix, where that bug is gone, without telling the models which version they had.
 
-On the fixed versions it still gave me 2.55 findings per package, almost twice as many as Opus, and only about 1 in 10 fixed packages came back with an empty report. You would hope the strongest model is also the most careful one. In my data it is the loudest.
-
-I can't tell you how many of those findings are wrong. Some may be real bugs nobody has reported yet, and I did not verify them one by one. But somebody has to, and that time is not in any "AI finds vulnerabilities" number I have seen.
+Mythos still gave me 2.55 findings per package, almost twice as many as Opus, and only about 1 in 10 fixed packages came back with an empty report. Some of those findings may be real bugs nobody has reported yet. I did not check them one by one, and that is the point: somebody has to. You would hope the strongest model is also the most careful one. In my data it is the loudest.
 
 One thing went in the models' favour. They almost never re-reported the exact bug that had just been removed, 2 or 3 times out of 62. They do read the code in front of them.
 
-I did this on my own as a second-year student at Maastricht, and I wrote my predictions down before running anything. The paper says which ones held and which did not. Links are in the comments.
-
 If you triage security reports for a living, I'd like to hear it: at what point does a noisy tool stop being worth running?
+
+Paper and code are in the comments.
