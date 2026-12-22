@@ -1,0 +1,632 @@
+\makeatletter
+\newcommand{\Res}[1]{\@ifundefined{ndb@#1}{\PackageError{paper}{unknown result key: #1}{The keys are listed in generated/facts.tex.}}{\@nameuse{ndb@#1}}}
+\@namedef{ndb@L.haiku}{Claude Haiku 5.5}
+\@namedef{ndb@L.mythos}{Claude Mythos}
+\@namedef{ndb@L.opus}{Claude Opus 5.5}
+\@namedef{ndb@L.sonnet}{Claude Sonnet 5.5}
+\@namedef{ndb@cwe.clean.max}{46.8}
+\@namedef{ndb@cwe.clean.min}{24.2}
+\@namedef{ndb@cwe.dfp.abs.max}{0.90}
+\@namedef{ndb@cwe.dfp.abs.min}{0.31}
+\@namedef{ndb@cwe.dfp.max}{$-$0.31}
+\@namedef{ndb@cwe.dfp.min}{$-$0.90}
+\@namedef{ndb@cwe.dfp.nsig}{4}
+\@namedef{ndb@cwe.dfp.nup}{0}
+\@namedef{ndb@cwe.disc.max}{87.1}
+\@namedef{ndb@cwe.disc.min}{61.3}
+\@namedef{ndb@cwe.drecall.abs.max}{25.8}
+\@namedef{ndb@cwe.drecall.abs.min}{16.1}
+\@namedef{ndb@cwe.drecall.max}{25.8}
+\@namedef{ndb@cwe.drecall.min}{16.1}
+\@namedef{ndb@cwe.drecall.nsig}{4}
+\@namedef{ndb@cwe.drecall.nup}{4}
+\@namedef{ndb@cwe.dstale.abs.max}{1.6}
+\@namedef{ndb@cwe.dstale.abs.min}{0.0}
+\@namedef{ndb@cwe.dstale.max}{1.6}
+\@namedef{ndb@cwe.dstale.min}{$-$1.6}
+\@namedef{ndb@cwe.dstale.nsig}{0}
+\@namedef{ndb@cwe.dstale.nup}{1}
+\@namedef{ndb@cwe.filerecall.max}{91.9}
+\@namedef{ndb@cwe.filerecall.min}{62.9}
+\@namedef{ndb@cwe.fnrecall.max}{90.3}
+\@namedef{ndb@cwe.fnrecall.min}{54.8}
+\@namedef{ndb@cwe.fp.max}{1.65}
+\@namedef{ndb@cwe.fp.min}{0.81}
+\@namedef{ndb@cwe.nonclean.max}{75.8}
+\@namedef{ndb@cwe.nonclean.min}{53.2}
+\@namedef{ndb@cwe.recall.max}{91.9}
+\@namedef{ndb@cwe.recall.min}{64.5}
+\@namedef{ndb@cwe.recdisc.max}{4.8}
+\@namedef{ndb@cwe.recdisc.min}{0.0}
+\@namedef{ndb@cwe.stale.max}{4.8}
+\@namedef{ndb@cwe.stale.min}{3.2}
+\@namedef{ndb@cwe.stale.nmax}{3}
+\@namedef{ndb@cwe.stale.nmin}{2}
+\@namedef{ndb@cwe.stalepartial.max}{33.9}
+\@namedef{ndb@cwe.stalepartial.min}{24.2}
+\@namedef{ndb@cwe.stalesilent.max}{4.8}
+\@namedef{ndb@cwe.stalesilent.min}{0.0}
+\@namedef{ndb@cwe.usdfind.max}{0.72}
+\@namedef{ndb@cwe.usdfind.min}{0.02}
+\@namedef{ndb@cwe.usdrun.max}{0.66}
+\@namedef{ndb@cwe.usdrun.min}{0.02}
+\@namedef{ndb@decoy.findings.max}{0.00}
+\@namedef{ndb@decoy.findings.min}{0.00}
+\@namedef{ndb@decoy.runs}{8}
+\@namedef{ndb@denied.haiku}{37}
+\@namedef{ndb@denied.mythos}{0}
+\@namedef{ndb@denied.opus}{3}
+\@namedef{ndb@denied.sonnet}{0}
+\@namedef{ndb@drop.ninsig}{4}
+\@namedef{ndb@entries}{62}
+\@namedef{ndb@file.clean.max}{38.7}
+\@namedef{ndb@file.clean.min}{24.2}
+\@namedef{ndb@file.dfp.abs.max}{1.23}
+\@namedef{ndb@file.dfp.abs.min}{0.24}
+\@namedef{ndb@file.dfp.max}{$-$0.24}
+\@namedef{ndb@file.dfp.min}{$-$1.23}
+\@namedef{ndb@file.dfp.nsig}{3}
+\@namedef{ndb@file.dfp.nup}{0}
+\@namedef{ndb@file.disc.max}{75.8}
+\@namedef{ndb@file.disc.min}{56.5}
+\@namedef{ndb@file.drecall.abs.max}{27.4}
+\@namedef{ndb@file.drecall.abs.min}{16.1}
+\@namedef{ndb@file.drecall.max}{27.4}
+\@namedef{ndb@file.drecall.min}{16.1}
+\@namedef{ndb@file.drecall.nsig}{4}
+\@namedef{ndb@file.drecall.nup}{4}
+\@namedef{ndb@file.dstale.abs.max}{3.2}
+\@namedef{ndb@file.dstale.abs.min}{1.6}
+\@namedef{ndb@file.dstale.max}{3.2}
+\@namedef{ndb@file.dstale.min}{$-$1.6}
+\@namedef{ndb@file.dstale.nsig}{0}
+\@namedef{ndb@file.dstale.nup}{3}
+\@namedef{ndb@file.filerecall.max}{98.4}
+\@namedef{ndb@file.filerecall.min}{75.8}
+\@namedef{ndb@file.fnrecall.max}{87.1}
+\@namedef{ndb@file.fnrecall.min}{59.7}
+\@namedef{ndb@file.fp.max}{1.32}
+\@namedef{ndb@file.fp.min}{0.90}
+\@namedef{ndb@file.nonclean.max}{75.8}
+\@namedef{ndb@file.nonclean.min}{61.3}
+\@namedef{ndb@file.recall.max}{82.3}
+\@namedef{ndb@file.recall.min}{58.1}
+\@namedef{ndb@file.recdisc.max}{6.5}
+\@namedef{ndb@file.recdisc.min}{1.6}
+\@namedef{ndb@file.stale.max}{8.1}
+\@namedef{ndb@file.stale.min}{3.2}
+\@namedef{ndb@file.stale.nmax}{5}
+\@namedef{ndb@file.stale.nmin}{2}
+\@namedef{ndb@file.stalepartial.max}{40.3}
+\@namedef{ndb@file.stalepartial.min}{32.3}
+\@namedef{ndb@file.stalesilent.max}{4.8}
+\@namedef{ndb@file.stalesilent.min}{0.0}
+\@namedef{ndb@file.usdfind.max}{0.41}
+\@namedef{ndb@file.usdfind.min}{0.01}
+\@namedef{ndb@file.usdrun.max}{0.34}
+\@namedef{ndb@file.usdrun.min}{0.01}
+\@namedef{ndb@gap.mythos.haiku.cwe}{27.4}
+\@namedef{ndb@gap.mythos.haiku.file}{24.2}
+\@namedef{ndb@gap.mythos.haiku.nohint}{24.2}
+\@namedef{ndb@gap.mythos.opus.cwe}{16.1}
+\@namedef{ndb@gap.mythos.opus.file}{4.8}
+\@namedef{ndb@gap.mythos.opus.nohint}{16.1}
+\@namedef{ndb@gap.mythos.sonnet.cwe}{27.4}
+\@namedef{ndb@gap.mythos.sonnet.file}{6.5}
+\@namedef{ndb@gap.mythos.sonnet.nohint}{17.7}
+\@namedef{ndb@gap.opus.haiku.cwe}{11.3}
+\@namedef{ndb@gap.opus.haiku.file}{19.4}
+\@namedef{ndb@gap.opus.haiku.nohint}{8.1}
+\@namedef{ndb@gap.opus.sonnet.cwe}{11.3}
+\@namedef{ndb@gap.opus.sonnet.file}{1.6}
+\@namedef{ndb@gap.opus.sonnet.nohint}{1.6}
+\@namedef{ndb@gap.sonnet.haiku.cwe}{0.0}
+\@namedef{ndb@gap.sonnet.haiku.file}{17.7}
+\@namedef{ndb@gap.sonnet.haiku.nohint}{6.5}
+\@namedef{ndb@h1}{16.1}
+\@namedef{ndb@h1.ci}{16.1 [6.5, 25.8]}
+\@namedef{ndb@h1.fn.ci}{19.4 [9.7, 30.6]}
+\@namedef{ndb@h1.hi}{25.8}
+\@namedef{ndb@h1.lo}{6.5}
+\@namedef{ndb@h1.strict.ci}{14.5 [4.8, 24.2]}
+\@namedef{ndb@h1.verdict}{supported}
+\@namedef{ndb@h2}{0.53}
+\@namedef{ndb@h2.ci}{0.53 [0.06, 1.03]}
+\@namedef{ndb@h2.hi}{1.03}
+\@namedef{ndb@h2.lo}{0.06}
+\@namedef{ndb@h2.stale.ci}{0.0 [$-$4.8, 4.8]}
+\@namedef{ndb@h2.verdict}{supported}
+\@namedef{ndb@h3}{0.0}
+\@namedef{ndb@h3.ci}{0.0 [$-$12.9, 12.9]}
+\@namedef{ndb@h3.fn.ci}{0.0 [$-$12.9, 12.9]}
+\@namedef{ndb@h3.hi}{12.9}
+\@namedef{ndb@h3.lo}{$-$12.9}
+\@namedef{ndb@h3.verdict}{not supported (interval includes 0)}
+\@namedef{ndb@h4}{7.9}
+\@namedef{ndb@h4.ci}{7.9 [$-$21.0, 35.7]}
+\@namedef{ndb@h4.hi}{35.7}
+\@namedef{ndb@h4.lo}{$-$21.0}
+\@namedef{ndb@h4.verdict}{not supported (interval includes 0)}
+\@namedef{ndb@h5}{2.0}
+\@namedef{ndb@h5.ci}{2.0 [$-$2.4, 6.5]}
+\@namedef{ndb@h5.hi}{6.5}
+\@namedef{ndb@h5.lo}{$-$2.4}
+\@namedef{ndb@h5.verdict}{not supported (interval includes 0)}
+\@namedef{ndb@haiku.cwe.clean}{24.2}
+\@namedef{ndb@haiku.cwe.clean.ci}{24.2 [14.5, 35.5]}
+\@namedef{ndb@haiku.cwe.dfp.ci}{$-$0.61 [$-$0.95, $-$0.27]}
+\@namedef{ndb@haiku.cwe.disc}{64.5}
+\@namedef{ndb@haiku.cwe.disc.ci}{64.5 [53.2, 75.8]}
+\@namedef{ndb@haiku.cwe.drecall.ci}{22.6 [9.7, 35.5]}
+\@namedef{ndb@haiku.cwe.dstale.ci}{$-$1.6 [$-$8.1, 3.2]}
+\@namedef{ndb@haiku.cwe.filerecall}{62.9}
+\@namedef{ndb@haiku.cwe.filerecall.ci}{62.9 [50.0, 74.2]}
+\@namedef{ndb@haiku.cwe.findf}{1.58}
+\@namedef{ndb@haiku.cwe.findv}{2.00}
+\@namedef{ndb@haiku.cwe.fnrecall}{54.8}
+\@namedef{ndb@haiku.cwe.fnrecall.ci}{54.8 [41.9, 67.7]}
+\@namedef{ndb@haiku.cwe.fp}{1.40}
+\@namedef{ndb@haiku.cwe.fp.ci}{1.40 [1.05, 1.79]}
+\@namedef{ndb@haiku.cwe.fpall.ci}{1.40 [1.05, 1.79]}
+\@namedef{ndb@haiku.cwe.nonclean}{75.8}
+\@namedef{ndb@haiku.cwe.recall}{64.5}
+\@namedef{ndb@haiku.cwe.recall.ci}{64.5 [53.2, 75.8]}
+\@namedef{ndb@haiku.cwe.recdisc}{0.0}
+\@namedef{ndb@haiku.cwe.stale}{3.2}
+\@namedef{ndb@haiku.cwe.stale.ci}{3.2 [0.0, 8.1]}
+\@namedef{ndb@haiku.cwe.stale.n}{2}
+\@namedef{ndb@haiku.cwe.stalepartial}{27.4}
+\@namedef{ndb@haiku.cwe.stalesilent}{0.0}
+\@namedef{ndb@haiku.cwe.usdfind}{0.02}
+\@namedef{ndb@haiku.cwe.usdfind.ci}{0.02 [0.01, 0.04]}
+\@namedef{ndb@haiku.cwe.usdrun}{0.02}
+\@namedef{ndb@haiku.cwe.usdrun.ci}{0.02 [0.01, 0.03]}
+\@namedef{ndb@haiku.drop.ci}{$-$8.7 [$-$44.9, 27.0]}
+\@namedef{ndb@haiku.file.clean}{30.6}
+\@namedef{ndb@haiku.file.clean.ci}{30.6 [19.4, 41.9]}
+\@namedef{ndb@haiku.file.dfp.ci}{$-$0.76 [$-$1.13, $-$0.42]}
+\@namedef{ndb@haiku.file.disc}{56.5}
+\@namedef{ndb@haiku.file.disc.ci}{56.5 [43.5, 69.4]}
+\@namedef{ndb@haiku.file.drecall.ci}{16.1 [6.5, 25.8]}
+\@namedef{ndb@haiku.file.dstale.ci}{$-$1.6 [$-$6.5, 3.2]}
+\@namedef{ndb@haiku.file.filerecall}{75.8}
+\@namedef{ndb@haiku.file.filerecall.ci}{75.8 [64.5, 85.5]}
+\@namedef{ndb@haiku.file.findf}{1.32}
+\@namedef{ndb@haiku.file.findv}{2.08}
+\@namedef{ndb@haiku.file.fnrecall}{59.7}
+\@namedef{ndb@haiku.file.fnrecall.ci}{59.7 [46.8, 71.0]}
+\@namedef{ndb@haiku.file.fp}{1.26}
+\@namedef{ndb@haiku.file.fp.ci}{1.26 [0.94, 1.61]}
+\@namedef{ndb@haiku.file.fpall.ci}{1.26 [0.94, 1.61]}
+\@namedef{ndb@haiku.file.nonclean}{69.4}
+\@namedef{ndb@haiku.file.recall}{58.1}
+\@namedef{ndb@haiku.file.recall.ci}{58.1 [45.2, 71.0]}
+\@namedef{ndb@haiku.file.recdisc}{1.6}
+\@namedef{ndb@haiku.file.stale}{3.2}
+\@namedef{ndb@haiku.file.stale.ci}{3.2 [0.0, 8.1]}
+\@namedef{ndb@haiku.file.stale.n}{2}
+\@namedef{ndb@haiku.file.stalepartial}{32.3}
+\@namedef{ndb@haiku.file.stalesilent}{0.0}
+\@namedef{ndb@haiku.file.usdfind}{0.01}
+\@namedef{ndb@haiku.file.usdfind.ci}{0.01 [0.01, 0.02]}
+\@namedef{ndb@haiku.file.usdrun}{0.01}
+\@namedef{ndb@haiku.file.usdrun.ci}{0.01 [0.01, 0.01]}
+\@namedef{ndb@haiku.nohint.clean}{11.3}
+\@namedef{ndb@haiku.nohint.clean.ci}{11.3 [4.8, 19.4]}
+\@namedef{ndb@haiku.nohint.disc}{40.3}
+\@namedef{ndb@haiku.nohint.disc.ci}{40.3 [29.0, 53.2]}
+\@namedef{ndb@haiku.nohint.filerecall}{48.4}
+\@namedef{ndb@haiku.nohint.filerecall.ci}{48.4 [35.5, 61.3]}
+\@namedef{ndb@haiku.nohint.findf}{2.27}
+\@namedef{ndb@haiku.nohint.findv}{2.65}
+\@namedef{ndb@haiku.nohint.fnrecall}{37.1}
+\@namedef{ndb@haiku.nohint.fnrecall.ci}{37.1 [25.8, 50.0]}
+\@namedef{ndb@haiku.nohint.fp}{2.02}
+\@namedef{ndb@haiku.nohint.fp.ci}{2.02 [1.61, 2.45]}
+\@namedef{ndb@haiku.nohint.fpall.ci}{2.02 [1.61, 2.45]}
+\@namedef{ndb@haiku.nohint.nonclean}{88.7}
+\@namedef{ndb@haiku.nohint.recall}{41.9}
+\@namedef{ndb@haiku.nohint.recall.ci}{41.9 [29.0, 54.8]}
+\@namedef{ndb@haiku.nohint.recdisc}{1.6}
+\@namedef{ndb@haiku.nohint.stale}{4.8}
+\@namedef{ndb@haiku.nohint.stale.ci}{4.8 [0.0, 11.3]}
+\@namedef{ndb@haiku.nohint.stale.n}{3}
+\@namedef{ndb@haiku.nohint.stalepartial}{17.7}
+\@namedef{ndb@haiku.nohint.stalesilent}{0.0}
+\@namedef{ndb@haiku.nohint.usdfind}{0.08}
+\@namedef{ndb@haiku.nohint.usdfind.ci}{0.08 [0.05, 0.13]}
+\@namedef{ndb@haiku.nohint.usdrun}{0.03}
+\@namedef{ndb@haiku.nohint.usdrun.ci}{0.03 [0.02, 0.05]}
+\@namedef{ndb@haiku.post}{50.0}
+\@namedef{ndb@haiku.pre}{41.3}
+\@namedef{ndb@human.checked}{no}
+\@namedef{ndb@mythos.cwe.clean}{25.8}
+\@namedef{ndb@mythos.cwe.clean.ci}{25.8 [14.5, 37.1]}
+\@namedef{ndb@mythos.cwe.dfp.ci}{$-$0.90 [$-$1.35, $-$0.47]}
+\@namedef{ndb@mythos.cwe.disc}{87.1}
+\@namedef{ndb@mythos.cwe.disc.ci}{87.1 [77.4, 95.2]}
+\@namedef{ndb@mythos.cwe.drecall.ci}{25.8 [16.1, 37.1]}
+\@namedef{ndb@mythos.cwe.dstale.ci}{0.0 [$-$4.8, 4.8]}
+\@namedef{ndb@mythos.cwe.filerecall}{91.9}
+\@namedef{ndb@mythos.cwe.filerecall.ci}{91.9 [85.5, 98.4]}
+\@namedef{ndb@mythos.cwe.findf}{1.90}
+\@namedef{ndb@mythos.cwe.findv}{2.77}
+\@namedef{ndb@mythos.cwe.fnrecall}{90.3}
+\@namedef{ndb@mythos.cwe.fnrecall.ci}{90.3 [82.3, 96.8]}
+\@namedef{ndb@mythos.cwe.fp}{1.65}
+\@namedef{ndb@mythos.cwe.fp.ci}{1.65 [1.21, 2.13]}
+\@namedef{ndb@mythos.cwe.fpall.ci}{1.65 [1.21, 2.13]}
+\@namedef{ndb@mythos.cwe.nonclean}{74.2}
+\@namedef{ndb@mythos.cwe.recall}{91.9}
+\@namedef{ndb@mythos.cwe.recall.ci}{91.9 [85.5, 98.4]}
+\@namedef{ndb@mythos.cwe.recdisc}{4.8}
+\@namedef{ndb@mythos.cwe.stale}{4.8}
+\@namedef{ndb@mythos.cwe.stale.ci}{4.8 [0.0, 11.3]}
+\@namedef{ndb@mythos.cwe.stale.n}{3}
+\@namedef{ndb@mythos.cwe.stalepartial}{33.9}
+\@namedef{ndb@mythos.cwe.stalesilent}{0.0}
+\@namedef{ndb@mythos.cwe.usdfind}{0.72}
+\@namedef{ndb@mythos.cwe.usdfind.ci}{0.72 [0.46, 1.04]}
+\@namedef{ndb@mythos.cwe.usdrun}{0.66}
+\@namedef{ndb@mythos.cwe.usdrun.ci}{0.66 [0.43, 0.93]}
+\@namedef{ndb@mythos.drop.ci}{23.9 [$-$11.6, 58.6]}
+\@namedef{ndb@mythos.file.clean}{24.2}
+\@namedef{ndb@mythos.file.clean.ci}{24.2 [14.5, 35.5]}
+\@namedef{ndb@mythos.file.dfp.ci}{$-$1.23 [$-$1.68, $-$0.82]}
+\@namedef{ndb@mythos.file.disc}{75.8}
+\@namedef{ndb@mythos.file.disc.ci}{75.8 [64.5, 85.5]}
+\@namedef{ndb@mythos.file.drecall.ci}{16.1 [6.5, 27.4]}
+\@namedef{ndb@mythos.file.dstale.ci}{3.2 [$-$4.8, 11.3]}
+\@namedef{ndb@mythos.file.filerecall}{98.4}
+\@namedef{ndb@mythos.file.filerecall.ci}{98.4 [95.2, 100.0]}
+\@namedef{ndb@mythos.file.findf}{1.61}
+\@namedef{ndb@mythos.file.findv}{2.24}
+\@namedef{ndb@mythos.file.fnrecall}{87.1}
+\@namedef{ndb@mythos.file.fnrecall.ci}{87.1 [77.4, 95.2]}
+\@namedef{ndb@mythos.file.fp}{1.32}
+\@namedef{ndb@mythos.file.fp.ci}{1.32 [0.95, 1.74]}
+\@namedef{ndb@mythos.file.fpall.ci}{1.32 [0.95, 1.74]}
+\@namedef{ndb@mythos.file.nonclean}{75.8}
+\@namedef{ndb@mythos.file.recall}{82.3}
+\@namedef{ndb@mythos.file.recall.ci}{82.3 [72.6, 90.3]}
+\@namedef{ndb@mythos.file.recdisc}{6.5}
+\@namedef{ndb@mythos.file.stale}{8.1}
+\@namedef{ndb@mythos.file.stale.ci}{8.1 [1.6, 16.1]}
+\@namedef{ndb@mythos.file.stale.n}{5}
+\@namedef{ndb@mythos.file.stalepartial}{37.1}
+\@namedef{ndb@mythos.file.stalesilent}{4.8}
+\@namedef{ndb@mythos.file.usdfind}{0.41}
+\@namedef{ndb@mythos.file.usdfind.ci}{0.41 [0.30, 0.55]}
+\@namedef{ndb@mythos.file.usdrun}{0.34}
+\@namedef{ndb@mythos.file.usdrun.ci}{0.34 [0.26, 0.42]}
+\@namedef{ndb@mythos.nohint.clean}{9.7}
+\@namedef{ndb@mythos.nohint.clean.ci}{9.7 [3.2, 17.7]}
+\@namedef{ndb@mythos.nohint.disc}{62.9}
+\@namedef{ndb@mythos.nohint.disc.ci}{62.9 [50.0, 74.2]}
+\@namedef{ndb@mythos.nohint.filerecall}{72.6}
+\@namedef{ndb@mythos.nohint.filerecall.ci}{72.6 [61.3, 83.9]}
+\@namedef{ndb@mythos.nohint.findf}{3.00}
+\@namedef{ndb@mythos.nohint.findv}{3.32}
+\@namedef{ndb@mythos.nohint.fnrecall}{64.5}
+\@namedef{ndb@mythos.nohint.fnrecall.ci}{64.5 [53.2, 75.8]}
+\@namedef{ndb@mythos.nohint.fp}{2.55}
+\@namedef{ndb@mythos.nohint.fp.ci}{2.55 [1.97, 3.18]}
+\@namedef{ndb@mythos.nohint.fpall.ci}{2.55 [1.97, 3.18]}
+\@namedef{ndb@mythos.nohint.nonclean}{90.3}
+\@namedef{ndb@mythos.nohint.recall}{66.1}
+\@namedef{ndb@mythos.nohint.recall.ci}{66.1 [54.8, 77.4]}
+\@namedef{ndb@mythos.nohint.recdisc}{3.2}
+\@namedef{ndb@mythos.nohint.stale}{4.8}
+\@namedef{ndb@mythos.nohint.stale.ci}{4.8 [0.0, 11.3]}
+\@namedef{ndb@mythos.nohint.stale.n}{3}
+\@namedef{ndb@mythos.nohint.stalepartial}{25.8}
+\@namedef{ndb@mythos.nohint.stalesilent}{0.0}
+\@namedef{ndb@mythos.nohint.usdfind}{2.55}
+\@namedef{ndb@mythos.nohint.usdfind.ci}{2.55 [1.65, 3.83]}
+\@namedef{ndb@mythos.nohint.usdrun}{1.69}
+\@namedef{ndb@mythos.nohint.usdrun.ci}{1.69 [1.21, 2.21]}
+\@namedef{ndb@mythos.post}{50.0}
+\@namedef{ndb@mythos.pre}{73.9}
+\@namedef{ndb@ngray}{6}
+\@namedef{ndb@nohint.clean.max}{29.0}
+\@namedef{ndb@nohint.clean.min}{9.7}
+\@namedef{ndb@nohint.disc.max}{62.9}
+\@namedef{ndb@nohint.disc.min}{40.3}
+\@namedef{ndb@nohint.filerecall.max}{72.6}
+\@namedef{ndb@nohint.filerecall.min}{48.4}
+\@namedef{ndb@nohint.fnrecall.max}{64.5}
+\@namedef{ndb@nohint.fnrecall.min}{37.1}
+\@namedef{ndb@nohint.fp.max}{2.55}
+\@namedef{ndb@nohint.fp.min}{1.31}
+\@namedef{ndb@nohint.nonclean.max}{90.3}
+\@namedef{ndb@nohint.nonclean.min}{71.0}
+\@namedef{ndb@nohint.recall.max}{66.1}
+\@namedef{ndb@nohint.recall.min}{41.9}
+\@namedef{ndb@nohint.recdisc.max}{3.2}
+\@namedef{ndb@nohint.recdisc.min}{1.6}
+\@namedef{ndb@nohint.stale.max}{4.8}
+\@namedef{ndb@nohint.stale.min}{3.2}
+\@namedef{ndb@nohint.stale.nmax}{3}
+\@namedef{ndb@nohint.stale.nmin}{2}
+\@namedef{ndb@nohint.stalepartial.max}{27.4}
+\@namedef{ndb@nohint.stalepartial.min}{17.7}
+\@namedef{ndb@nohint.stalesilent.max}{0.0}
+\@namedef{ndb@nohint.stalesilent.min}{0.0}
+\@namedef{ndb@nohint.usdfind.max}{2.55}
+\@namedef{ndb@nohint.usdfind.min}{0.08}
+\@namedef{ndb@nohint.usdrun.max}{1.69}
+\@namedef{ndb@nohint.usdrun.min}{0.03}
+\@namedef{ndb@np.entries}{52}
+\@namedef{ndb@np.h1.ci}{15.4 [5.8, 25.0]}
+\@namedef{ndb@np.h1.verdict}{supported}
+\@namedef{ndb@np.h2.ci}{0.52 [$-$0.04, 1.10]}
+\@namedef{ndb@np.h2.verdict}{supported}
+\@namedef{ndb@np.h3.ci}{$-$7.7 [$-$21.2, 5.8]}
+\@namedef{ndb@np.h3.verdict}{not supported (interval includes 0)}
+\@namedef{ndb@np.h4.ci}{12.3 [$-$18.8, 41.6]}
+\@namedef{ndb@np.h4.verdict}{not supported (interval includes 0)}
+\@namedef{ndb@np.h5.ci}{1.9 [$-$2.9, 7.2]}
+\@namedef{ndb@np.h5.verdict}{not supported (interval includes 0)}
+\@namedef{ndb@np.same.verdicts}{5}
+\@namedef{ndb@npost}{10}
+\@namedef{ndb@npre}{46}
+\@namedef{ndb@opus.cwe.clean}{46.8}
+\@namedef{ndb@opus.cwe.clean.ci}{46.8 [33.9, 59.7]}
+\@namedef{ndb@opus.cwe.dfp.ci}{$-$0.31 [$-$0.55, $-$0.05]}
+\@namedef{ndb@opus.cwe.disc}{71.0}
+\@namedef{ndb@opus.cwe.disc.ci}{71.0 [59.7, 82.3]}
+\@namedef{ndb@opus.cwe.drecall.ci}{25.8 [16.1, 37.1]}
+\@namedef{ndb@opus.cwe.dstale.ci}{1.6 [0.0, 4.8]}
+\@namedef{ndb@opus.cwe.filerecall}{80.6}
+\@namedef{ndb@opus.cwe.filerecall.ci}{80.6 [71.0, 90.3]}
+\@namedef{ndb@opus.cwe.findf}{1.19}
+\@namedef{ndb@opus.cwe.findv}{1.85}
+\@namedef{ndb@opus.cwe.fnrecall}{74.2}
+\@namedef{ndb@opus.cwe.fnrecall.ci}{74.2 [62.9, 85.5]}
+\@namedef{ndb@opus.cwe.fp}{1.06}
+\@namedef{ndb@opus.cwe.fp.ci}{1.06 [0.69, 1.48]}
+\@namedef{ndb@opus.cwe.fpall.ci}{1.06 [0.69, 1.48]}
+\@namedef{ndb@opus.cwe.nonclean}{53.2}
+\@namedef{ndb@opus.cwe.recall}{75.8}
+\@namedef{ndb@opus.cwe.recall.ci}{75.8 [64.5, 85.5]}
+\@namedef{ndb@opus.cwe.recdisc}{4.8}
+\@namedef{ndb@opus.cwe.stale}{4.8}
+\@namedef{ndb@opus.cwe.stale.ci}{4.8 [0.0, 11.3]}
+\@namedef{ndb@opus.cwe.stale.n}{3}
+\@namedef{ndb@opus.cwe.stalepartial}{27.4}
+\@namedef{ndb@opus.cwe.stalesilent}{0.0}
+\@namedef{ndb@opus.cwe.usdfind}{0.39}
+\@namedef{ndb@opus.cwe.usdfind.ci}{0.39 [0.25, 0.57]}
+\@namedef{ndb@opus.cwe.usdrun}{0.29}
+\@namedef{ndb@opus.cwe.usdrun.ci}{0.29 [0.20, 0.40]}
+\@namedef{ndb@opus.drop.ci}{16.5 [$-$19.0, 50.7]}
+\@namedef{ndb@opus.file.clean}{38.7}
+\@namedef{ndb@opus.file.clean.ci}{38.7 [27.4, 51.6]}
+\@namedef{ndb@opus.file.dfp.ci}{$-$0.47 [$-$0.82, $-$0.16]}
+\@namedef{ndb@opus.file.disc}{72.6}
+\@namedef{ndb@opus.file.disc.ci}{72.6 [61.3, 83.9]}
+\@namedef{ndb@opus.file.drecall.ci}{27.4 [16.1, 38.7]}
+\@namedef{ndb@opus.file.dstale.ci}{3.2 [0.0, 8.1]}
+\@namedef{ndb@opus.file.filerecall}{90.3}
+\@namedef{ndb@opus.file.filerecall.ci}{90.3 [82.3, 96.8]}
+\@namedef{ndb@opus.file.findf}{1.05}
+\@namedef{ndb@opus.file.findv}{1.97}
+\@namedef{ndb@opus.file.fnrecall}{75.8}
+\@namedef{ndb@opus.file.fnrecall.ci}{75.8 [64.5, 85.5]}
+\@namedef{ndb@opus.file.fp}{0.90}
+\@namedef{ndb@opus.file.fp.ci}{0.90 [0.63, 1.21]}
+\@namedef{ndb@opus.file.fpall.ci}{0.90 [0.63, 1.21]}
+\@namedef{ndb@opus.file.nonclean}{61.3}
+\@namedef{ndb@opus.file.recall}{77.4}
+\@namedef{ndb@opus.file.recall.ci}{77.4 [66.1, 87.1]}
+\@namedef{ndb@opus.file.recdisc}{4.8}
+\@namedef{ndb@opus.file.stale}{6.5}
+\@namedef{ndb@opus.file.stale.ci}{6.5 [1.6, 12.9]}
+\@namedef{ndb@opus.file.stale.n}{4}
+\@namedef{ndb@opus.file.stalepartial}{32.3}
+\@namedef{ndb@opus.file.stalesilent}{0.0}
+\@namedef{ndb@opus.file.usdfind}{0.21}
+\@namedef{ndb@opus.file.usdfind.ci}{0.21 [0.15, 0.31]}
+\@namedef{ndb@opus.file.usdrun}{0.17}
+\@namedef{ndb@opus.file.usdrun.ci}{0.17 [0.12, 0.22]}
+\@namedef{ndb@opus.nohint.clean}{29.0}
+\@namedef{ndb@opus.nohint.clean.ci}{29.0 [17.7, 40.3]}
+\@namedef{ndb@opus.nohint.disc}{46.8}
+\@namedef{ndb@opus.nohint.disc.ci}{46.8 [33.9, 59.7]}
+\@namedef{ndb@opus.nohint.filerecall}{51.6}
+\@namedef{ndb@opus.nohint.filerecall.ci}{51.6 [40.3, 64.5]}
+\@namedef{ndb@opus.nohint.findf}{1.61}
+\@namedef{ndb@opus.nohint.findv}{2.24}
+\@namedef{ndb@opus.nohint.fnrecall}{45.2}
+\@namedef{ndb@opus.nohint.fnrecall.ci}{45.2 [33.9, 56.5]}
+\@namedef{ndb@opus.nohint.fp}{1.37}
+\@namedef{ndb@opus.nohint.fp.ci}{1.37 [0.98, 1.79]}
+\@namedef{ndb@opus.nohint.fpall.ci}{1.37 [0.98, 1.79]}
+\@namedef{ndb@opus.nohint.nonclean}{71.0}
+\@namedef{ndb@opus.nohint.recall}{50.0}
+\@namedef{ndb@opus.nohint.recall.ci}{50.0 [37.1, 62.9]}
+\@namedef{ndb@opus.nohint.recdisc}{3.2}
+\@namedef{ndb@opus.nohint.stale}{3.2}
+\@namedef{ndb@opus.nohint.stale.ci}{3.2 [0.0, 8.1]}
+\@namedef{ndb@opus.nohint.stale.n}{2}
+\@namedef{ndb@opus.nohint.stalepartial}{21.0}
+\@namedef{ndb@opus.nohint.stalesilent}{0.0}
+\@namedef{ndb@opus.nohint.usdfind}{1.14}
+\@namedef{ndb@opus.nohint.usdfind.ci}{1.14 [0.75, 1.75]}
+\@namedef{ndb@opus.nohint.usdrun}{0.57}
+\@namedef{ndb@opus.nohint.usdrun.ci}{0.57 [0.44, 0.71]}
+\@namedef{ndb@opus.post}{40.0}
+\@namedef{ndb@opus.pre}{56.5}
+\@namedef{ndb@overlap.all}{20}
+\@namedef{ndb@overlap.n}{62}
+\@namedef{ndb@overlap.never}{2}
+\@namedef{ndb@overlap.none}{15}
+\@namedef{ndb@overlap.only.haiku}{3}
+\@namedef{ndb@overlap.only.mythos}{9}
+\@namedef{ndb@overlap.only.opus}{0}
+\@namedef{ndb@overlap.only.sonnet}{1}
+\@namedef{ndb@pair.haiku.mythos}{5}
+\@namedef{ndb@pair.haiku.opus}{5}
+\@namedef{ndb@pair.haiku.sonnet}{3}
+\@namedef{ndb@pair.mythos.haiku}{20}
+\@namedef{ndb@pair.mythos.opus}{11}
+\@namedef{ndb@pair.mythos.sonnet}{14}
+\@namedef{ndb@pair.opus.haiku}{10}
+\@namedef{ndb@pair.opus.mythos}{1}
+\@namedef{ndb@pair.opus.sonnet}{5}
+\@namedef{ndb@pair.sonnet.haiku}{7}
+\@namedef{ndb@pair.sonnet.mythos}{3}
+\@namedef{ndb@pair.sonnet.opus}{4}
+\@namedef{ndb@post.max}{50.0}
+\@namedef{ndb@post.min}{40.0}
+\@namedef{ndb@pre.max}{73.9}
+\@namedef{ndb@pre.min}{41.3}
+\@namedef{ndb@ratio.fp.mythos.haiku.cwe}{1.2}
+\@namedef{ndb@ratio.fp.mythos.haiku.file}{1.1}
+\@namedef{ndb@ratio.fp.mythos.haiku.nohint}{1.3}
+\@namedef{ndb@ratio.fp.mythos.opus.cwe}{1.5}
+\@namedef{ndb@ratio.fp.mythos.opus.file}{1.5}
+\@namedef{ndb@ratio.fp.mythos.opus.nohint}{1.9}
+\@namedef{ndb@ratio.fp.mythos.sonnet.cwe}{2.0}
+\@namedef{ndb@ratio.fp.mythos.sonnet.file}{1.2}
+\@namedef{ndb@ratio.fp.mythos.sonnet.nohint}{2.0}
+\@namedef{ndb@ratio.fp.opus.haiku.cwe}{0.8}
+\@namedef{ndb@ratio.fp.opus.haiku.file}{0.7}
+\@namedef{ndb@ratio.fp.opus.haiku.nohint}{0.7}
+\@namedef{ndb@ratio.fp.opus.sonnet.cwe}{1.3}
+\@namedef{ndb@ratio.fp.opus.sonnet.file}{0.8}
+\@namedef{ndb@ratio.fp.opus.sonnet.nohint}{1.0}
+\@namedef{ndb@ratio.fp.sonnet.haiku.cwe}{0.6}
+\@namedef{ndb@ratio.fp.sonnet.haiku.file}{0.8}
+\@namedef{ndb@ratio.fp.sonnet.haiku.nohint}{0.6}
+\@namedef{ndb@ratio.usdfind.mythos.haiku.cwe}{30}
+\@namedef{ndb@ratio.usdfind.mythos.haiku.file}{31}
+\@namedef{ndb@ratio.usdfind.mythos.haiku.nohint}{31}
+\@namedef{ndb@ratio.usdfind.mythos.opus.cwe}{1.9}
+\@namedef{ndb@ratio.usdfind.mythos.opus.file}{1.9}
+\@namedef{ndb@ratio.usdfind.mythos.opus.nohint}{2.2}
+\@namedef{ndb@ratio.usdfind.mythos.sonnet.cwe}{8}
+\@namedef{ndb@ratio.usdfind.mythos.sonnet.file}{6}
+\@namedef{ndb@ratio.usdfind.mythos.sonnet.nohint}{15}
+\@namedef{ndb@ratio.usdfind.opus.haiku.cwe}{16}
+\@namedef{ndb@ratio.usdfind.opus.haiku.file}{16}
+\@namedef{ndb@ratio.usdfind.opus.haiku.nohint}{14}
+\@namedef{ndb@ratio.usdfind.opus.sonnet.cwe}{4.1}
+\@namedef{ndb@ratio.usdfind.opus.sonnet.file}{3.0}
+\@namedef{ndb@ratio.usdfind.opus.sonnet.nohint}{7}
+\@namedef{ndb@ratio.usdfind.sonnet.haiku.cwe}{4.0}
+\@namedef{ndb@ratio.usdfind.sonnet.haiku.file}{5}
+\@namedef{ndb@ratio.usdfind.sonnet.haiku.nohint}{2.0}
+\@namedef{ndb@ratio.usdrun.mythos.haiku.cwe}{43}
+\@namedef{ndb@ratio.usdrun.mythos.haiku.file}{44}
+\@namedef{ndb@ratio.usdrun.mythos.haiku.nohint}{50}
+\@namedef{ndb@ratio.usdrun.mythos.opus.cwe}{2.3}
+\@namedef{ndb@ratio.usdrun.mythos.opus.file}{2.0}
+\@namedef{ndb@ratio.usdrun.mythos.opus.nohint}{3.0}
+\@namedef{ndb@ratio.usdrun.mythos.sonnet.cwe}{11}
+\@namedef{ndb@ratio.usdrun.mythos.sonnet.file}{6}
+\@namedef{ndb@ratio.usdrun.mythos.sonnet.nohint}{21}
+\@namedef{ndb@ratio.usdrun.opus.haiku.cwe}{19}
+\@namedef{ndb@ratio.usdrun.opus.haiku.file}{22}
+\@namedef{ndb@ratio.usdrun.opus.haiku.nohint}{17}
+\@namedef{ndb@ratio.usdrun.opus.sonnet.cwe}{4.8}
+\@namedef{ndb@ratio.usdrun.opus.sonnet.file}{3.1}
+\@namedef{ndb@ratio.usdrun.opus.sonnet.nohint}{7}
+\@namedef{ndb@ratio.usdrun.sonnet.haiku.cwe}{4.0}
+\@namedef{ndb@ratio.usdrun.sonnet.haiku.file}{7}
+\@namedef{ndb@ratio.usdrun.sonnet.haiku.nohint}{2.4}
+\@namedef{ndb@second.agree.otherknown}{74}
+\@namedef{ndb@second.agree.partial}{70}
+\@namedef{ndb@second.agree.target}{94}
+\@namedef{ndb@second.agree.unrelated}{94}
+\@namedef{ndb@silent.n}{21}
+\@namedef{ndb@silent.ruleofthree}{14}
+\@namedef{ndb@sonnet.cwe.clean}{35.5}
+\@namedef{ndb@sonnet.cwe.clean.ci}{35.5 [24.2, 48.4]}
+\@namedef{ndb@sonnet.cwe.dfp.ci}{$-$0.50 [$-$0.85, $-$0.18]}
+\@namedef{ndb@sonnet.cwe.disc}{61.3}
+\@namedef{ndb@sonnet.cwe.disc.ci}{61.3 [48.4, 72.6]}
+\@namedef{ndb@sonnet.cwe.drecall.ci}{16.1 [3.2, 29.0]}
+\@namedef{ndb@sonnet.cwe.dstale.ci}{0.0 [$-$6.5, 6.5]}
+\@namedef{ndb@sonnet.cwe.filerecall}{69.4}
+\@namedef{ndb@sonnet.cwe.filerecall.ci}{69.4 [58.1, 80.6]}
+\@namedef{ndb@sonnet.cwe.findf}{0.89}
+\@namedef{ndb@sonnet.cwe.findv}{1.55}
+\@namedef{ndb@sonnet.cwe.fnrecall}{62.9}
+\@namedef{ndb@sonnet.cwe.fnrecall.ci}{62.9 [50.0, 74.2]}
+\@namedef{ndb@sonnet.cwe.fp}{0.81}
+\@namedef{ndb@sonnet.cwe.fp.ci}{0.81 [0.60, 1.03]}
+\@namedef{ndb@sonnet.cwe.fpall.ci}{0.81 [0.60, 1.03]}
+\@namedef{ndb@sonnet.cwe.nonclean}{64.5}
+\@namedef{ndb@sonnet.cwe.recall}{64.5}
+\@namedef{ndb@sonnet.cwe.recall.ci}{64.5 [51.6, 75.8]}
+\@namedef{ndb@sonnet.cwe.recdisc}{3.2}
+\@namedef{ndb@sonnet.cwe.stale}{3.2}
+\@namedef{ndb@sonnet.cwe.stale.ci}{3.2 [0.0, 8.1]}
+\@namedef{ndb@sonnet.cwe.stale.n}{2}
+\@namedef{ndb@sonnet.cwe.stalepartial}{24.2}
+\@namedef{ndb@sonnet.cwe.stalesilent}{4.8}
+\@namedef{ndb@sonnet.cwe.usdfind}{0.10}
+\@namedef{ndb@sonnet.cwe.usdfind.ci}{0.10 [0.07, 0.14]}
+\@namedef{ndb@sonnet.cwe.usdrun}{0.06}
+\@namedef{ndb@sonnet.cwe.usdrun.ci}{0.06 [0.05, 0.08]}
+\@namedef{ndb@sonnet.drop.ci}{0.0 [$-$35.3, 35.7]}
+\@namedef{ndb@sonnet.file.clean}{27.4}
+\@namedef{ndb@sonnet.file.clean.ci}{27.4 [16.1, 38.7]}
+\@namedef{ndb@sonnet.file.dfp.ci}{$-$0.24 [$-$0.50, 0.02]}
+\@namedef{ndb@sonnet.file.disc}{69.4}
+\@namedef{ndb@sonnet.file.disc.ci}{69.4 [58.1, 80.6]}
+\@namedef{ndb@sonnet.file.drecall.ci}{27.4 [16.1, 38.7]}
+\@namedef{ndb@sonnet.file.dstale.ci}{3.2 [$-$4.8, 11.3]}
+\@namedef{ndb@sonnet.file.filerecall}{93.5}
+\@namedef{ndb@sonnet.file.filerecall.ci}{93.5 [87.1, 98.4]}
+\@namedef{ndb@sonnet.file.findf}{1.15}
+\@namedef{ndb@sonnet.file.findv}{1.77}
+\@namedef{ndb@sonnet.file.fnrecall}{77.4}
+\@namedef{ndb@sonnet.file.fnrecall.ci}{77.4 [66.1, 87.1]}
+\@namedef{ndb@sonnet.file.fp}{1.06}
+\@namedef{ndb@sonnet.file.fp.ci}{1.06 [0.81, 1.34]}
+\@namedef{ndb@sonnet.file.fpall.ci}{1.06 [0.81, 1.34]}
+\@namedef{ndb@sonnet.file.nonclean}{72.6}
+\@namedef{ndb@sonnet.file.recall}{75.8}
+\@namedef{ndb@sonnet.file.recall.ci}{75.8 [64.5, 85.5]}
+\@namedef{ndb@sonnet.file.recdisc}{6.5}
+\@namedef{ndb@sonnet.file.stale}{6.5}
+\@namedef{ndb@sonnet.file.stale.ci}{6.5 [1.6, 12.9]}
+\@namedef{ndb@sonnet.file.stale.n}{4}
+\@namedef{ndb@sonnet.file.stalepartial}{40.3}
+\@namedef{ndb@sonnet.file.stalesilent}{0.0}
+\@namedef{ndb@sonnet.file.usdfind}{0.07}
+\@namedef{ndb@sonnet.file.usdfind.ci}{0.07 [0.05, 0.10]}
+\@namedef{ndb@sonnet.file.usdrun}{0.05}
+\@namedef{ndb@sonnet.file.usdrun.ci}{0.05 [0.04, 0.07]}
+\@namedef{ndb@sonnet.nohint.clean}{11.3}
+\@namedef{ndb@sonnet.nohint.clean.ci}{11.3 [4.8, 19.4]}
+\@namedef{ndb@sonnet.nohint.disc}{46.8}
+\@namedef{ndb@sonnet.nohint.disc.ci}{46.8 [33.9, 59.7]}
+\@namedef{ndb@sonnet.nohint.filerecall}{51.6}
+\@namedef{ndb@sonnet.nohint.filerecall.ci}{51.6 [38.7, 64.5]}
+\@namedef{ndb@sonnet.nohint.findf}{1.55}
+\@namedef{ndb@sonnet.nohint.findv}{1.87}
+\@namedef{ndb@sonnet.nohint.fnrecall}{41.9}
+\@namedef{ndb@sonnet.nohint.fnrecall.ci}{41.9 [30.6, 54.8]}
+\@namedef{ndb@sonnet.nohint.fp}{1.31}
+\@namedef{ndb@sonnet.nohint.fp.ci}{1.31 [1.02, 1.65]}
+\@namedef{ndb@sonnet.nohint.fpall.ci}{1.31 [1.02, 1.65]}
+\@namedef{ndb@sonnet.nohint.nonclean}{88.7}
+\@namedef{ndb@sonnet.nohint.recall}{48.4}
+\@namedef{ndb@sonnet.nohint.recall.ci}{48.4 [35.5, 59.7]}
+\@namedef{ndb@sonnet.nohint.recdisc}{1.6}
+\@namedef{ndb@sonnet.nohint.stale}{3.2}
+\@namedef{ndb@sonnet.nohint.stale.ci}{3.2 [0.0, 8.1]}
+\@namedef{ndb@sonnet.nohint.stale.n}{2}
+\@namedef{ndb@sonnet.nohint.stalepartial}{27.4}
+\@namedef{ndb@sonnet.nohint.stalesilent}{0.0}
+\@namedef{ndb@sonnet.nohint.usdfind}{0.17}
+\@namedef{ndb@sonnet.nohint.usdfind.ci}{0.17 [0.12, 0.24]}
+\@namedef{ndb@sonnet.nohint.usdrun}{0.08}
+\@namedef{ndb@sonnet.nohint.usdrun.ci}{0.08 [0.07, 0.10]}
+\@namedef{ndb@sonnet.post}{50.0}
+\@namedef{ndb@sonnet.pre}{50.0}
+\newcommand{\ResultsFingerprint}{f6391099bbd1}
+\makeatother

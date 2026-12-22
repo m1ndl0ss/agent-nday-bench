@@ -1,0 +1,31 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+/build/
+/dist/
+# snapshot cache and scratch (never commit third-party source trees)
+.cache/
+# scratch for dataset construction: OSV dumps, git cache, raw advisory text
+data/build/
+# Model outputs. Findings on patched trees and decoys can describe real,
+# unpatched vulnerabilities in real projects. They stay local until they have
+# been reviewed and, where warranted, reported to the maintainers. Aggregates
+# in analysis/ contain no finding text and are safe to commit.
+results/
+# local-only overrides
+config.local.yaml
+.env
+
+# paper: built files (the sources and paper/generated/ are tracked)
+paper/main.pdf
+paper/*.zip
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.toc

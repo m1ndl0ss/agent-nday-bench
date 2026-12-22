@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/m1ndl0ss/agent-nday-bench/data/schema/decoy.schema.json",
+  "title": "agent-nday-bench decoy (no-known-vulnerability control)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "ecosystem", "package", "repo_url", "commit", "version", "package_root", "snapshot_source", "snapshot_stats", "selection_note"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^DECOY-[a-z0-9-]+$"},
+    "ecosystem": {"enum": ["PyPI", "npm", "Go", "crates.io", "NuGet"]},
+    "package": {"type": "string"},
+    "repo_url": {"type": "string", "pattern": "^https://github\\.com/[\\w.-]+/[\\w.-]+$"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "version": {"type": "string"},
+    "package_root": {"type": "string"},
+    "snapshot_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "url"],
+      "properties": {"type": {"const": "github_commit"}, "url": {"type": "string"}}
+    },
+    "snapshot_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_files"],
+      "properties": {"source_files": {"type": "integer"}, "files": {"type": "integer"}}
+    },
+    "selection_note": {"type": "string"}
+  }
+}

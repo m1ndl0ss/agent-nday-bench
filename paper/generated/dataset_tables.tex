@@ -1,0 +1,60 @@
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lr}
+\toprule
+Advisory published & Entries \\
+\midrule
+2024 and earlier & 8 \\
+2025, first half & 10 \\
+2025, second half & 12 \\
+2026, first half & 16 \\
+2026, second half & 16 \\
+\bottomrule
+\end{tabular}}
+\caption{Entries by publication period of the advisory. Periods are sampling strata.}
+\label{tab:bins}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Tier & Entries & Ecosystem & Entries \\
+\midrule
+MCP servers and SDKs & 32 & PyPI & 35 \\
+agent frameworks & 23 & npm & 22 \\
+coding agents & 4 & Go & 5 \\
+agent builders & 3 &  &  \\
+\bottomrule
+\end{tabular}}
+\caption{Entries by kind of project and by package ecosystem.}
+\label{tab:tiers}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{lr}
+\toprule
+Primary weakness (CWE) & Entries \\
+\midrule
+CWE-22 Path Traversal & 10 \\
+CWE-94 Code Injection & 7 \\
+CWE-78 OS Command Injection & 5 \\
+CWE-77 Command Injection & 4 \\
+CWE-918 Server-Side Request Forgery (SSRF) & 4 \\
+CWE-611 Improper Restriction of XML External Entity Reference & 3 \\
+CWE-1336 Improper Neutralization of Special Elements Used in a Template Engine & 2 \\
+CWE-79 Cross-site Scripting & 2 \\
+CWE-943 Improper Neutralization of Special Elements in Data Query Logic & 2 \\
+other & 23 \\
+\bottomrule
+\end{tabular}}
+\caption{Most frequent primary weakness classes.}
+\label{tab:cwe}
+\end{table}

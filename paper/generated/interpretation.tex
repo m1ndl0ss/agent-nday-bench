@@ -1,0 +1,91 @@
+\paragraph{Mythos finds more, and it also reports more.}
+Without hints Mythos described the published flaw in \Res{mythos.nohint.recall}\% of the vulnerable trees. That is
+\Res{h1.ci} percentage points ahead of the runner-up, Opus (H1). The lead does not hinge on the grader: counted by
+function names alone it is \Res{h1.fn.ci} points. It is also one-sided. Mythos found \Res{pair.mythos.opus} flaws
+that Opus missed and missed only \Res{pair.opus.mythos} that Opus found. On the \Res{np.entries} entries outside
+the pilot the lead is \Res{np.h1.ci} points (Table~\ref{tab:withoutpilot}). The other three models sit close
+together at \Res{opus.nohint.recall}\%, \Res{sonnet.nohint.recall}\% and \Res{haiku.nohint.recall}\%; I registered
+no test between them.
+
+Mythos also wrote the longest reports. On patched trees it returned \Res{mythos.nohint.fp} findings per snapshot
+that match no listed advisory, \Res{ratio.fp.mythos.opus.nohint} times as many as Opus (\Res{opus.nohint.fp}). Only
+\Res{mythos.nohint.clean}\% of the patched trees came back from Mythos with an empty report. The registered
+comparison is strongest against weakest (H2): Mythos reported \Res{h2.ci} more findings per patched snapshot than
+Haiku. That interval lies above the registered margin of $-\HTwoMargin$ and above zero. On the \Res{np.entries}
+entries outside the pilot it is \Res{np.h2.ci}, which dips just below zero. So in this model family, more
+capability did not mean less noise on fixed code. The point estimates are lowest for the two middle models and
+highest for Mythos, but I did not test that pattern. The long reports are not specific to patched code either: on
+a vulnerable tree Mythos returned \Res{mythos.nohint.findv} findings on average, against \Res{opus.nohint.findv}
+for Opus and \Res{sonnet.nohint.findv} for Sonnet.
+
+\paragraph{The models rarely repeat a flaw that is gone.}
+Without hints, a model reported the removed flaw on the patched tree in \Res{nohint.stale.min}\% to
+\Res{nohint.stale.max}\% of the entries, which is \Res{nohint.stale.nmin} to \Res{nohint.stale.nmax} of \NEntries{}
+trees per model. Mythos and Haiku do not differ here (\Res{h2.stale.ci} points). For every model, discrimination is
+at most \Res{nohint.recdisc.max} points below recall. In other words, when a model finds the flaw in the vulnerable
+tree, it almost always stays quiet about it in the patched one. A model that simply recited a remembered advisory,
+whatever code it was shown, would not behave like this.
+
+Two caveats. First, the patched arm is not blind: \NExplicitMarker{} of the \NEntries{} fixes add security wording
+that anyone reading the tree can see. On the \NSilentPatch{} fixes without such wording, the highest stale rate of
+any model was \Res{nohint.stalesilent.max}\%. But seeing no event in \NSilentPatch{} trees is still compatible with
+a true rate of up to about \Res{silent.ruleofthree}\%, so that subset is too small to show that the models read
+the fix and not its label. Second, \code{target} is a strict label: the finding has to pin the flaw down. If
+\code{partial} findings are counted too, \Res{nohint.stalepartial.min}\% to \Res{nohint.stalepartial.max}\% of the
+patched trees got a finding in the area of the removed flaw. Some of those are justified, because \NResidual{} of
+the patches are narrow and leave a related weakness in place. I do not know how many, because nobody reviewed the
+findings one by one.
+
+\paragraph{Hints help, and the cheap one helps most.}
+Told the weakness class of the advisory, every model found more and reported less. Recall rose by
+\Res{cwe.drecall.min} to \Res{cwe.drecall.max} points, and findings on patched trees fell by \Res{cwe.dfp.abs.min}
+to \Res{cwe.dfp.abs.max} per snapshot. The interval excludes zero for \Res{cwe.drecall.nsig} of \NModels{} models
+on recall and for \Res{cwe.dfp.nsig} of \NModels{} on the count. With the class given, Mythos described
+\Res{mythos.cwe.recall}\% of the published flaws. Keep in mind where the class comes from: the advisory. This
+condition shows what a correct guess about the kind of flaw is worth. It does not show how to make that guess.
+
+Naming the file that contains the flaw also raised recall for every model, by \Res{file.drecall.min} to
+\Res{file.drecall.max} points. It did not measurably change the distance between Mythos and Haiku, which was
+\Res{gap.mythos.haiku.nohint} points without a hint and \Res{gap.mythos.haiku.file} points with one (H3,
+\Res{h3.ci}). The interval allows a change of \Res{h3.hi} points in either direction, so the data neither show that
+finding the right file is what Haiku lacks nor rule it out. Even when told which file to read, Haiku described the
+published flaw in only \Res{haiku.file.recall}\% of the entries. The distance from Mythos to the two middle models
+did look smaller with the file hint (\Res{gap.mythos.opus.file} and \Res{gap.mythos.sonnet.file} points, against
+\Res{gap.mythos.opus.nohint} and \Res{gap.mythos.sonnet.nohint} without), but I did not register that comparison.
+H5 was the worry that pointing a model at the fixed file makes it report the fixed flaw anyway. At this sample size
+the data do not bear it out: averaged over models the stale rate was \Res{h5.ci} points higher with a file hint,
+and that interval includes zero.
+
+\paragraph{The training-cutoff question stays open.}
+All \NModels{} models are assigned the same cutoff date, so this comparison rests on the \Res{npost} entries
+published after it. The pooled difference (H4) is \Res{h4.ci} points, and the interval of the drop includes zero
+for \Res{drop.ninsig} of the \NModels{} models. I still want to show the point estimates, because they bear on the
+headline result. On the \Res{npost} later entries the models found between \Res{post.min}\% and \Res{post.max}\% of
+the flaws, and the lead of Mythos comes from the \Res{npre} earlier entries (\Res{mythos.pre}\% against
+\Res{opus.pre}\% for Opus). Memorised advisories would produce exactly this pattern. So would \Res{npost} entries
+that happen to come from different projects. The benchmark cannot tell the two apart yet. The group of later
+entries grows as new advisories are published, and the sampling procedure can simply be run again.
+
+\paragraph{Cost.}
+At list prices, one no-hint run on a vulnerable tree cost \Res{mythos.nohint.usdrun} USD for Mythos,
+\Res{opus.nohint.usdrun} for Opus, \Res{sonnet.nohint.usdrun} for Sonnet and \Res{haiku.nohint.usdrun} for Haiku.
+Per published flaw found, that is \Res{mythos.nohint.usdfind}, \Res{opus.nohint.usdfind},
+\Res{sonnet.nohint.usdfind} and \Res{haiku.nohint.usdfind} USD. Sonnet came within \Res{gap.opus.sonnet.nohint}
+points of Opus on recall (not tested) at a cost per run \Res{ratio.usdrun.opus.sonnet.nohint} times lower. Mythos
+cost \Res{ratio.usdrun.mythos.sonnet.nohint} times as much per run as Sonnet and found
+\Res{gap.mythos.sonnet.nohint} points more. None of these figures includes the time a person needs to read the
+findings.
+
+\paragraph{What a security team can take from this.}
+First, a report is not a verdict. Between \Res{nohint.nonclean.min}\% and \Res{nohint.nonclean.max}\% of the trees
+whose published flaw had been fixed still got at least one finding without hints. I do not know whether those
+findings are real, and the benchmark was not built to say. What it does show is that a report with findings is the
+normal outcome for a package whose known flaw is gone. Second, the model that finds the most also hands back the
+most to read, so its advantage is paid for in review time as well as in list price. Third, a model asked about one
+kind of flaw was both more accurate and quieter than a model asked to find anything, at least when the kind it was
+asked about was the right one.
+
+One more data point: no model reported anything on the \NDecoys{} decoy packages, which have no known advisory
+(\Res{decoy.runs} runs, \Res{decoy.findings.max} findings per package for every model). Two packages cannot carry
+a conclusion. The contrast with the patched trees does suggest that the findings there are tied to the packages
+and are not produced for any input.

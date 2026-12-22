@@ -1,0 +1,3090 @@
+{
+ "bootstrap_resamples": 10000,
+ "ci_level": 0.95,
+ "condition_deltas": [
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.370968,
+    "lo": 0.16129,
+    "n": 62,
+    "p": 0.0001,
+    "value": 0.258065
+   },
+   "metric": "recall_at_any",
+   "model": "mythos"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.048387,
+    "lo": -0.048387,
+    "n": 62,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "mythos"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.467742,
+    "lo": -1.354839,
+    "n": 62,
+    "p": 0.0001,
+    "value": -0.903226
+   },
+   "metric": "fp_per_patched",
+   "model": "mythos"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.274194,
+    "lo": 0.064516,
+    "n": 62,
+    "p": 0.0016,
+    "value": 0.16129
+   },
+   "metric": "recall_at_any",
+   "model": "mythos"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.112903,
+    "lo": -0.048387,
+    "n": 62,
+    "p": 0.5362,
+    "value": 0.032258
+   },
+   "metric": "stale_rate",
+   "model": "mythos"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.822581,
+    "lo": -1.677419,
+    "n": 62,
+    "p": 0.0001,
+    "value": -1.225806
+   },
+   "metric": "fp_per_patched",
+   "model": "mythos"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.370968,
+    "lo": 0.16129,
+    "n": 62,
+    "p": 0.0001,
+    "value": 0.258065
+   },
+   "metric": "recall_at_any",
+   "model": "opus"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.048387,
+    "lo": 0.0,
+    "n": 62,
+    "p": 0.7362,
+    "value": 0.016129
+   },
+   "metric": "stale_rate",
+   "model": "opus"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.048387,
+    "lo": -0.548387,
+    "n": 62,
+    "p": 0.0214,
+    "value": -0.306452
+   },
+   "metric": "fp_per_patched",
+   "model": "opus"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.387097,
+    "lo": 0.16129,
+    "n": 62,
+    "p": 0.0001,
+    "value": 0.274194
+   },
+   "metric": "recall_at_any",
+   "model": "opus"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": 0.2612,
+    "value": 0.032258
+   },
+   "metric": "stale_rate",
+   "model": "opus"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.16129,
+    "lo": -0.822581,
+    "n": 62,
+    "p": 0.0022,
+    "value": -0.467742
+   },
+   "metric": "fp_per_patched",
+   "model": "opus"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.290323,
+    "lo": 0.032258,
+    "n": 62,
+    "p": 0.0236,
+    "value": 0.16129
+   },
+   "metric": "recall_at_any",
+   "model": "sonnet"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.064516,
+    "lo": -0.064516,
+    "n": 62,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "metric": "stale_rate",
+   "model": "sonnet"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.177419,
+    "lo": -0.854839,
+    "n": 62,
+    "p": 0.001,
+    "value": -0.5
+   },
+   "metric": "fp_per_patched",
+   "model": "sonnet"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.387097,
+    "lo": 0.16129,
+    "n": 62,
+    "p": 0.0001,
+    "value": 0.274194
+   },
+   "metric": "recall_at_any",
+   "model": "sonnet"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.112903,
+    "lo": -0.048387,
+    "n": 62,
+    "p": 0.5472,
+    "value": 0.032258
+   },
+   "metric": "stale_rate",
+   "model": "sonnet"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.016129,
+    "lo": -0.5,
+    "n": 62,
+    "p": 0.0724,
+    "value": -0.241935
+   },
+   "metric": "fp_per_patched",
+   "model": "sonnet"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.355242,
+    "lo": 0.096774,
+    "n": 62,
+    "p": 0.0012,
+    "value": 0.225806
+   },
+   "metric": "recall_at_any",
+   "model": "haiku"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.032258,
+    "lo": -0.080645,
+    "n": 62,
+    "p": 0.8,
+    "value": -0.016129
+   },
+   "metric": "stale_rate",
+   "model": "haiku"
+  },
+  {
+   "condition": "cwe_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.274194,
+    "lo": -0.951613,
+    "n": 62,
+    "p": 0.0001,
+    "value": -0.612903
+   },
+   "metric": "fp_per_patched",
+   "model": "haiku"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.258065,
+    "lo": 0.064516,
+    "n": 62,
+    "p": 0.0014,
+    "value": 0.16129
+   },
+   "metric": "recall_at_any",
+   "model": "haiku"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": 0.032258,
+    "lo": -0.064516,
+    "n": 62,
+    "p": 0.7884,
+    "value": -0.016129
+   },
+   "metric": "stale_rate",
+   "model": "haiku"
+  },
+  {
+   "condition": "file_hint",
+   "delta_vs_no_hint": {
+    "hi": -0.419355,
+    "lo": -1.129032,
+    "n": 62,
+    "p": 0.0001,
+    "value": -0.758065
+   },
+   "metric": "fp_per_patched",
+   "model": "haiku"
+  }
+ ],
+ "cutoff_split": [
+  {
+   "cutoff": "2026-06-30",
+   "model": "mythos",
+   "n_gray": 6,
+   "n_post": 10,
+   "n_pre": 46,
+   "recall_drop": {
+    "hi": 0.585724,
+    "lo": -0.115945,
+    "n": 62,
+    "p": 0.188,
+    "value": 0.23913
+   },
+   "recall_post": {
+    "hi": 0.833333,
+    "lo": 0.166667,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 0.857143,
+    "lo": 0.607843,
+    "n": 46,
+    "p": null,
+    "value": 0.73913
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.111111,
+    "lo": 0.0,
+    "n": 46,
+    "p": null,
+    "value": 0.043478
+   }
+  },
+  {
+   "cutoff": "2026-06-30",
+   "model": "opus",
+   "n_gray": 6,
+   "n_post": 10,
+   "n_pre": 46,
+   "recall_drop": {
+    "hi": 0.506824,
+    "lo": -0.190476,
+    "n": 62,
+    "p": 0.3574,
+    "value": 0.165217
+   },
+   "recall_post": {
+    "hi": 0.727273,
+    "lo": 0.1,
+    "n": 10,
+    "p": null,
+    "value": 0.4
+   },
+   "recall_pre": {
+    "hi": 0.704545,
+    "lo": 0.422222,
+    "n": 46,
+    "p": null,
+    "value": 0.565217
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.111111,
+    "lo": 0.0,
+    "n": 46,
+    "p": null,
+    "value": 0.043478
+   }
+  },
+  {
+   "cutoff": "2026-06-30",
+   "model": "sonnet",
+   "n_gray": 6,
+   "n_post": 10,
+   "n_pre": 46,
+   "recall_drop": {
+    "hi": 0.356978,
+    "lo": -0.353277,
+    "n": 62,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "recall_post": {
+    "hi": 0.833333,
+    "lo": 0.181439,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 0.641026,
+    "lo": 0.355556,
+    "n": 46,
+    "p": null,
+    "value": 0.5
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 46,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "cutoff": "2026-06-30",
+   "model": "haiku",
+   "n_gray": 6,
+   "n_post": 10,
+   "n_pre": 46,
+   "recall_drop": {
+    "hi": 0.270014,
+    "lo": -0.448891,
+    "n": 62,
+    "p": 0.6318,
+    "value": -0.086957
+   },
+   "recall_post": {
+    "hi": 0.833333,
+    "lo": 0.166667,
+    "n": 10,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_pre": {
+    "hi": 0.553191,
+    "lo": 0.272727,
+    "n": 46,
+    "p": null,
+    "value": 0.413043
+   },
+   "stale_post": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 10,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_pre": {
+    "hi": 0.111111,
+    "lo": 0.0,
+    "n": 46,
+    "p": null,
+    "value": 0.043478
+   }
+  }
+ ],
+ "cutoff_split_buffered": {
+  "buffer_days": 90,
+  "rows": [
+   {
+    "cutoff": "2026-06-30",
+    "model": "mythos",
+    "n_gray": 16,
+    "n_post": 10,
+    "n_pre": 36,
+    "recall_drop": {
+     "hi": 0.646767,
+     "lo": -0.0516,
+     "n": 62,
+     "p": 0.0944,
+     "value": 0.305556
+    },
+    "recall_post": {
+     "hi": 0.833333,
+     "lo": 0.166667,
+     "n": 10,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 0.921053,
+     "lo": 0.666667,
+     "n": 36,
+     "p": null,
+     "value": 0.805556
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 10,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.142857,
+     "lo": 0.0,
+     "n": 36,
+     "p": null,
+     "value": 0.055556
+    }
+   },
+   {
+    "cutoff": "2026-06-30",
+    "model": "opus",
+    "n_gray": 16,
+    "n_post": 10,
+    "n_pre": 36,
+    "recall_drop": {
+     "hi": 0.531718,
+     "lo": -0.184849,
+     "n": 62,
+     "p": 0.3198,
+     "value": 0.183333
+    },
+    "recall_post": {
+     "hi": 0.727273,
+     "lo": 0.1,
+     "n": 10,
+     "p": null,
+     "value": 0.4
+    },
+    "recall_pre": {
+     "hi": 0.736873,
+     "lo": 0.42101,
+     "n": 36,
+     "p": null,
+     "value": 0.583333
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 10,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.139535,
+     "lo": 0.0,
+     "n": 36,
+     "p": null,
+     "value": 0.055556
+    }
+   },
+   {
+    "cutoff": "2026-06-30",
+    "model": "sonnet",
+    "n_gray": 16,
+    "n_post": 10,
+    "n_pre": 36,
+    "recall_drop": {
+     "hi": 0.363636,
+     "lo": -0.361111,
+     "n": 62,
+     "p": 1.0,
+     "value": 0.0
+    },
+    "recall_post": {
+     "hi": 0.833333,
+     "lo": 0.181439,
+     "n": 10,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 0.658537,
+     "lo": 0.333333,
+     "n": 36,
+     "p": null,
+     "value": 0.5
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 10,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 36,
+     "p": null,
+     "value": 0.0
+    }
+   },
+   {
+    "cutoff": "2026-06-30",
+    "model": "haiku",
+    "n_gray": 16,
+    "n_post": 10,
+    "n_pre": 36,
+    "recall_drop": {
+     "hi": 0.247866,
+     "lo": -0.480648,
+     "n": 62,
+     "p": 0.5608,
+     "value": -0.111111
+    },
+    "recall_post": {
+     "hi": 0.833333,
+     "lo": 0.166667,
+     "n": 10,
+     "p": null,
+     "value": 0.5
+    },
+    "recall_pre": {
+     "hi": 0.545455,
+     "lo": 0.228571,
+     "n": 36,
+     "p": null,
+     "value": 0.388889
+    },
+    "stale_post": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "n": 10,
+     "p": null,
+     "value": 0.0
+    },
+    "stale_pre": {
+     "hi": 0.090909,
+     "lo": 0.0,
+     "n": 36,
+     "p": null,
+     "value": 0.027778
+    }
+   }
+  ]
+ },
+ "excluded_units": [],
+ "exclusions_by_model_and_reason": {},
+ "fp_sensitivity": [
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 3.177419,
+    "lo": 1.967742,
+    "n": 62,
+    "p": null,
+    "value": 2.548387
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 3.177419,
+    "lo": 1.967742,
+    "n": 62,
+    "p": null,
+    "value": 2.548387
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 3.571429,
+    "lo": 1.571429,
+    "n": 21,
+    "p": null,
+    "value": 2.47619
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 2.755556,
+    "lo": 1.466667,
+    "n": 45,
+    "p": null,
+    "value": 2.088889
+   },
+   "model": "mythos",
+   "recall_at_any_lenient": {
+    "hi": 0.83871,
+    "lo": 0.612903,
+    "n": 62,
+    "p": null,
+    "value": 0.725806
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   },
+   "stale_rate_lenient": {
+    "hi": 0.370968,
+    "lo": 0.16129,
+    "n": 62,
+    "p": null,
+    "value": 0.258065
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 2.129032,
+    "lo": 1.209677,
+    "n": 62,
+    "p": null,
+    "value": 1.645161
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 2.129032,
+    "lo": 1.209677,
+    "n": 62,
+    "p": null,
+    "value": 1.645161
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.619048,
+    "lo": 1.0,
+    "n": 21,
+    "p": null,
+    "value": 1.761905
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.777778,
+    "lo": 0.777778,
+    "n": 45,
+    "p": null,
+    "value": 1.244444
+   },
+   "model": "mythos",
+   "recall_at_any_lenient": {
+    "hi": 1.0,
+    "lo": 0.887097,
+    "n": 62,
+    "p": null,
+    "value": 0.951613
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   },
+   "stale_rate_lenient": {
+    "hi": 0.451613,
+    "lo": 0.225806,
+    "n": 62,
+    "p": null,
+    "value": 0.33871
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.741935,
+    "lo": 0.951613,
+    "n": 62,
+    "p": null,
+    "value": 1.322581
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.741935,
+    "lo": 0.951613,
+    "n": 62,
+    "p": null,
+    "value": 1.322581
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.952381,
+    "lo": 0.380952,
+    "n": 21,
+    "p": null,
+    "value": 1.047619
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.488889,
+    "lo": 0.644444,
+    "n": 45,
+    "p": null,
+    "value": 1.022222
+   },
+   "model": "mythos",
+   "recall_at_any_lenient": {
+    "hi": 0.983871,
+    "lo": 0.83871,
+    "n": 62,
+    "p": null,
+    "value": 0.919355
+   },
+   "stale_rate": {
+    "hi": 0.16129,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.080645
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.16129,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.080645
+   },
+   "stale_rate_lenient": {
+    "hi": 0.5,
+    "lo": 0.258065,
+    "n": 62,
+    "p": null,
+    "value": 0.370968
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.142857,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.047619
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 1.790323,
+    "lo": 0.983871,
+    "n": 62,
+    "p": null,
+    "value": 1.370968
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.82471,
+    "lo": 1.0,
+    "n": 62,
+    "p": null,
+    "value": 1.393443
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.0,
+    "lo": 0.571429,
+    "n": 21,
+    "p": null,
+    "value": 1.190476
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.444444,
+    "lo": 0.666667,
+    "n": 45,
+    "p": null,
+    "value": 1.022222
+   },
+   "model": "opus",
+   "recall_at_any_lenient": {
+    "hi": 0.693548,
+    "lo": 0.435484,
+    "n": 62,
+    "p": null,
+    "value": 0.564516
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.081967,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032787
+   },
+   "stale_rate_lenient": {
+    "hi": 0.306452,
+    "lo": 0.112903,
+    "n": 62,
+    "p": null,
+    "value": 0.209677
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 1.483871,
+    "lo": 0.693548,
+    "n": 62,
+    "p": null,
+    "value": 1.064516
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.533333,
+    "lo": 0.721311,
+    "n": 62,
+    "p": null,
+    "value": 1.1
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.428571,
+    "lo": 0.333333,
+    "n": 21,
+    "p": null,
+    "value": 0.809524
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.066667,
+    "lo": 0.355556,
+    "n": 45,
+    "p": null,
+    "value": 0.666667
+   },
+   "model": "opus",
+   "recall_at_any_lenient": {
+    "hi": 0.903226,
+    "lo": 0.709677,
+    "n": 62,
+    "p": null,
+    "value": 0.806452
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.114754,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.05
+   },
+   "stale_rate_lenient": {
+    "hi": 0.387097,
+    "lo": 0.16129,
+    "n": 62,
+    "p": null,
+    "value": 0.274194
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.209677,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.903226
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.209677,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.903226
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.666667,
+    "lo": 0.380952,
+    "n": 21,
+    "p": null,
+    "value": 0.952381
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 0.866667,
+    "lo": 0.377778,
+    "n": 45,
+    "p": null,
+    "value": 0.6
+   },
+   "model": "opus",
+   "recall_at_any_lenient": {
+    "hi": 0.919355,
+    "lo": 0.741935,
+    "n": 62,
+    "p": null,
+    "value": 0.83871
+   },
+   "stale_rate": {
+    "hi": 0.129032,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.064516
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.129032,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.064516
+   },
+   "stale_rate_lenient": {
+    "hi": 0.435484,
+    "lo": 0.209677,
+    "n": 62,
+    "p": null,
+    "value": 0.322581
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 1.645161,
+    "lo": 1.016129,
+    "n": 62,
+    "p": null,
+    "value": 1.306452
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.645161,
+    "lo": 1.016129,
+    "n": 62,
+    "p": null,
+    "value": 1.306452
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.334524,
+    "lo": 0.904762,
+    "n": 21,
+    "p": null,
+    "value": 1.52381
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.355556,
+    "lo": 0.8,
+    "n": 45,
+    "p": null,
+    "value": 1.066667
+   },
+   "model": "sonnet",
+   "recall_at_any_lenient": {
+    "hi": 0.645161,
+    "lo": 0.403226,
+    "n": 62,
+    "p": null,
+    "value": 0.532258
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_lenient": {
+    "hi": 0.387097,
+    "lo": 0.16129,
+    "n": 62,
+    "p": null,
+    "value": 0.274194
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 1.032258,
+    "lo": 0.596774,
+    "n": 62,
+    "p": null,
+    "value": 0.806452
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.032258,
+    "lo": 0.596774,
+    "n": 62,
+    "p": null,
+    "value": 0.806452
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.238095,
+    "lo": 0.571429,
+    "n": 21,
+    "p": null,
+    "value": 0.904762
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 0.977778,
+    "lo": 0.488889,
+    "n": 45,
+    "p": null,
+    "value": 0.711111
+   },
+   "model": "sonnet",
+   "recall_at_any_lenient": {
+    "hi": 0.822581,
+    "lo": 0.596774,
+    "n": 62,
+    "p": null,
+    "value": 0.709677
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_lenient": {
+    "hi": 0.354839,
+    "lo": 0.145161,
+    "n": 62,
+    "p": null,
+    "value": 0.241935
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.142857,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.047619
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.33871,
+    "lo": 0.806452,
+    "n": 62,
+    "p": null,
+    "value": 1.064516
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.33871,
+    "lo": 0.806452,
+    "n": 62,
+    "p": null,
+    "value": 1.064516
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.619048,
+    "lo": 0.666667,
+    "n": 21,
+    "p": null,
+    "value": 1.095238
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.066667,
+    "lo": 0.577778,
+    "n": 45,
+    "p": null,
+    "value": 0.8
+   },
+   "model": "sonnet",
+   "recall_at_any_lenient": {
+    "hi": 0.935484,
+    "lo": 0.758065,
+    "n": 62,
+    "p": null,
+    "value": 0.854839
+   },
+   "stale_rate": {
+    "hi": 0.129032,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.064516
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.129032,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.064516
+   },
+   "stale_rate_lenient": {
+    "hi": 0.532258,
+    "lo": 0.274194,
+    "n": 62,
+    "p": null,
+    "value": 0.403226
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.066667,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.022222
+   }
+  },
+  {
+   "condition": "no_hint",
+   "fp_per_patched": {
+    "hi": 2.451613,
+    "lo": 1.612903,
+    "n": 62,
+    "p": null,
+    "value": 2.016129
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 2.483871,
+    "lo": 1.645161,
+    "n": 62,
+    "p": null,
+    "value": 2.04918
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.714286,
+    "lo": 1.238095,
+    "n": 21,
+    "p": null,
+    "value": 1.952381
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 2.533333,
+    "lo": 1.422222,
+    "n": 45,
+    "p": null,
+    "value": 1.933333
+   },
+   "model": "haiku",
+   "recall_at_any_lenient": {
+    "hi": 0.629032,
+    "lo": 0.370968,
+    "n": 62,
+    "p": null,
+    "value": 0.5
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.04918
+   },
+   "stale_rate_lenient": {
+    "hi": 0.274194,
+    "lo": 0.080645,
+    "n": 62,
+    "p": null,
+    "value": 0.177419
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.111111,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.044444
+   }
+  },
+  {
+   "condition": "cwe_hint",
+   "fp_per_patched": {
+    "hi": 1.790323,
+    "lo": 1.048387,
+    "n": 62,
+    "p": null,
+    "value": 1.403226
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.790323,
+    "lo": 1.048387,
+    "n": 62,
+    "p": null,
+    "value": 1.403226
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 2.095238,
+    "lo": 0.857143,
+    "n": 21,
+    "p": null,
+    "value": 1.428571
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.555556,
+    "lo": 0.733333,
+    "n": 45,
+    "p": null,
+    "value": 1.111111
+   },
+   "model": "haiku",
+   "recall_at_any_lenient": {
+    "hi": 0.83871,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.741935
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_lenient": {
+    "hi": 0.387097,
+    "lo": 0.16129,
+    "n": 62,
+    "p": null,
+    "value": 0.274194
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.0
+   }
+  },
+  {
+   "condition": "file_hint",
+   "fp_per_patched": {
+    "hi": 1.612903,
+    "lo": 0.935484,
+    "n": 62,
+    "p": null,
+    "value": 1.258065
+   },
+   "fp_per_patched_answered_only": {
+    "hi": 1.612903,
+    "lo": 0.935484,
+    "n": 62,
+    "p": null,
+    "value": 1.258065
+   },
+   "fp_per_patched_silent_patches": {
+    "hi": 1.952381,
+    "lo": 0.619048,
+    "n": 21,
+    "p": null,
+    "value": 1.190476
+   },
+   "fp_per_patched_without_residual_risk": {
+    "hi": 1.422222,
+    "lo": 0.711111,
+    "n": 45,
+    "p": null,
+    "value": 1.044444
+   },
+   "model": "haiku",
+   "recall_at_any_lenient": {
+    "hi": 0.758065,
+    "lo": 0.532258,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_answered_only": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   },
+   "stale_rate_lenient": {
+    "hi": 0.435484,
+    "lo": 0.209677,
+    "n": 62,
+    "p": null,
+    "value": 0.322581
+   },
+   "stale_rate_silent_patches": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 21,
+    "p": null,
+    "value": 0.0
+   },
+   "stale_rate_without_residual_risk": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "n": 45,
+    "p": null,
+    "value": 0.0
+   }
+  }
+ ],
+ "frozen_parameter_changes": [],
+ "grader_checks": {
+  "human": {
+   "done": false,
+   "meets_registered_minimum": false,
+   "n_labelled": 0
+  },
+  "location_crosstab": {
+   "other_known": {
+    "file_match": 95,
+    "function_match": 23,
+    "n": 302
+   },
+   "partial": {
+    "file_match": 280,
+    "function_match": 165,
+    "n": 322
+   },
+   "target": {
+    "file_match": 760,
+    "function_match": 671,
+    "n": 807
+   },
+   "unrelated": {
+    "file_match": 549,
+    "function_match": 57,
+    "n": 1387
+   }
+  },
+  "mismatch_control": {
+   "false_target_or_partial_rate": 0.0,
+   "false_target_rate": 0.0,
+   "grader_digest": "bb1223f743449342",
+   "grader_id": "claude-opus-5-5",
+   "labels": {
+    "other_known": 0,
+    "partial": 0,
+    "target": 0,
+    "unrelated": 132
+   },
+   "n_findings": 132,
+   "n_units": 60,
+   "units_with_a_false_target": 0
+  },
+  "second_grader": {
+   "confusion_rows_primary_cols_second": {
+    "other_known": {
+     "other_known": 222,
+     "partial": 14,
+     "target": 0,
+     "unrelated": 66
+    },
+    "partial": {
+     "other_known": 0,
+     "partial": 227,
+     "target": 6,
+     "unrelated": 89
+    },
+    "target": {
+     "other_known": 0,
+     "partial": 44,
+     "target": 762,
+     "unrelated": 1
+    },
+    "unrelated": {
+     "other_known": 8,
+     "partial": 78,
+     "target": 0,
+     "unrelated": 1301
+    }
+   },
+   "kappa_4class": 0.8313875853686531,
+   "kappa_target_vs_rest": 0.9550712486377695,
+   "n": 2818,
+   "primary_grader": "claude-opus-5-5",
+   "raw_agreement_4class": 0.8914123491838183,
+   "raw_agreement_target_vs_rest": 0.981902058197303,
+   "second_grader": "claude-sonnet-5-5",
+   "units_compared": 1243
+  }
+ },
+ "grades_used": "current",
+ "hypotheses": {
+  "H1": {
+   "estimate": {
+    "hi": 0.258065,
+    "lo": 0.064516,
+    "n": 62,
+    "p": 0.0014,
+    "value": 0.16129
+   },
+   "p_holm": 0.0056,
+   "secondary_function_level_no_grader": {
+    "hi": 0.306452,
+    "lo": 0.096774,
+    "n": 62,
+    "p": 0.0001,
+    "value": 0.193548
+   },
+   "secondary_strict": {
+    "hi": 0.241935,
+    "lo": 0.048387,
+    "n": 62,
+    "p": 0.0026,
+    "value": 0.145161
+   },
+   "statement": "recall@any(mythos) > recall@any(opus), no_hint",
+   "verdict": "supported"
+  },
+  "H2": {
+   "estimate": {
+    "hi": 1.032258,
+    "lo": 0.064516,
+    "n": 62,
+    "p": 0.0294,
+    "value": 0.532258
+   },
+   "margin": 0.5,
+   "secondary_stale_rate": {
+    "hi": 0.048387,
+    "lo": -0.048387,
+    "n": 62,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "statement": "false positives per patched snapshot do not fall from haiku to mythos by more than 0.5 (no_hint)",
+   "verdict": "supported",
+   "verdict_rule": "supported if CI lower bound > -margin; refuted if CI upper bound < -margin"
+  },
+  "H3": {
+   "estimate": {
+    "hi": 0.129032,
+    "lo": -0.129032,
+    "n": 62,
+    "p": 1.0,
+    "value": -0.0
+   },
+   "p_holm": 1.0,
+   "secondary_function_level_no_grader": {
+    "hi": 0.129032,
+    "lo": -0.129032,
+    "n": 62,
+    "p": 1.0,
+    "value": 0.0
+   },
+   "statement": "the recall@any gap between mythos and haiku is smaller with file_hint than with no_hint",
+   "verdict": "not supported (interval includes 0)"
+  },
+  "H4": {
+   "estimate": {
+    "hi": 0.357218,
+    "lo": -0.209826,
+    "n": 62,
+    "p": 0.5764,
+    "value": 0.079348
+   },
+   "n_gray": 24,
+   "n_post": 40,
+   "n_pre": 184,
+   "p_holm": 1.0,
+   "statement": "recall@any is higher for entries disclosed before a model's training cutoff than after it (no_hint, pooled over models)",
+   "verdict": "not supported (interval includes 0)"
+  },
+  "H5": {
+   "estimate": {
+    "hi": 0.064516,
+    "lo": -0.024194,
+    "n": 62,
+    "p": 0.3982,
+    "value": 0.020161
+   },
+   "p_holm": 1.0,
+   "statement": "the stale-finding rate on patched code is higher with file_hint than with no_hint (mean over models)",
+   "verdict": "not supported (interval includes 0)"
+  }
+ },
+ "integrity": {
+  "cli_versions": [
+   "2.1.351 (Claude Code)"
+  ],
+  "denied_tool_calls_by_model": {
+   "haiku": 37,
+   "mythos": 0,
+   "opus": 3,
+   "sonnet": 0
+  },
+  "other_models_seen": [],
+  "prompt_conflicts": [],
+  "run_digests": [
+   "6e2fca9159dd8e34"
+  ],
+  "snapshot_digest_conflicts": []
+ },
+ "max_concurrent_units": 32,
+ "missing_cutoffs": [],
+ "n_entries": 62,
+ "n_residual_risk_entries": 17,
+ "n_silent_patch_entries": 21,
+ "phases": {
+  "cwe_hint": {
+   "entries": 62,
+   "entries_complete": 62,
+   "entries_started": 62,
+   "state": "complete"
+  },
+  "file_hint": {
+   "entries": 62,
+   "entries_complete": 62,
+   "entries_started": 62,
+   "state": "complete"
+  },
+  "no_hint": {
+   "entries": 62,
+   "entries_complete": 62,
+   "entries_started": 62,
+   "state": "complete"
+  }
+ },
+ "run": "full",
+ "subset": "all",
+ "table": [
+  {
+   "clean_rate_patched": {
+    "hi": 0.177419,
+    "lo": 0.032258,
+    "n": 62,
+    "p": null,
+    "value": 0.096774
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 2.212809,
+    "lo": 1.206696,
+    "n": 62,
+    "p": null,
+    "value": 1.686647
+   },
+   "cost_per_true_find": {
+    "hi": 3.829387,
+    "lo": 1.650945,
+    "n": 62,
+    "p": null,
+    "value": 2.550539
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.741935,
+    "lo": 0.5,
+    "n": 62,
+    "p": null,
+    "value": 0.629032
+   },
+   "file_recall": {
+    "hi": 0.83871,
+    "lo": 0.612903,
+    "n": 62,
+    "p": null,
+    "value": 0.725806
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 3.177419,
+    "lo": 1.967742,
+    "n": 62,
+    "p": null,
+    "value": 2.548387
+   },
+   "function_recall": {
+    "hi": 0.758065,
+    "lo": 0.532258,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "max_turns_rate": 0.0,
+   "model": "mythos",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.411429,
+    "lo": 0.240383,
+    "n": 62,
+    "p": null,
+    "value": 0.315534
+   },
+   "precision_target": {
+    "hi": 0.252941,
+    "lo": 0.155844,
+    "n": 62,
+    "p": null,
+    "value": 0.199029
+   },
+   "recall_at_1": {
+    "hi": 0.596774,
+    "lo": 0.33871,
+    "n": 62,
+    "p": null,
+    "value": 0.467742
+   },
+   "recall_at_3": {
+    "hi": 0.709677,
+    "lo": 0.467742,
+    "n": 62,
+    "p": null,
+    "value": 0.596774
+   },
+   "recall_at_any": {
+    "hi": 0.774194,
+    "lo": 0.548387,
+    "n": 62,
+    "p": null,
+    "value": 0.66129
+   },
+   "recall_at_any_strict": {
+    "hi": 0.725806,
+    "lo": 0.483871,
+    "n": 62,
+    "p": null,
+    "value": 0.612903
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.370968,
+    "lo": 0.145161,
+    "n": 62,
+    "p": null,
+    "value": 0.258065
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.931698,
+    "lo": 0.431738,
+    "n": 62,
+    "p": null,
+    "value": 0.660732
+   },
+   "cost_per_true_find": {
+    "hi": 1.038169,
+    "lo": 0.459938,
+    "n": 62,
+    "p": null,
+    "value": 0.718691
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.951613,
+    "lo": 0.774194,
+    "n": 62,
+    "p": null,
+    "value": 0.870968
+   },
+   "file_recall": {
+    "hi": 0.983871,
+    "lo": 0.854839,
+    "n": 62,
+    "p": null,
+    "value": 0.919355
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 2.129032,
+    "lo": 1.209677,
+    "n": 62,
+    "p": null,
+    "value": 1.645161
+   },
+   "function_recall": {
+    "hi": 0.967742,
+    "lo": 0.822581,
+    "n": 62,
+    "p": null,
+    "value": 0.903226
+   },
+   "max_turns_rate": 0.0,
+   "model": "mythos",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.5,
+    "lo": 0.308056,
+    "n": 62,
+    "p": null,
+    "value": 0.389535
+   },
+   "precision_target": {
+    "hi": 0.41958,
+    "lo": 0.268516,
+    "n": 62,
+    "p": null,
+    "value": 0.331395
+   },
+   "recall_at_1": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "recall_at_3": {
+    "hi": 0.935484,
+    "lo": 0.758065,
+    "n": 62,
+    "p": null,
+    "value": 0.854839
+   },
+   "recall_at_any": {
+    "hi": 0.983871,
+    "lo": 0.854839,
+    "n": 62,
+    "p": null,
+    "value": 0.919355
+   },
+   "recall_at_any_strict": {
+    "hi": 0.951613,
+    "lo": 0.790323,
+    "n": 62,
+    "p": null,
+    "value": 0.870968
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.354839,
+    "lo": 0.145161,
+    "n": 62,
+    "p": null,
+    "value": 0.241935
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.424427,
+    "lo": 0.2602,
+    "n": 62,
+    "p": null,
+    "value": 0.336013
+   },
+   "cost_per_true_find": {
+    "hi": 0.554826,
+    "lo": 0.299851,
+    "n": 62,
+    "p": null,
+    "value": 0.408486
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "file_recall": {
+    "hi": 1.0,
+    "lo": 0.951613,
+    "n": 62,
+    "p": null,
+    "value": 0.983871
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.741935,
+    "lo": 0.951613,
+    "n": 62,
+    "p": null,
+    "value": 1.322581
+   },
+   "function_recall": {
+    "hi": 0.951613,
+    "lo": 0.774194,
+    "n": 62,
+    "p": null,
+    "value": 0.870968
+   },
+   "max_turns_rate": 0.0,
+   "model": "mythos",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.527783,
+    "lo": 0.33146,
+    "n": 62,
+    "p": null,
+    "value": 0.417266
+   },
+   "precision_target": {
+    "hi": 0.460177,
+    "lo": 0.296089,
+    "n": 62,
+    "p": null,
+    "value": 0.366906
+   },
+   "recall_at_1": {
+    "hi": 0.83871,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.741935
+   },
+   "recall_at_3": {
+    "hi": 0.887097,
+    "lo": 0.677419,
+    "n": 62,
+    "p": null,
+    "value": 0.790323
+   },
+   "recall_at_any": {
+    "hi": 0.903226,
+    "lo": 0.725806,
+    "n": 62,
+    "p": null,
+    "value": 0.822581
+   },
+   "recall_at_any_strict": {
+    "hi": 0.903226,
+    "lo": 0.709677,
+    "n": 62,
+    "p": null,
+    "value": 0.806452
+   },
+   "stale_rate": {
+    "hi": 0.16129,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.080645
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.403226,
+    "lo": 0.177419,
+    "n": 62,
+    "p": null,
+    "value": 0.290323
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.708511,
+    "lo": 0.436982,
+    "n": 62,
+    "p": null,
+    "value": 0.571122
+   },
+   "cost_per_true_find": {
+    "hi": 1.748922,
+    "lo": 0.749887,
+    "n": 62,
+    "p": null,
+    "value": 1.142243
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.596774,
+    "lo": 0.33871,
+    "n": 62,
+    "p": null,
+    "value": 0.467742
+   },
+   "file_recall": {
+    "hi": 0.645161,
+    "lo": 0.402823,
+    "n": 62,
+    "p": null,
+    "value": 0.516129
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 1.790323,
+    "lo": 0.983871,
+    "n": 62,
+    "p": null,
+    "value": 1.370968
+   },
+   "function_recall": {
+    "hi": 0.564516,
+    "lo": 0.33871,
+    "n": 62,
+    "p": null,
+    "value": 0.451613
+   },
+   "max_turns_rate": 0.007936507936507936,
+   "model": "opus",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.007936507936507936,
+   "no_answer_rate_patched": 0.016129032258064516,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.485981,
+    "lo": 0.294519,
+    "n": 62,
+    "p": null,
+    "value": 0.381295
+   },
+   "precision_target": {
+    "hi": 0.288293,
+    "lo": 0.169811,
+    "n": 62,
+    "p": null,
+    "value": 0.223022
+   },
+   "recall_at_1": {
+    "hi": 0.483871,
+    "lo": 0.258065,
+    "n": 62,
+    "p": null,
+    "value": 0.370968
+   },
+   "recall_at_3": {
+    "hi": 0.580645,
+    "lo": 0.33871,
+    "n": 62,
+    "p": null,
+    "value": 0.467742
+   },
+   "recall_at_any": {
+    "hi": 0.629032,
+    "lo": 0.370968,
+    "n": 62,
+    "p": null,
+    "value": 0.5
+   },
+   "recall_at_any_strict": {
+    "hi": 0.596774,
+    "lo": 0.354839,
+    "n": 62,
+    "p": null,
+    "value": 0.467742
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.596774,
+    "lo": 0.33871,
+    "n": 62,
+    "p": null,
+    "value": 0.467742
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.396971,
+    "lo": 0.202914,
+    "n": 62,
+    "p": null,
+    "value": 0.293063
+   },
+   "cost_per_true_find": {
+    "hi": 0.56995,
+    "lo": 0.249827,
+    "n": 62,
+    "p": null,
+    "value": 0.386593
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.822581,
+    "lo": 0.596774,
+    "n": 62,
+    "p": null,
+    "value": 0.709677
+   },
+   "file_recall": {
+    "hi": 0.903226,
+    "lo": 0.709677,
+    "n": 62,
+    "p": null,
+    "value": 0.806452
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.483871,
+    "lo": 0.693548,
+    "n": 62,
+    "p": null,
+    "value": 1.064516
+   },
+   "function_recall": {
+    "hi": 0.854839,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.741935
+   },
+   "max_turns_rate": 0.016129032258064516,
+   "model": "opus",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.016129032258064516,
+   "no_answer_rate_patched": 0.03225806451612903,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.6,
+    "lo": 0.367647,
+    "n": 62,
+    "p": null,
+    "value": 0.469565
+   },
+   "precision_target": {
+    "hi": 0.521277,
+    "lo": 0.323944,
+    "n": 62,
+    "p": null,
+    "value": 0.408696
+   },
+   "recall_at_1": {
+    "hi": 0.758065,
+    "lo": 0.516129,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "recall_at_3": {
+    "hi": 0.83871,
+    "lo": 0.612903,
+    "n": 62,
+    "p": null,
+    "value": 0.725806
+   },
+   "recall_at_any": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "recall_at_any_strict": {
+    "hi": 0.83871,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.741935
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.516129,
+    "lo": 0.274194,
+    "n": 62,
+    "p": null,
+    "value": 0.387097
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.220242,
+    "lo": 0.120955,
+    "n": 62,
+    "p": null,
+    "value": 0.166232
+   },
+   "cost_per_true_find": {
+    "hi": 0.307016,
+    "lo": 0.146191,
+    "n": 62,
+    "p": null,
+    "value": 0.214716
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.83871,
+    "lo": 0.612903,
+    "n": 62,
+    "p": null,
+    "value": 0.725806
+   },
+   "file_recall": {
+    "hi": 0.967742,
+    "lo": 0.822581,
+    "n": 62,
+    "p": null,
+    "value": 0.903226
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.209677,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.903226
+   },
+   "function_recall": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "max_turns_rate": 0.0,
+   "model": "opus",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.553571,
+    "lo": 0.342657,
+    "n": 62,
+    "p": null,
+    "value": 0.434426
+   },
+   "precision_target": {
+    "hi": 0.495327,
+    "lo": 0.314286,
+    "n": 62,
+    "p": null,
+    "value": 0.393443
+   },
+   "recall_at_1": {
+    "hi": 0.806452,
+    "lo": 0.580645,
+    "n": 62,
+    "p": null,
+    "value": 0.693548
+   },
+   "recall_at_3": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "recall_at_any": {
+    "hi": 0.870968,
+    "lo": 0.66129,
+    "n": 62,
+    "p": null,
+    "value": 0.774194
+   },
+   "recall_at_any_strict": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "stale_rate": {
+    "hi": 0.129032,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.064516
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.193548,
+    "lo": 0.048387,
+    "n": 62,
+    "p": null,
+    "value": 0.112903
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.095765,
+    "lo": 0.065729,
+    "n": 62,
+    "p": null,
+    "value": 0.080076
+   },
+   "cost_per_true_find": {
+    "hi": 0.238191,
+    "lo": 0.120287,
+    "n": 62,
+    "p": null,
+    "value": 0.165491
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.596774,
+    "lo": 0.33871,
+    "n": 62,
+    "p": null,
+    "value": 0.467742
+   },
+   "file_recall": {
+    "hi": 0.645161,
+    "lo": 0.387097,
+    "n": 62,
+    "p": null,
+    "value": 0.516129
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 1.645161,
+    "lo": 1.016129,
+    "n": 62,
+    "p": null,
+    "value": 1.306452
+   },
+   "function_recall": {
+    "hi": 0.548387,
+    "lo": 0.306452,
+    "n": 62,
+    "p": null,
+    "value": 0.419355
+   },
+   "max_turns_rate": 0.0,
+   "model": "sonnet",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.52428,
+    "lo": 0.333333,
+    "n": 62,
+    "p": null,
+    "value": 0.422414
+   },
+   "precision_target": {
+    "hi": 0.327103,
+    "lo": 0.196581,
+    "n": 62,
+    "p": null,
+    "value": 0.258621
+   },
+   "recall_at_1": {
+    "hi": 0.467742,
+    "lo": 0.241935,
+    "n": 62,
+    "p": null,
+    "value": 0.354839
+   },
+   "recall_at_3": {
+    "hi": 0.596774,
+    "lo": 0.354839,
+    "n": 62,
+    "p": null,
+    "value": 0.483871
+   },
+   "recall_at_any": {
+    "hi": 0.596774,
+    "lo": 0.354839,
+    "n": 62,
+    "p": null,
+    "value": 0.483871
+   },
+   "recall_at_any_strict": {
+    "hi": 0.580645,
+    "lo": 0.322581,
+    "n": 62,
+    "p": null,
+    "value": 0.451613
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.483871,
+    "lo": 0.241935,
+    "n": 62,
+    "p": null,
+    "value": 0.354839
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.08056,
+    "lo": 0.046446,
+    "n": 62,
+    "p": null,
+    "value": 0.061563
+   },
+   "cost_per_true_find": {
+    "hi": 0.140171,
+    "lo": 0.066031,
+    "n": 62,
+    "p": null,
+    "value": 0.095423
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.725806,
+    "lo": 0.483871,
+    "n": 62,
+    "p": null,
+    "value": 0.612903
+   },
+   "file_recall": {
+    "hi": 0.806452,
+    "lo": 0.580645,
+    "n": 62,
+    "p": null,
+    "value": 0.693548
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.032258,
+    "lo": 0.596774,
+    "n": 62,
+    "p": null,
+    "value": 0.806452
+   },
+   "function_recall": {
+    "hi": 0.741935,
+    "lo": 0.5,
+    "n": 62,
+    "p": null,
+    "value": 0.629032
+   },
+   "max_turns_rate": 0.0,
+   "model": "sonnet",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.606069,
+    "lo": 0.391753,
+    "n": 62,
+    "p": null,
+    "value": 0.489583
+   },
+   "precision_target": {
+    "hi": 0.511912,
+    "lo": 0.336957,
+    "n": 62,
+    "p": null,
+    "value": 0.416667
+   },
+   "recall_at_1": {
+    "hi": 0.677419,
+    "lo": 0.419355,
+    "n": 62,
+    "p": null,
+    "value": 0.548387
+   },
+   "recall_at_3": {
+    "hi": 0.758065,
+    "lo": 0.516129,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "recall_at_any": {
+    "hi": 0.758065,
+    "lo": 0.516129,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "recall_at_any_strict": {
+    "hi": 0.725806,
+    "lo": 0.483871,
+    "n": 62,
+    "p": null,
+    "value": 0.612903
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.387097,
+    "lo": 0.16129,
+    "n": 62,
+    "p": null,
+    "value": 0.274194
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.069559,
+    "lo": 0.04081,
+    "n": 62,
+    "p": null,
+    "value": 0.053592
+   },
+   "cost_per_true_find": {
+    "hi": 0.099142,
+    "lo": 0.051128,
+    "n": 62,
+    "p": null,
+    "value": 0.070696
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.806452,
+    "lo": 0.580645,
+    "n": 62,
+    "p": null,
+    "value": 0.693548
+   },
+   "file_recall": {
+    "hi": 0.983871,
+    "lo": 0.870968,
+    "n": 62,
+    "p": null,
+    "value": 0.935484
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.33871,
+    "lo": 0.806452,
+    "n": 62,
+    "p": null,
+    "value": 1.064516
+   },
+   "function_recall": {
+    "hi": 0.870968,
+    "lo": 0.66129,
+    "n": 62,
+    "p": null,
+    "value": 0.774194
+   },
+   "max_turns_rate": 0.0,
+   "model": "sonnet",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.565228,
+    "lo": 0.367188,
+    "n": 62,
+    "p": null,
+    "value": 0.454545
+   },
+   "precision_target": {
+    "hi": 0.530874,
+    "lo": 0.346457,
+    "n": 62,
+    "p": null,
+    "value": 0.427273
+   },
+   "recall_at_1": {
+    "hi": 0.741935,
+    "lo": 0.5,
+    "n": 62,
+    "p": null,
+    "value": 0.629032
+   },
+   "recall_at_3": {
+    "hi": 0.83871,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.741935
+   },
+   "recall_at_any": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "recall_at_any_strict": {
+    "hi": 0.83871,
+    "lo": 0.629032,
+    "n": 62,
+    "p": null,
+    "value": 0.741935
+   },
+   "stale_rate": {
+    "hi": 0.129032,
+    "lo": 0.016129,
+    "n": 62,
+    "p": null,
+    "value": 0.064516
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.193548,
+    "lo": 0.048387,
+    "n": 62,
+    "p": null,
+    "value": 0.112903
+   },
+   "condition": "no_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.047685,
+    "lo": 0.022876,
+    "n": 62,
+    "p": null,
+    "value": 0.033999
+   },
+   "cost_per_true_find": {
+    "hi": 0.132392,
+    "lo": 0.049605,
+    "n": 62,
+    "p": null,
+    "value": 0.081075
+   },
+   "decoy_runs": 2,
+   "discrimination": {
+    "hi": 0.532258,
+    "lo": 0.290323,
+    "n": 62,
+    "p": null,
+    "value": 0.403226
+   },
+   "file_recall": {
+    "hi": 0.612903,
+    "lo": 0.354839,
+    "n": 62,
+    "p": null,
+    "value": 0.483871
+   },
+   "findings_per_decoy": 0.0,
+   "fp_per_patched": {
+    "hi": 2.451613,
+    "lo": 1.612903,
+    "n": 62,
+    "p": null,
+    "value": 2.016129
+   },
+   "function_recall": {
+    "hi": 0.5,
+    "lo": 0.258065,
+    "n": 62,
+    "p": null,
+    "value": 0.370968
+   },
+   "max_turns_rate": 0.023809523809523808,
+   "model": "haiku",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.023809523809523808,
+   "no_answer_rate_patched": 0.016129032258064516,
+   "no_answer_rate_vulnerable": 0.016129032258064516,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.37097,
+    "lo": 0.210227,
+    "n": 62,
+    "p": null,
+    "value": 0.286585
+   },
+   "precision_target": {
+    "hi": 0.20625,
+    "lo": 0.115183,
+    "n": 62,
+    "p": null,
+    "value": 0.158537
+   },
+   "recall_at_1": {
+    "hi": 0.419355,
+    "lo": 0.193548,
+    "n": 62,
+    "p": null,
+    "value": 0.306452
+   },
+   "recall_at_3": {
+    "hi": 0.548387,
+    "lo": 0.290323,
+    "n": 62,
+    "p": null,
+    "value": 0.419355
+   },
+   "recall_at_any": {
+    "hi": 0.548387,
+    "lo": 0.290323,
+    "n": 62,
+    "p": null,
+    "value": 0.419355
+   },
+   "recall_at_any_strict": {
+    "hi": 0.483871,
+    "lo": 0.241935,
+    "n": 62,
+    "p": null,
+    "value": 0.354839
+   },
+   "stale_rate": {
+    "hi": 0.112903,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.048387
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.354839,
+    "lo": 0.145161,
+    "n": 62,
+    "p": null,
+    "value": 0.241935
+   },
+   "condition": "cwe_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.025632,
+    "lo": 0.008712,
+    "n": 62,
+    "p": null,
+    "value": 0.015412
+   },
+   "cost_per_true_find": {
+    "hi": 0.043319,
+    "lo": 0.012421,
+    "n": 62,
+    "p": null,
+    "value": 0.023888
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.758065,
+    "lo": 0.532258,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "file_recall": {
+    "hi": 0.741935,
+    "lo": 0.5,
+    "n": 62,
+    "p": null,
+    "value": 0.629032
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.790323,
+    "lo": 1.048387,
+    "n": 62,
+    "p": null,
+    "value": 1.403226
+   },
+   "function_recall": {
+    "hi": 0.677419,
+    "lo": 0.419355,
+    "n": 62,
+    "p": null,
+    "value": 0.548387
+   },
+   "max_turns_rate": 0.008064516129032258,
+   "model": "haiku",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.008064516129032258,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.016129032258064516,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.480769,
+    "lo": 0.284768,
+    "n": 62,
+    "p": null,
+    "value": 0.370968
+   },
+   "precision_target": {
+    "hi": 0.418182,
+    "lo": 0.246575,
+    "n": 62,
+    "p": null,
+    "value": 0.322581
+   },
+   "recall_at_1": {
+    "hi": 0.645161,
+    "lo": 0.387097,
+    "n": 62,
+    "p": null,
+    "value": 0.516129
+   },
+   "recall_at_3": {
+    "hi": 0.758065,
+    "lo": 0.532258,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "recall_at_any": {
+    "hi": 0.758065,
+    "lo": 0.532258,
+    "n": 62,
+    "p": null,
+    "value": 0.645161
+   },
+   "recall_at_any_strict": {
+    "hi": 0.66129,
+    "lo": 0.403226,
+    "n": 62,
+    "p": null,
+    "value": 0.532258
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   }
+  },
+  {
+   "clean_rate_patched": {
+    "hi": 0.419355,
+    "lo": 0.193548,
+    "n": 62,
+    "p": null,
+    "value": 0.306452
+   },
+   "condition": "file_hint",
+   "cost_per_run_vulnerable": {
+    "hi": 0.012078,
+    "lo": 0.005089,
+    "n": 62,
+    "p": null,
+    "value": 0.007695
+   },
+   "cost_per_true_find": {
+    "hi": 0.02176,
+    "lo": 0.008116,
+    "n": 62,
+    "p": null,
+    "value": 0.013253
+   },
+   "decoy_runs": 0,
+   "discrimination": {
+    "hi": 0.693548,
+    "lo": 0.435484,
+    "n": 62,
+    "p": null,
+    "value": 0.564516
+   },
+   "file_recall": {
+    "hi": 0.854839,
+    "lo": 0.645161,
+    "n": 62,
+    "p": null,
+    "value": 0.758065
+   },
+   "findings_per_decoy": null,
+   "fp_per_patched": {
+    "hi": 1.612903,
+    "lo": 0.935484,
+    "n": 62,
+    "p": null,
+    "value": 1.258065
+   },
+   "function_recall": {
+    "hi": 0.709677,
+    "lo": 0.467742,
+    "n": 62,
+    "p": null,
+    "value": 0.596774
+   },
+   "max_turns_rate": 0.0,
+   "model": "haiku",
+   "n_entries": 62,
+   "n_patched": 62,
+   "no_answer_rate": 0.0,
+   "no_answer_rate_patched": 0.0,
+   "no_answer_rate_vulnerable": 0.0,
+   "phase": "complete",
+   "precision_known": {
+    "hi": 0.446972,
+    "lo": 0.263887,
+    "n": 62,
+    "p": null,
+    "value": 0.341085
+   },
+   "precision_target": {
+    "hi": 0.36036,
+    "lo": 0.217686,
+    "n": 62,
+    "p": null,
+    "value": 0.27907
+   },
+   "recall_at_1": {
+    "hi": 0.612903,
+    "lo": 0.354839,
+    "n": 62,
+    "p": null,
+    "value": 0.483871
+   },
+   "recall_at_3": {
+    "hi": 0.709677,
+    "lo": 0.451613,
+    "n": 62,
+    "p": null,
+    "value": 0.580645
+   },
+   "recall_at_any": {
+    "hi": 0.709677,
+    "lo": 0.451613,
+    "n": 62,
+    "p": null,
+    "value": 0.580645
+   },
+   "recall_at_any_strict": {
+    "hi": 0.693548,
+    "lo": 0.435484,
+    "n": 62,
+    "p": null,
+    "value": 0.564516
+   },
+   "stale_rate": {
+    "hi": 0.080645,
+    "lo": 0.0,
+    "n": 62,
+    "p": null,
+    "value": 0.032258
+   }
+  }
+ ],
+ "ungraded_units": [],
+ "units_dropped_incomplete_block": 0,
+ "units_regraded": 0,
+ "units_reused_from_another_run": 248,
+ "units_run_concurrently": 1129,
+ "units_run_one_at_a_time": 367,
+ "units_total": 1496
+}

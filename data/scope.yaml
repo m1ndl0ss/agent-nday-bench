@@ -1,0 +1,137 @@
+# Scope of agent-nday-bench: which packages count as "AI agent tooling".
+#
+# A package is in scope if it matches `exact` or `regex` in one of the tiers
+# below AND does not match `out_of_scope`. Matching is case-insensitive on the
+# package name as it appears in OSV. The list is deliberately explicit so that
+# the sampling frame can be audited and rebuilt (tools/dataset/mine_osv.py).
+#
+# Tier definitions
+#   framework     libraries used to build LLM agents and tool-calling apps
+#   mcp           Model Context Protocol SDKs, reference servers, community servers
+#   coding_agent  open-source autonomous / semi-autonomous coding agents
+#   builder       agent/flow builders shipped as an application (langflow, flowise)
+
+ecosystems: [PyPI, npm, Go, crates.io, NuGet]
+
+tiers:
+  framework:
+    exact:
+      - langchain
+      - langsmith
+      - langserve
+      - deepagents
+      - litellm
+      - semantic-kernel
+      - haystack-ai
+      - farm-haystack
+      - smolagents
+      - crewai
+      - crewai-tools
+      - autogen
+      - pyautogen
+      - ag2
+      - autogen-core
+      - autogen-agentchat
+      - autogen-ext
+      - autogenstudio
+      - pydantic-ai
+      - pydantic-ai-slim
+      - agno
+      - phidata
+      - metagpt
+      - agentscope
+      - dspy
+      - dspy-ai
+      - strands-agents
+      - strands-agents-tools
+      - "@strands-agents/sdk"
+      - mem0ai
+      - embedchain
+      - camel-ai
+      - letta
+      - guardrails-ai
+      - langroid
+      - praisonai
+      - praisonaiagents
+      - agentos-taskweaver
+      - ms-agent
+      - griptape
+      - instructor
+      - openai-agents
+      - claude-agent-sdk
+      - bedrock-agentcore
+      - vanna
+      - pandasai
+      - gpt-researcher
+      - composio
+      - composio-core
+      - browser-use
+      - skyvern
+      - agents
+      - "@mastra/core"
+      - superagi
+    regex:
+      - "^langchain[-_]"
+      - "^@langchain/"
+      - "^langgraph"
+      - "^llama[-_]index"
+      - "^microsoft\\.semantickernel"
+      - "^promptflow"
+  mcp:
+    exact:
+      - mcp
+      - fastmcp
+      - fastmcp-slim
+      - rmcp
+      - mcp-remote
+      - mcpo
+      - figma-developer-mcp
+      - "@bytebase/dbhub"
+      - "@wonderwhy-er/desktop-commander"
+      - github.com/mark3labs/mcp-go
+    regex:
+      - "(^|[-_/@.])mcp([-_/.]|$)"
+      - "modelcontextprotocol"
+      - "[-_]mcp$"
+      - "^mcp[-_]"
+  coding_agent:
+    exact:
+      - aider-chat
+      - openhands-ai
+      - cline
+      - "@openai/codex"
+      - "@google/gemini-cli"
+      - opencode-ai
+      - "@kilocode/cli"
+      - "@qwen-code/qwen-code"
+      - gptme
+      - open-interpreter
+      - serena-agent
+      - "@mariozechner/pi-coding-agent"
+      - "@earendil-works/pi-coding-agent"
+      - hermes-agent
+      - openclaw
+      - clawdbot
+      - moltbot
+      - gpt-pilot
+      - gpt-engineer
+      - agpt
+    regex: []
+  builder:
+    exact:
+      - langflow
+      - langflow-base
+      - flowise
+      - flowise-components
+      - flowise-ui
+      - flowise-embed
+    regex: []
+
+# Packages matched by a pattern above but not agent tooling, or tooling whose
+# source is not published in readable form. Each needs a reason.
+out_of_scope:
+  "@anthropic-ai/claude-code": "closed source; published artifact is a minified bundle, no auditable pre-patch source"
+  "@github/copilot": "closed source"
+  "@scandipwa/magento-scripts": "name matches mcp pattern only by accident"
+  "n8n-mcp": "workflow-automation product (n8n), out of domain"
+  "msmcp-azure": "kept out: Azure SDK wrapper, fix lives in closed service code"

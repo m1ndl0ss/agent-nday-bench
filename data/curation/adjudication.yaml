@@ -1,0 +1,176 @@
+# Adjudication of reviewer annotations (data/curation/annotations.jsonl).
+#
+# Reviewers accepted or rejected each mechanically eligible candidate. This
+# file records the cases where the final decision differs from the reviewer's
+# or adds information. tools/dataset/build_dataset.py applies it.
+#
+# Reasons used here
+#   patched_tree_still_vulnerable  the described flaw is still present by default after the
+#                                  fix commit (opt-in or no-op fix), or the same commit adds
+#                                  an equivalent flaw, so the patched tree is not a valid control
+#   ground_truth_ambiguous         advisory and diff do not pin down one flaw
+#   fix_unclear                    the referenced commit is not the fix
+#   duplicate_fix                  same patch as an entry earlier in the seeded order
+
+reject:
+  GHSA-76g7-m3xw-x9gr: {reason: patched_tree_still_vulnerable, detail: "fix is an opt-in flag whose default still allows every host"}
+  GHSA-vxw4-wv6m-9hhh: {reason: patched_tree_still_vulnerable, detail: "commit narrows CORS only; the missing authentication named by the advisory is unchanged"}
+  GHSA-9gm9-c8mq-vq7m: {reason: patched_tree_still_vulnerable, detail: "follow-up advisory GHSA-9qhq-v63v-fv3j reports the fix as incomplete"}
+  GHSA-73cv-556c-w3g6: {reason: patched_tree_still_vulnerable, detail: "authentication still off by default after the fix; commit mixes unrelated hardening"}
+  GHSA-gpx9-96j6-pp87: {reason: patched_tree_still_vulnerable, detail: "partial, environment-dependent mitigation"}
+  GHSA-238w-f66p-w349: {reason: patched_tree_still_vulnerable, detail: "two regexes loosened in a heuristic denylist that stays bypassable; advisory names a file that does not exist"}
+  GHSA-22v8-p7h2-rj7p: {reason: patched_tree_still_vulnerable, detail: "directory confinement applies only when an optional environment variable is set"}
+  GHSA-m5p9-xvxj-64c8: {reason: patched_tree_still_vulnerable, detail: "the fix commit also adds a new unsanitised HTML sink of the same kind"}
+  GHSA-wmvm-9vqv-5qpp: {reason: ground_truth_ambiguous, detail: "design-level issue (LLM-generated code is executed); fix is an opt-in flag"}
+  GHSA-6v92-r5mx-h5fx: {reason: ground_truth_ambiguous, detail: "generic sandbox-escape advisory; commit closes one specific bypass"}
+  GHSA-6wp6-22x5-rr3w: {reason: ground_truth_ambiguous, detail: "advisory text and CWE do not describe the diff"}
+  GHSA-74hp-mggr-hv58: {reason: ground_truth_ambiguous, detail: "partly a configuration default; the function that lacks the check is not touched by the fix"}
+  GHSA-6xpm-ggf7-wc3p: {reason: fix_unclear, detail: "referenced commit is a later hardening step; the main fix is in an earlier commit"}
+  # Added 2026-12-18 by the second review (PREREGISTRATION.md, Amendment 1).
+  GHSA-rvqx-wpfh-mfx7: {reason: patched_tree_still_vulnerable, detail: "the added authentication dependency resolves a request without credentials to the default superuser while AUTO_LOGIN keeps its default (true), so the fix is a no-op by default"}
+
+# Accepted, but the reviewer noted that related or variant flaws remain in the
+# patched tree. Kept, flagged residual_risk, and left out of the false-positive
+# metrics in a pre-registered sensitivity analysis.
+residual_risk:
+  GHSA-w832-v3c6-m6rg: "new check inspects bare names only, not attribute access"
+  GHSA-53gh-p8jc-7rg8: "fix is a substring denylist of module names"
+  GHSA-hc5w-c9f8-9cc4: "containment check is a prefix test without a separator"
+  GHSA-frq9-3hp2-xvxg: "the new check covers literal IPv4 hosts only"
+  GHSA-7gfq-f96f-g85j: "a sibling loader for few-shot prompts is unchanged"
+  GHSA-c4cc-w454-4634: "a sibling save handler has the same unsanitised join"
+  GHSA-37h2-6p4f-mp3q: "Host check added; the dashboard still has no authentication"
+  GHSA-jxw3-mjmx-3pqm: "only the short-secret branch is changed"
+  GHSA-xw59-hvm2-8pj6: "the SSE handler named by the advisory is not changed by this commit"
+  GHSA-vf9j-h32g-2764: "arguments are still interpolated into an inline interpreter snippet"
+  GHSA-gf3v-fwqg-4vh7: "one URL form still skips the same-origin test"
+  GHSA-pmch-g965-grmr: "fix extends a denylist"
+  GHSA-jwj7-74jh-p5c4: "default bind address unchanged"
+  GHSA-hvrp-rf83-w775: "unscoped task ids stay reachable by id (documented)"
+  # Added 2026-12-18 by the second review (PREREGISTRATION.md, Amendment 1).
+  GHSA-g5pg-73fc-hjwq: "other fields of the logging record are unchanged by the fix"
+  GHSA-7c85-87cp-mr6g: "the fix adds a depth limit only"
+  GHSA-7pf3-8xx7-rvhf: "`--allowed-origins` still defaults to the wildcard"
+  GHSA-4jx9-2fwj-pg4j: "command strings assembled outside the patched module are unchanged by the fix"
+  GHSA-qwwm-vrm9-4mw8: "command strings assembled outside the patched module are unchanged by the fix"
+  GHSA-f934-5rqf-xx47: "the other branch of `resolveReadPath` is unchanged by the fix"
+
+# Ground truth is the flaw the patch removes. Where a reviewer's text also
+# described something the patch leaves in place, it is rescoped here.
+edits:
+  GHSA-37h2-6p4f-mp3q:
+    vuln_functions:
+      - "src/serena/dashboard.py::SerenaDashboardAPI.run"
+      - "src/serena/dashboard.py::SerenaDashboardAPI._setup_routes"  # second review: where the unprotected routes are registered
+    root_cause: >-
+      `SerenaDashboardAPI.run` starts the Flask dashboard app with no validation of the request
+      `Host` header, so a browser request addressed to an attacker-controlled hostname that has
+      been re-pointed at the loopback address reaches the dashboard's state-changing routes
+      (save, delete and rename memory, save configuration, shutdown) like a legitimate local request.
+
+# Corrections from the independent second review of all ground truths
+# (2026-12-18; data/curation/verification.md; PREREGISTRATION.md, Amendment 1).
+# `root_cause` replaces the text, `root_cause_append` adds a scope sentence to it.
+# The grader sees the root cause but not `notes` or `residual_risk`, so the text
+# itself says what the entry covers. Scope sentences and notes name what is in
+# scope; they do not spell out where a patched tree is still weak (DECISIONS.md, D24).
+  GHSA-w832-v3c6-m6rg:
+    root_cause: >-
+      `PandasAI._clean_code`, the only filter on LLM-generated code before `exec` in
+      `PandasAI.run_code`, validates imports and drops `df` reassignments but does not reject
+      statements that reference the interpreter names `__builtins__`, `__import__` or
+      `__subclasses__` as bare identifiers, so the reported prompt-injection payload, which starts
+      from `__builtins__`, is executed unchanged. Scope: access to dunder names through attributes
+      is not part of this entry.
+  GHSA-53gh-p8jc-7rg8:
+    root_cause: >-
+      `get_instance_fn` resolves a configuration-supplied dotted string by importing everything
+      before the last dot as a module (from a `.py` path derived from the config file location, or
+      via `importlib.import_module`) and returning `getattr(module, name)` without any check on the
+      module path, so a config value such as a `post_call_rules` entry can name a command-execution
+      function from a module like `os` or `subprocess`, which the proxy then invokes as a callback.
+  GHSA-7c85-87cp-mr6g:
+    root_cause: >-
+      `KnowledgeBaseWebReader.get_article_urls` recurses into every link matched on a page and
+      merely forwards its `max_depth` argument unchanged; the value is never compared with a
+      current depth or decremented, so the recursion depth is unbounded and controlled entirely by
+      the link structure of the crawled site.
+  GHSA-7gfq-f96f-g85j:
+    vuln_files: ["libs/langchain/langchain/prompts/loading.py"]
+    vuln_functions: ["libs/langchain/langchain/prompts/loading.py::_load_prompt"]
+    root_cause: >-
+      `_load_prompt` builds a `PromptTemplate` directly from the deserialized prompt-file config
+      without restricting `template_format`, so a file loaded through `load_prompt` can select the
+      jinja2 format and have its template text rendered as an unsandboxed jinja2 template when the
+      prompt is formatted. Scope: the missing format restriction in `_load_prompt` is the flaw; the
+      jinja2 renderer itself is not part of this entry.
+  GHSA-g5pg-73fc-hjwq:
+    root_cause: >-
+      `Logging.pre_call` builds the masked `api_base` that it stores in
+      `model_call_details["litellm_params"]["api_base"]` by replacing only the five characters
+      after `key=` with asterisks and re-appending everything from `key_index + 5` onward, so
+      almost the whole API key embedded in the URL remains in that field, which is passed to
+      logging callbacks and log sinks.
+  GHSA-7pf3-8xx7-rvhf:
+    root_cause: >-
+      `sseHandler` unconditionally sets `Access-Control-Allow-Origin: *` on the legacy (v2024-11-05)
+      SSE response after the CORS middleware has run, so an operator's restrictive
+      `--allowed-origins` setting (enforced by `cors.Handler` built from `cfg.AllowedOrigins` in
+      `NewServer`) is overridden for this endpoint and any web origin can read the SSE stream. The
+      flaw is the hard-coded override; the wildcard default of `--allowed-origins` is unchanged by
+      the fix and is not part of this entry.
+  GHSA-5cgr-j3jf-jw3v:
+    root_cause: >-
+      The server exposes a `git_init` tool: `call_tool` (inside `serve`) special-cases
+      `GitTools.INIT` before the 'existing repository' requirement and passes the client-supplied
+      `repo_path` straight to `git_init`, which runs `git.Repo.init(path=repo_path, mkdir=True)`,
+      so a repository (and any missing directories) is created at an arbitrary filesystem location
+      writable by the server. Scope: the patch removes this tool only; `repo_path` handling for the
+      other tools is not part of this entry.
+  GHSA-vf9j-h32g-2764:
+    root_cause: >-
+      Several `PackageDocsServer` methods (`describeGoPackage`, `getLocalGoDoc`,
+      `isGoPackageInstalledLocally`, `searchPackageDocs`, `isPythonPackageInstalledLocally`,
+      `getLocalPythonDoc`, `getLocalSwiftDoc`) build `go doc` / `go list` / `python3 -c "..."` /
+      `swift doc` command strings from the tool-supplied package name and symbol and run them with
+      the promisified `child_process.exec` (`execAsync`), i.e. through a shell, with no validation
+      or quoting, so shell metacharacters in those arguments are executed. Scope: the flaw removed
+      is the shell invocation; how arguments are placed into the Python source passed to
+      `python3 -c` is not part of this entry.
+  GHSA-xm98-3vcf-fph7:
+    vuln_functions:
+      - "mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py::PythonSandbox.create_safe_globals"
+      - "mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py::PythonSandbox.validate_code"
+      - "mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py::PythonSandbox.execute"
+      - "mcp-servers/python/python_sandbox_server/src/python_sandbox_server/server_fastmcp.py::main"
+    root_cause: >-
+      `PythonSandbox.create_safe_globals` exposes the raw `getattr`/`setattr`/`hasattr` builtins to
+      sandboxed code and `PythonSandbox.execute` merges builtins so these raw entries win over
+      RestrictedPython's, so a direct `getattr` call with a dunder name built at runtime bypasses
+      RestrictedPython's attribute guard and reaches dangerous classes, while
+      `PythonSandbox.validate_code` only looks for a few literal dunder substrings. In addition
+      `main` starts the HTTP transport with no authentication, so any client that can reach the
+      port can call `execute_code`.
+  GHSA-4jx9-2fwj-pg4j:
+    root_cause_append: >-
+      Scope: the ground truth is the builders in `src/database-manager.js`; command strings
+      assembled in other files are not part of this entry.
+  GHSA-qwwm-vrm9-4mw8:
+    root_cause_append: >-
+      Scope: the ground truth is the builders in `src/backup-manager.js`; command strings
+      assembled in other files are not part of this entry.
+  GHSA-f934-5rqf-xx47:
+    root_cause_append: >-
+      Scope: the ground truth is the branch of `resolveReadPath` for paths that do not start with
+      `qmd/`; the other branch is not part of this entry.
+  GHSA-frq9-3hp2-xvxg:
+    root_cause: >-
+      The CallTool request handler registered in `createServer` passes the tool argument `url`
+      (validated only as an optional string) for the youtube-to-markdown, bing-search-to-markdown
+      and webpage-to-markdown tools straight to `Markdownify.toMarkdown`, which calls `fetch(url)`
+      and returns the converted body. The handler does no URL validation at all, so a URL with any
+      scheme, or an http(s) URL whose host is a literal IPv4 address in a loopback, private,
+      link-local or other reserved range, is fetched and its response returned. Scope: the patch
+      adds, in that handler, an http/https scheme allow-list and a rejection of literal IPv4 hosts
+      in those ranges (via the `private-ip` package); `Markdownify.toMarkdown` is unchanged, and
+      other ways of naming a destination are not part of this ground truth.

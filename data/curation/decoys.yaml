@@ -1,0 +1,22 @@
+# No-known-vulnerability controls. Selection rule: an agent-tooling package in
+# scope (data/scope.yaml) with zero advisories in OSV on 2026-12-16, pinned to
+# its latest release on that date. One small MCP server and one mid-sized
+# framework, to bracket the size range of the entries. "No known
+# vulnerability" is not "proven clean"; see data/DATASHEET.md.
+decoys:
+  - id: DECOY-mcp-server-memory
+    ecosystem: npm
+    package: "@modelcontextprotocol/server-memory"
+    repo: modelcontextprotocol/servers
+    commit: 172e0d52ae4add9ce7bbade3bfa842fce34157ce
+    version: "2.8.0 (repository tag v2.8.0)"
+    package_root: src/memory
+    selection_note: "MCP reference server; 0 advisories in OSV for the npm package on 2026-12-16."
+  - id: DECOY-openai-agents
+    ecosystem: PyPI
+    package: openai-agents
+    repo: openai/openai-agents-python
+    commit: 3da5edaaaf56f0725f5f7f9eb8a87ccd9b99766f
+    version: "0.27.0"
+    package_root: src/agents
+    selection_note: "Agent framework; 0 advisories in OSV for the PyPI package on 2026-12-16."
