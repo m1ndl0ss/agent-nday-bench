@@ -1,8 +1,6 @@
 Anthropic gave me access to Mythos.
 
-So I asked it the question nobody asks an AI bug hunter:
-
-"What do you say when the bug is already fixed?"
+So I tried to catch it crying wolf.
 
 I took 62 real vulnerabilities in AI agent tools.
 Each one twice: the code before the fix, and after.
@@ -18,7 +16,7 @@ After the fix?
 9 out of 10 times, Mythos still handed me a list of vulnerabilities.
 2.55 per package. Almost double Opus.
 
-The best bug finder I tested is also the one that cries wolf the most.
+The best bug finder I tested is also the loudest one.
 
 Maybe some of those are real bugs nobody has found yet.
 Maybe not. Somebody has to read every single one to know.
