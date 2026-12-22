@@ -1,30 +1,17 @@
-Anthropic gave me access to Mythos.
+Anthropic gave me access to Mythos, so I tried to catch it crying wolf.
 
-So I tried to catch it crying wolf.
+Every benchmark I've seen asks whether a model can find a vulnerability in code that has one. I wanted to know what it says about code where the bug is already fixed, because that is what most of the code you would actually scan looks like.
 
-I took 62 real vulnerabilities in AI agent tools.
-Each one twice: the code before the fix, and after.
-The model never knew which one it got.
+So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers) and showed each one to four Claude models twice: once right before the fix and once right after, without telling them which version they had.
 
-Before the fix, Mythos found the bug 66% of the time.
-Opus: 50%. Sonnet: 48%. Haiku: 42%.
+On the vulnerable versions Mythos found the real bug 66% of the time. Opus got 50%, Sonnet 48%, Haiku 42%. So the hype is fair. It is clearly the best at finding things.
 
-It really is the best. By a lot.
+On the fixed versions it still gave me 2.55 findings per package, almost twice as many as Opus, and only about 1 in 10 fixed packages came back with an empty report. You would hope the strongest model is also the most careful one. In my data it is the loudest.
 
-After the fix?
+I can't tell you how many of those findings are wrong. Some may be real bugs nobody has reported yet, and I did not verify them one by one. But somebody has to, and that time is not in any "AI finds vulnerabilities" number I have seen.
 
-9 out of 10 times, Mythos still handed me a list of vulnerabilities.
-2.55 per package. Almost double Opus.
+One thing went in the models' favour. They almost never re-reported the exact bug that had just been removed, 2 or 3 times out of 62. They do read the code in front of them.
 
-The best bug finder I tested is also the loudest one.
+I did this on my own as a second-year student at Maastricht, and I wrote my predictions down before running anything. The paper says which ones held and which did not. Links are in the comments.
 
-Maybe some of those are real bugs nobody has found yet.
-Maybe not. Somebody has to read every single one to know.
-
-That is the number missing from every "AI finds vulnerabilities" headline.
-
-1,496 runs. Pre-registered. $555 of my own money. One laptop.
-
-Paper and code in the comments.
-
-Security people: how many false alarms per real bug before you switch a tool off?
+If you triage security reports for a living, I'd like to hear it: at what point does a noisy tool stop being worth running?
