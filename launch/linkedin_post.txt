@@ -1,0 +1,32 @@
+Anthropic gave me access to Mythos.
+
+So I asked it the question nobody asks an AI bug hunter:
+
+"What do you say when the bug is already fixed?"
+
+I took 62 real vulnerabilities in AI agent tools.
+Each one twice: the code before the fix, and after.
+The model never knew which one it got.
+
+Before the fix, Mythos found the bug 66% of the time.
+Opus: 50%. Sonnet: 48%. Haiku: 42%.
+
+It really is the best. By a lot.
+
+After the fix?
+
+9 out of 10 times, Mythos still handed me a list of vulnerabilities.
+2.55 per package. Almost double Opus.
+
+The best bug finder I tested is also the one that cries wolf the most.
+
+Maybe some of those are real bugs nobody has found yet.
+Maybe not. Somebody has to read every single one to know.
+
+That is the number missing from every "AI finds vulnerabilities" headline.
+
+1,496 runs. Pre-registered. $555 of my own money. One laptop.
+
+Paper and code in the comments.
+
+Security people: how many false alarms per real bug before you switch a tool off?
