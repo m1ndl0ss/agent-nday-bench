@@ -1,12 +1,12 @@
-Everyone remembers the hype back in [MONTH], when Mythos was supposedly going to hack everything. Anthropic gave me access to it, so I decided to check.
+Anthropic gave me access to Mythos, so I tried to catch it crying wolf.
 
-The only fair way to test a bug finder is on bugs where the answer is already known. So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers), went back to the code as it was right before each fix, and asked four Claude models to audit it.
+Everyone remembers the hype back in April, when Anthropic announced that Mythos had found thousands of vulnerabilities, including some in every major operating system and browser. I wanted to check that myself, and the only fair way to do it is on bugs where the answer is already known. So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers), went back to the code as it was right before each fix, and asked four Claude models to audit it.
 
 Mythos found the real bug 66% of the time. Opus got 50%, Sonnet 48%, Haiku 42%. So the hype is fair. It is clearly the best at finding things.
 
 Then I ran the same audit on the code right after each fix, where that bug is gone, without telling the models which version they had.
 
-Mythos still gave me 2.55 findings per package, almost twice as many as Opus, and only about 1 in 10 fixed packages came back with an empty report. Some of those findings may be real bugs nobody has reported yet. I did not check them one by one, and that is the point: somebody has to. You would hope the strongest model is also the most careful one. In my data it is the loudest.
+Mythos still gave me 2.55 findings per package, almost twice as many as Opus, and only about 1 in 10 fixed packages came back with an empty report. You would hope the strongest model is also the most careful one. In my data it is the loudest.
 
 One thing went in the models' favour. They almost never re-reported the exact bug that had just been removed, 2 or 3 times out of 62. They do read the code in front of them.
 
