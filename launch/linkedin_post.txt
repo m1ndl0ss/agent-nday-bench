@@ -1,6 +1,6 @@
-Anthropic gave me access to Mythos, so I tried to catch it crying wolf.
+Everyone remembers the hype back in [MONTH], when Mythos was supposedly going to hack everything. Anthropic gave me access to it, so I decided to check.
 
-First I wanted to check the claim itself: does it really find vulnerabilities? The only fair way to test that is on bugs where the answer is already known. So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers), went back to the code as it was right before each fix, and asked four Claude models to audit it.
+The only fair way to test a bug finder is on bugs where the answer is already known. So I took 62 published vulnerabilities in AI agent tooling (LangChain, LiteLLM, a lot of MCP servers), went back to the code as it was right before each fix, and asked four Claude models to audit it.
 
 Mythos found the real bug 66% of the time. Opus got 50%, Sonnet 48%, Haiku 42%. So the hype is fair. It is clearly the best at finding things.
 
